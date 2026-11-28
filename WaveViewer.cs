@@ -9,7 +9,7 @@ using Ephemera.NBagOfTricks;
 using System.Data;
 
 
-//  TODO1 All UI ops (zoom/pan/etc) need more debug. Prob TimeBar too. Some could go in Internal.
+//  TODO1 All UI ops (zoom/pan/etc) need more debug. Some calcs could go in Internal. Prob TimeBar too.
 
 
 namespace Ephemera.AudioLib;

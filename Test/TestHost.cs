@@ -44,7 +44,7 @@ namespace Ephemera.AudioLib.Test
 
             try
             {
-                // Get settings. TODO1 Microsoft Sound Mapper doesn't seem to work.
+                // Get settings.
                 _settings = (TestSettings)SettingsCore.Load(MiscUtils.GetSourcePath(), typeof(TestSettings));
 
                 WindowState = FormWindowState.Normal;
