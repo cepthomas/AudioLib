@@ -133,4 +133,29 @@ public class AudioUtils
 
         return scaledVals;
     }
+
+    /// <summary>
+    /// Make a file reader. Takes care of resampling if needed.
+    /// </summary>
+    /// <param name="fn"></param>
+    //public static AudioFileReader Resample(string fn, int sampleRate)
+    public static AudioFileReader CreateFileReader(string fn)
+    {
+        using (var afr = new AudioFileReader(fn))
+        {
+            // If sample rate doesn't match, create a resampled temp file. Display original filename.
+            if (afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
+            {
+                var sprov = new WdlResamplingSampleProvider(afr, AudioLibConfig.SampleRate);
+                string tempfn = Path.Combine(Path.GetTempPath(), "resampled_", Path.GetRandomFileName());
+                WaveFileWriter.CreateWaveFile16(tempfn, sprov);
+                var provout = new AudioFileReader(tempfn);
+                return provout;
+            }
+            else
+            {
+                return afr;
+            }
+        }
+    }
 }

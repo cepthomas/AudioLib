@@ -10,6 +10,8 @@ using Ephemera.NBagOfTricks.PNUT;
 using Ephemera.NBagOfUis;
 
 // TODO1 ?? harmonize: ChannelControl, MidiLib\MusicTime.cs/TimeBar.cs, AudioLib\BarConverter.cs/TimeBar.cs/TimeConverter.cs, NebId?
+// TODO1 delete files Path.Combine(Path.GetTempPath(), "resampled_", "*");
+
 
 namespace Ephemera.AudioLib.Test
 {
