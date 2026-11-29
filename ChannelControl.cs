@@ -13,6 +13,7 @@ using Ephemera.NBagOfUis;
 namespace Ephemera.AudioLib;
 
 
+// TODO1 harmonize with MidiLib?
 // TODO1 needs debug
 // TODO1 hook up meter(s).
 // TODO1 NBagOfUis\Slider.cs: log/db for volume use.  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeSlider.cs
@@ -29,6 +30,7 @@ public enum ChannelState { Normal, Solo, Mute }
 public partial class ChannelControl : UserControl
 {
     #region Fields
+    readonly Color _bgo = DefaultBackColor;
 
     #endregion
 
@@ -141,11 +143,6 @@ public partial class ChannelControl : UserControl
 
         InitializeComponent();
 
-        lblInfo.Click += ChannelInfo_Click;
-        //sldVolume.ValueChanged += (sender, e) => BoundChannel.Volume = (sender as Slider)!.Value;
-        lblSolo.Click += SoloMute_Click;
-        lblMute.Click += SoloMute_Click;
-
         //??? if (Options.HasFlag(DisplayOptions.Fx))
 
         // Volume slider.
@@ -154,23 +151,28 @@ public partial class ChannelControl : UserControl
         sldVolume.Resolution = AudioLibConfig.VolumeResolution;
         sldVolume.Label = "volume";
         //sldVolume.ValueChanged += Volume_ValueChanged;
+        sldVolume.BackColor = _bgo;
 
         // Pan
         panChannel.Value = 0;
+        panChannel.BackColor = _bgo;
         //panChannel.ValueChanged += PanChannel_ValueChanged;
 
         // Solo/mute checkboxes.
-        lblSolo.Text = "S";
         lblSolo.Click += SoloMute_Click;
-        lblMute.Text = "M";
+        lblSolo.BackColor = _bgo;
+
         lblMute.Click += SoloMute_Click;
+        lblMute.BackColor = _bgo;
 
         // FX
+        btnFx.BackColor = _bgo;
         btnFx.Click += Fx_Click;
 
         // Info textbox.
         lblInfo.AutoEllipsis = true;
         lblInfo.Click += ChannelInfo_Click;
+        lblInfo.BackColor = _bgo;
 
         // Finalize the control.
         toolTip.InitialDelay = 100;
@@ -213,13 +215,13 @@ public partial class ChannelControl : UserControl
             if (lblSolo.BackColor == DrawColor) // on
             {
                 State = ChannelState.Normal;
-                lblSolo.BackColor = BackColor;
+                lblSolo.BackColor = _bgo;
             }
             else // off
             {
                 State = ChannelState.Solo;
                 lblSolo.BackColor = DrawColor;
-                lblMute.BackColor = BackColor;
+                lblMute.BackColor = _bgo;
             }
         }
         else if (lbl == lblMute)
@@ -227,13 +229,13 @@ public partial class ChannelControl : UserControl
             if (lblMute.BackColor == DrawColor) // on
             {
                 State = ChannelState.Normal;
-                lblMute.BackColor = BackColor;
+                lblMute.BackColor = _bgo;
             }
             else // off
             {
                 State = ChannelState.Mute;
                 lblMute.BackColor = DrawColor;
-                lblSolo.BackColor = BackColor;
+                lblSolo.BackColor = _bgo;
             }
         }
         else
@@ -253,7 +255,7 @@ public partial class ChannelControl : UserControl
     /// <exception cref="NotImplementedException"></exception>
     void Fx_Click(object? sender, EventArgs e)
     {
-        throw new NotImplementedException();
+
     }
 
     /// <summary>
