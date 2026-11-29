@@ -90,7 +90,7 @@ public partial class ChannelControl : UserControl
     }
 
     /// <summary>Drawing the active elements of a control.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Color DrawColor
     {
@@ -107,7 +107,7 @@ public partial class ChannelControl : UserControl
     }
 
     /// <summary>Drawing the control when selected.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Color SelectedColor { get; set; } = Color.LightPink;
     #endregion

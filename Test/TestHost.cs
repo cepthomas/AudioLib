@@ -18,7 +18,7 @@ namespace Ephemera.AudioLib.Test
     public partial class TestHost : Form
     {
         /// <summary>Where the files are.</summary>
-        readonly string _filesDir;
+        readonly string _filesDir = "???";
 
         /// <summary>The current audio provider.</summary>
         ClipSampleProvider? _provClip = null;
@@ -30,10 +30,13 @@ namespace Ephemera.AudioLib.Test
         readonly AudioPlayer? _player;
 
         /// <summary>Test stuff.</summary>
-        readonly TestSettings _settings;
+        readonly TestSettings _settings = new();
 
         /// <summary>Test stuff.</summary>
         ITranslator _translator = Translator.Create(WaveSelectionMode.Sample);
+
+        /// <summary>All of them.</summary>
+        List<ChannelControl> _channelControls = [];
 
         #region Lifecycle
         /// <summary>
@@ -56,10 +59,9 @@ namespace Ephemera.AudioLib.Test
                 Text = "AudioLib Test";
 
                 _filesDir = Path.Join(Environment.GetEnvironmentVariable("DEV_PATH"), "Misc", "TestAudioFiles");
-                if (!Path.Exists(_filesDir))
+                if (_filesDir is null || !Path.Exists(_filesDir))
                 {
-                    MessageBox.Show($"Test files path {_filesDir} is not valid.{Environment.NewLine}This needs DEV_PATH set, or hack source to taste.");
-                    Environment.Exit(1);
+                    throw new AudioLibException($"Test files path {_filesDir} is not valid.{Environment.NewLine}This needs DEV_PATH set, or hack source to taste.");
                 }
 
                 // The rest of the controls.
@@ -123,6 +125,7 @@ namespace Ephemera.AudioLib.Test
                 cc1.InfoClick += Cc_InfoClick;
                 cc1.StateChange += Cc_StateChange;
                 cc1.SelectChange += Cc_SelectChange;
+                _channelControls.Add(cc1);
 
                 cc2.DrawColor = _settings.DrawColor;
                 cc2.SelectedColor = _settings.SelectedColor;
@@ -135,6 +138,7 @@ namespace Ephemera.AudioLib.Test
                 cc2.InfoClick += Cc_InfoClick;
                 cc2.StateChange += Cc_StateChange;
                 cc2.SelectChange += Cc_SelectChange;
+                _channelControls.Add(cc2);
 
                 // Create player with swappable input.
                 _player = new(_settings.WavOutDevice, int.Parse(_settings.Latency), _provSwap) { Volume = 0.5f };
@@ -342,7 +346,10 @@ namespace Ephemera.AudioLib.Test
         /// <param name="e"></param>
         void Cc_SelectChange(object? sender, ChannelControl.SelectChangeEventArgs e)
         {
-            throw new NotImplementedException();
+            // var cc = sender as ChannelControl;
+            // var _ = GetMidiOutput(cc!) ?? throw new ...
+
+            // Nothing to do?
         }
 
         /// <summary>
@@ -352,7 +359,46 @@ namespace Ephemera.AudioLib.Test
         /// <param name="e"></param>
         void Cc_StateChange(object? sender, ChannelControl.StateChangeEventArgs e)
         {
-            throw new NotImplementedException();
+            //var cc = sender as ChannelControl;
+            // var _ = GetMidiOutput(cc!) ?? throw new ...
+
+            UpdateState();
+        }
+
+        /// <summary>
+        /// Handles solo/mute across all channels.
+        /// </summary>
+        public void UpdateState()
+        {
+            // Update all channels.
+            bool anySolo = _channelControls.Where(c => c.State == ChannelState.Solo).Any();
+
+            foreach (var ctrl in _channelControls)
+            {
+                switch ((ctrl.State, anySolo))
+                {
+                    case (ChannelState.Solo, true):
+                        //mout.EnableSound = true;
+                        break;
+
+                    case (ChannelState.Mute, true):
+                    case (ChannelState.Normal, true):
+                        //mout.EnableSound = false;
+                        break;
+
+                    case (ChannelState.Solo, false): // never
+                        //mout.EnableSound = true;
+                        break;
+
+                    case (ChannelState.Mute, false):
+                        //mout.EnableSound = false;
+                        break;
+
+                    case (ChannelState.Normal, false):
+                        //mout.EnableSound = true;
+                        break;
+                }
+            }
         }
 
         /// <summary>
@@ -362,7 +408,7 @@ namespace Ephemera.AudioLib.Test
         /// <param name="e"></param>
         void Cc_InfoClick(object? sender, ChannelControl.InfoClickEventArgs e)
         {
-            throw new NotImplementedException();
+            Tell($"Info click from {sender}");
         }
 
         /// <summary>
