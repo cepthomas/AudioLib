@@ -29,14 +29,8 @@ public partial class TimeBar : UserControl
 
     /// <summary>How to snap.</summary>
     readonly SnapType _snap = SnapType.Fine;
-    #endregion
 
-    #region Backing fields
-    int _selStart = 0;
-    int _selLength = 0;
-    int _length = 0;
-    int _current = 0;
-    Bitmap? _thumbnail = null;
+    /// <summary>Viewing flavor.</summary>
     ITranslator _translator = new SampleTranslator();
     #endregion
 
@@ -52,18 +46,22 @@ public partial class TimeBar : UserControl
     /// <summary>Where we be now in samples.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public int Current { get { return _current; } set { _current = value; Invalidate(); } } // Refresh
+    int _current = 0;
 
     /// <summary>Total length in samples.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public int Length { get { return _length; } set { _length = value; Invalidate(); } }
+    int _length = 0;
 
     /// <summary>Selection start sample.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public int SelStart { get { return _selStart; } set { _selStart = value; Invalidate(); } }
+    int _selStart = 0;
 
     /// <summary>Selection length in samples.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public int SelLength { get { return _selLength; } set { _selLength = value; Invalidate(); } }
+    int _selLength = 0;
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -88,6 +86,7 @@ public partial class TimeBar : UserControl
     /// <summary>Optional background.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public Bitmap? Thumbnail { get { return _thumbnail; } set { _thumbnail = value; Invalidate(); } }
+    Bitmap? _thumbnail = null;
     #endregion
 
     #region Events
@@ -115,7 +114,7 @@ public partial class TimeBar : UserControl
             ReshowDelay = 0
         };
 
-        Name = "TimeBar.cs";
+        Name = "TimeBar";
 
         ResumeLayout(false);
     }
@@ -223,7 +222,9 @@ public partial class TimeBar : UserControl
     /// </summary>
     protected override void OnMouseDown(MouseEventArgs e)
     {
-        _current = Internal.PixelToSample(e.X, Width, 0, _length);
+        var sample = Internal.PixelToSample(e.X, Width, 0, _length);
+        _current = _translator.Snap(sample, _snap);
+        // _current = Internal.PixelToSample(e.X, Width, 0, _length);
         CurrentChanged?.Invoke(this, new EventArgs());
         base.OnMouseDown(e);
     }

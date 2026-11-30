@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using NAudio.Wave;
 using Ephemera.NBagOfTricks;
 using System.Data;
+using System.Diagnostics;
 
 
 //  TODO1 All UI ops (zoom/pan/etc) need more debug. Some calcs could go in Internal. Prob TimeBar too.
@@ -19,9 +20,6 @@ public partial class WaveViewer : UserControl
 {
     #region Fields
     /// <summary>For drawing text.</summary>
-    readonly SolidBrush _textBrush = new(Color.Black);
-
-    /// <summary>For drawing text.</summary>
     readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
 
     /// <summary>The data buffer.</summary>
@@ -33,50 +31,40 @@ public partial class WaveViewer : UserControl
     /// <summary>Extent of _vals.</summary>
     float _maxVal = 0;
 
-    /// <summary>For painting. Essentially the zoom factor.</summary>
-    int _samplesPerPixel = 0;
-
-    /// <summary>First visible sample.</summary>
-    int _visStart = 0;
-
-    /// <summary>All visible samples.</summary>
-    int _visLength = 0;
-
-    /// <summary>Last visible sample.</summary>
-    int _visEnd = 0;
-
     /// <summary>Last pixel seen.</summary>
     int _lastXPos = 0;
 
     /// <summary>How to snap.</summary>
     SnapType _snap = SnapType.Fine;
-    #endregion
 
-    #region Constants
-    /// <summary>UI gain adjustment.</summary>
-    const float GAIN_INCREMENT = 0.05f;
+    /// <summary>Map between data and view. Essentially the zoom factor.</summary>
+    int _samplesPerPixel = 0;
 
-    /// <summary>Scroll rate. Smaller means faster.</summary>
-    const int WHEEL_RESOLUTION = 8;
+    /// <summary>First visible sample.</summary>
+    int _visStartSample = 0;
 
-    /// <summary>Zoom ratio.</summary>
-    const float ZOOM_RATIO = 0.05f;
+    /// <summary>How many visible samples.</summary>
+    int _visNumSamples = 0;
 
-    /// <summary>Number of pixels to x pan by.</summary>
-    const int PAN_INCREMENT = 10;
-    #endregion
-
-    #region Backing fields
-    float _gain = 1.0f;
-    int _selStart = -1;
-    int _selLength = 0;
-    int _marker = -1;
-    readonly Pen _penWave = new(Color.Black, 1);
-    readonly Pen _penGrid = new(Color.LightGray, 1);
-    readonly Pen _penMark = new(Color.Red, 1);
+    /// <summary>Viewing flavor.</summary>
     ITranslator _translator = new SampleTranslator();
+
+    /// <summary>For drawing text.</summary>
+    readonly SolidBrush _textBrush = new(Color.Black);
+
+    /// <summary>Cosmetics.</summary>
+    readonly Pen _penWave = new(Color.Black, 1);
+
+    /// <summary>Cosmetics.</summary>
+    readonly Pen _penGrid = new(Color.LightGray, 1);
+
+    /// <summary>Cosmetics.</summary>
+    readonly Pen _penMark = new(Color.Red, 1);
+    #endregion
+
+    #region Designer fields
     readonly ToolTip toolTip;
-    readonly Container components;
+    readonly IContainer components;
     #endregion
 
     #region Properties
@@ -110,18 +98,22 @@ public partial class WaveViewer : UserControl
     /// <summary>Client gain adjustment.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public float Gain { get { return _gain; } set { _gain = value; Invalidate(); } }
+    float _gain = 1.0f;
 
     /// <summary>Selection start sample. -1 means no selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int SelStart { get { return _selStart; } set { _selStart = value; CheckProperties(); Invalidate(); } }
+    public int SelStart { get { return _selStart; } set { _selStart = value; Recalc(); } }
+    int _selStart = -1;
 
     /// <summary>Selection length in samples. 0 means to the end.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int SelLength { get { return _selLength; } set { _selLength = value; CheckProperties(); Invalidate(); } }
+    public int SelLength { get { return _selLength; } set { _selLength = value; Recalc(); } }
+    int _selLength = 0;
 
     /// <summary>General purpose marker location. -1 means no marker.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int Marker { get { return _marker; } set { _marker = value; CheckProperties(); Invalidate(); } }
+    public int Marker { get { return _marker; } set { _marker = value; Recalc(); } }
+    int _marker = -1;
     #endregion
 
     #region Events
@@ -179,7 +171,7 @@ public partial class WaveViewer : UserControl
         _selLength = 0;
         _marker = -1;
 
-        ResetView();
+        Reset();
     }
 
     /// <summary>
@@ -213,7 +205,7 @@ public partial class WaveViewer : UserControl
         ContextMenuStrip!.Items.Clear();
 
         // Set up main menu.
-        ContextMenuStrip.Items.Add("Reset View", null, (_, __) => ResetView());
+        ContextMenuStrip.Items.Add("Reset View", null, (_, __) => Reset());
         ContextMenuStrip.Items.Add("Fit Gain", null, (_, __) => FitGain());
         ContextMenuStrip.Items.Add("Reset Gain", null, (_, __) => ResetGain());
         ContextMenuStrip.Items.Add(new ToolStripSeparator());
@@ -241,6 +233,20 @@ public partial class WaveViewer : UserControl
     #endregion
 
     #region UI handlers
+
+
+// Some empirically determined constants.
+/// <summary>Y gain adjustment multiplier.</summary>
+const float GAIN_INCREMENT = 0.05f;
+/// <summary>Scroll wheel rate. Arbitrary value - smaller means faster. Pixel.</summary>
+const int WHEEL_RESOLUTION = 8;
+/// <summary>X zoom adjustment multiplier. Pixel.</summary>
+const float ZOOM_INCREMENT = 0.05f;
+/// <summary>Number of pixels to X pan by Pixel..</summary>
+const int PAN_INCREMENT_PIXELS = 10;
+
+
+
     /// <summary>
     /// Handle mouse wheel.
     ///  - If ctrl, X zoom.
@@ -253,27 +259,37 @@ public partial class WaveViewer : UserControl
         HandledMouseEventArgs hme = (HandledMouseEventArgs)e;
         hme.Handled = true; // This prevents the mouse wheel event from getting back to the parent.
 
-        // Number of detents the mouse wheel has rotated.
+        // Number of detents the mouse wheel has scrolled.
         int wheelDelta = WHEEL_RESOLUTION * e.Delta / SystemInformation.MouseWheelScrollDelta;
+        wheelDelta *= wheelDelta > 0 ? 1 : -1; // left or right
 
         switch (ModifierKeys)
         {
-            case Keys.None: // x pan
+            case Keys.None: // X pan
                 {
-                    int incr = _samplesPerPixel * PAN_INCREMENT;
-                    Recenter(wheelDelta > 0 ? incr : -incr); // left or right
+                    // How far to shift.
+                    int change = (_samplesPerPixel * PAN_INCREMENT_PIXELS) * wheelDelta > 0 ? 1 : -1; // left or right
+                    CenterAt(_selStart + _selLength / 2 +change);
+
+                    //incr = wheelDelta > 0 ? incr : -incr; // left or right
+                    //Debug.WriteLine($"{wheelDelta}   {incr}   ");  //  8  840
+                    //int center = Internal.PixelToSample(Width / 2, Width, 0, _vals.Length);
+                    //
+                    //int incr = _samplesPerPixel * PAN_INCREMENT_PIXELS;
+                    //CenterAt(wheelDelta); // > 0 ? incr : -incr); // left or right
                     //_visibleStart += wheelDelta > 0 ? incr : -incr; // left or right
                     //_visibleStart = MathUtils.Constrain(_visibleStart, 0, _vals.Length);
                     //Invalidate();
                 }
                 break;
 
-            case Keys.Control: // x zoom
+            case Keys.Control: // X zoom at mouse
                 {
-                    // Get sample to center about.
-                    int center = Internal.PixelToSample(Width / 2, Width, 0, _vals.Length); // or mouse or _marker
+                    // Get sample at mouse to center about.
+                    // int center = Internal.PixelToSample(Width / 2, Width, 0, _vals.Length);
+                    int center = Internal.PixelToSample(0, e.Location.X, 0, _vals.Length);
 
-                    double incr = Math.Round(ZOOM_RATIO * _samplesPerPixel);
+                    double incr = Math.Round(ZOOM_INCREMENT * _samplesPerPixel);
                     bool dirout = wheelDelta <= 0;
 
                     if (incr == 0 && (_samplesPerPixel > 1 || dirout)) // close - creep
@@ -281,12 +297,12 @@ public partial class WaveViewer : UserControl
                         incr = 1;
                     }
 
-                    Recenter((int)Math.Round(dirout ? +incr : -incr)); // +:out -:in
-                    //Recenter(center);
+                    CenterAt((int)Math.Round(dirout ? +incr : -incr)); // +:out -:in
+                    //CenterAt(center);
                 }
                 break;
 
-            case Keys.Shift: // y gain
+            case Keys.Shift: // Y gain
                 {
                     _gain += wheelDelta > 0 ? GAIN_INCREMENT : -GAIN_INCREMENT;
                     _gain = (float)MathUtils.Constrain(_gain, 0.0, AudioLibConfig.MaxGain);
@@ -305,7 +321,7 @@ public partial class WaveViewer : UserControl
     /// <param name="e"></param>
     protected override void OnMouseClick(MouseEventArgs e)
     {
-        var sample = Internal.PixelToSample(e.X, Width, _visStart, _visEnd);
+        var sample = Internal.PixelToSample(e.X, Width, _visStartSample, _visStartSample + _visNumSamples);
         sample = _translator.Snap(sample, _snap);
         StateChangeEventArgs? args = null;
 
@@ -315,22 +331,19 @@ public partial class WaveViewer : UserControl
             {
                 case (MouseButtons.Left, Keys.Alt):
                     _marker = sample;
-                    CheckProperties();
-                    Invalidate();
+                    Recalc();
                     args = new() { Which = UiChange.Marker };
                     break;
 
                 case (MouseButtons.Left, Keys.Control):
                     _selStart = sample;
-                    CheckProperties();
-                    Invalidate();
+                    Recalc();
                     args = new() { Which = UiChange.SelStart };
                     break;
 
                 case (MouseButtons.Left, Keys.Shift):
                     _selLength = sample - _selStart;
-                    CheckProperties();
-                    Invalidate();
+                    Recalc();
                     args = new() { Which = UiChange.SelLength };
                     break;
 
@@ -357,7 +370,7 @@ public partial class WaveViewer : UserControl
     {
         if (e.X != _lastXPos)
         {
-            var sample = Internal.PixelToSample(e.X, Width, _visStart, _visEnd);
+            var sample = Internal.PixelToSample(e.X, Width, _visStartSample, _visStartSample + _visNumSamples);
             sample = _translator.Snap(sample, _snap);
             toolTip.SetToolTip(this, _translator.Format(sample));
             _lastXPos = e.X;
@@ -381,7 +394,7 @@ public partial class WaveViewer : UserControl
                 break;
 
             case Keys.H: // reset to initial full view
-                ResetView();
+                Reset();
                 break;
 
             case Keys.M: // go to marker
@@ -418,7 +431,7 @@ public partial class WaveViewer : UserControl
     /// <param name="e"></param>
     protected override void OnResize(EventArgs e)
     {
-        RecalcVisible();
+        Recalc();
         base.OnResize(e);
     }
     #endregion
@@ -477,18 +490,18 @@ public partial class WaveViewer : UserControl
 
         // X grid lines.
         // Calc the x increment and fit to a fine or coarse set.
-        int sampincr = RoundGranular(_visLength / X_NUM_LINES);
+        int sampincr = RoundGranular(_visNumSamples / X_NUM_LINES);
         HashSet<int> set = [];
 
         // Try coarse.
-        for (int incr = _visStart; incr < _visEnd; incr++)
+        for (int incr = _visStartSample; incr < _visStartSample + _visNumSamples; incr++)
         {
             set.Add(_translator.Snap(incr, SnapType.Coarse));
         }
         if (set.Count < 5)
         {
             // Try fine.
-            for (int incr = _visStart; incr < _visEnd; incr++)
+            for (int incr = _visStartSample; incr < _visStartSample + _visNumSamples; incr++)
             {
                 set.Add(_translator.Snap(incr, SnapType.Fine));
             }
@@ -514,7 +527,7 @@ public partial class WaveViewer : UserControl
         _format.Alignment = StringAlignment.Far;
         for (int xs = 1; xs < list.Count; xs++)
         {
-            float xGrid = MathUtils.Map(list[xs], _visStart, _visEnd, 0, Width);
+            float xGrid = MathUtils.Map(list[xs], _visStartSample, _visStartSample + _visNumSamples, 0, Width);
             pe.Graphics.DrawLine(_penGrid, xGrid, 0, xGrid, Height);
             pe.Graphics.DrawString($"{_translator.Format(list[xs])}", TextFont, _textBrush, xGrid, 10, _format);
         }
@@ -536,7 +549,7 @@ public partial class WaveViewer : UserControl
         // Then the data.
         if (_samplesPerPixel > 0)
         {
-            var peaks = AudioUtils.GetPeaks(_vals, _visStart, _samplesPerPixel, Width);
+            var peaks = AudioUtils.GetPeaks(_vals, _visStartSample, _samplesPerPixel, Width);
 
             for (int i = 0; i < peaks.Count; i++)
             {
@@ -567,7 +580,7 @@ public partial class WaveViewer : UserControl
         // Selection?
         if (_selStart >= 0)
         {
-            int x = Internal.SampleToPixel(_selStart, Width, _visStart, _visEnd);
+            int x = Internal.SampleToPixel(_selStart, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
@@ -576,7 +589,7 @@ public partial class WaveViewer : UserControl
 
             int end = _selLength > 0 ? _selStart + _selLength : _vals.Length;
 
-            x = Internal.SampleToPixel(end, Width, _visStart, _visEnd);
+            x = Internal.SampleToPixel(end, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
@@ -587,7 +600,7 @@ public partial class WaveViewer : UserControl
         // Marker?
         if (_marker >= 0)
         {
-            int x = Internal.SampleToPixel(_marker, Width, _visStart, _visEnd);
+            int x = Internal.SampleToPixel(_marker, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
@@ -660,9 +673,7 @@ public partial class WaveViewer : UserControl
     }
     #endregion
 
-
-
-    #region Helpers for private and public use
+    #region Helpers
     /// <summary>
     /// Fit the wave exactly.
     /// </summary>
@@ -689,7 +700,7 @@ public partial class WaveViewer : UserControl
     {
         if (_marker >= 0)
         {
-            Recenter(_marker);
+            CenterAt(_marker);
         }
     }
 
@@ -700,7 +711,7 @@ public partial class WaveViewer : UserControl
     {
         if (_selStart >= 0)
         {
-            Recenter(_selStart);
+            CenterAt(_selStart);
         }
     }
 
@@ -716,52 +727,41 @@ public partial class WaveViewer : UserControl
 
     #region Private functions
     /// <summary>
-    /// Update view per user changes.
-    /// Assumes client sets one or more of: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
+    /// Update geometry per user changes. Calls Invalidate().
+    /// When changes in: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
     /// </summary>
-    void RecalcVisible()
+    void Recalc()
     {
         int sppMax = _vals.Length / Width;
         _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);
 
-        _visLength = _vals.Length;// Width * _samplesPerPixel;
-        _visEnd = _visStart + _visLength;
-
-        CheckProperties();
+        _selStart = MathUtils.Constrain(_selStart, -1, _vals.Length);
+        _selLength = MathUtils.Constrain(_selLength, 0, _vals.Length - _selStart);
+        _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
+        _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
+        _visNumSamples = Width * _samplesPerPixel;
 
         Invalidate();
     }
 
     /// <summary>
-    /// Do a few sanity checks.
+    /// Pan to new center location sample.
     /// </summary>
-    void CheckProperties()
+    /// <param name="center">Center around this sample.</param>
+    public void CenterAt(int center)
     {
-        _selStart = MathUtils.Constrain(_selStart, -1, _vals.Length);
-        _selLength = MathUtils.Constrain(_selLength, 0, _vals.Length - _selStart);
-        _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
-        _visStart = MathUtils.Constrain(_visStart, 0, _vals.Length);
-    }
-
-
-    /// <summary>
-    /// Pan to new center location.
-    /// </summary>
-    /// <param name="center">Center around this.</param>
-    public void Recenter(int center)
-    {
-        _visStart = center - _visLength / 2;
-        RecalcVisible();
+        _visStartSample = center - _visNumSamples / 2;
+        Recalc();
     }
 
     /// <summary>
     /// Show original full view.
     /// </summary>
-    public void ResetView()
+    public void Reset()
     {
-        _visStart = 0;
+        _visStartSample = 0;
         _samplesPerPixel = _vals.Length / Width;
-        RecalcVisible();
+        Recalc();
     }
     #endregion
 }

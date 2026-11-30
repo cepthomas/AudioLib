@@ -135,7 +135,7 @@ public class AudioUtils
     }
 
     /// <summary>
-    /// Make a file reader. Takes care of resampling if needed.
+    /// Make a file reader. Takes care of resampling if needed. TODO there must be a cleaner way??
     /// </summary>
     /// <param name="fn"></param>
     public static AudioFileReader CreateFileReader(string fn)

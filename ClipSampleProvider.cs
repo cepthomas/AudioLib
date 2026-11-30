@@ -7,6 +7,8 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Ephemera.NBagOfTricks;
 
+// TODO1 ClipSampleProvider should handle stereo. Then use in Wavicler and ClipPlayer...
+
 namespace Ephemera.AudioLib;
 
 /// <summary>

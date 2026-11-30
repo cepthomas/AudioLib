@@ -329,7 +329,7 @@ namespace Ephemera.AudioLib.Test
                 switch (e.Which)
                 {
                     case WaveViewer.UiChange.Marker:
-                        wv1.Recenter(wv2.Marker);
+                        wv1.CenterAt(wv2.Marker);
                         break;
 
                     default:
