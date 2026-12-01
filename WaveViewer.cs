@@ -60,6 +60,9 @@ public partial class WaveViewer : UserControl
 
     /// <summary>Cosmetics.</summary>
     readonly Pen _penMark = new(Color.Red, 1);
+
+    /// <summary>Debug.</summary>
+    readonly bool _trace = true;
     #endregion
 
     #region Designer fields
@@ -118,18 +121,29 @@ public partial class WaveViewer : UserControl
 
     #region Events
     /// <summary>Value changed by user. Notify owner for display.</summary>
-    public enum UiChange { None, Gain, Marker, SelStart, SelLength }
+    public enum WhatChange { None, Gain, Marker, SelStart, SelLength, Trace }
     public event EventHandler<StateChangeEventArgs>? StateChange;
     public class StateChangeEventArgs : EventArgs
     {
-        public UiChange Which { get; set; } = UiChange.None;
+        public WhatChange What { get; set; } = WhatChange.None;
         public object? Value { get; set; } = null;
     }
     #endregion
 
+
+    void Trace(string s)
+    {
+        if (_trace)
+        {
+            StateChange?.Invoke(this, new() { What = WhatChange.Trace, Value = s });
+        }
+    }
+
+
+
     #region Lifecycle
     /// <summary>
-    /// Default constructor. Mainly for designer.
+    /// Default constructor.
     /// </summary>
     public WaveViewer()
     {
@@ -233,25 +247,11 @@ public partial class WaveViewer : UserControl
     #endregion
 
     #region UI handlers
-
-
-// Some empirically determined constants.
-/// <summary>Y gain adjustment multiplier.</summary>
-const float GAIN_INCREMENT = 0.05f;
-/// <summary>Scroll wheel rate. Arbitrary value - smaller means faster. Pixel.</summary>
-const int WHEEL_RESOLUTION = 8;
-/// <summary>X zoom adjustment multiplier. Pixel.</summary>
-const float ZOOM_INCREMENT = 0.05f;
-/// <summary>Number of pixels to X pan by Pixel..</summary>
-const int PAN_INCREMENT_PIXELS = 10;
-
-
-
     /// <summary>
     /// Handle mouse wheel.
-    ///  - If ctrl, X zoom.
-    ///  - If shift, Y gain.
-    ///  - Else X pan.
+    ///  - ctrl-scroll => zoom
+    ///  - shift-scroll => Y gain
+    ///  - scroll => X pan
     /// </summary>
     /// <param name="e"></param>
     protected override void OnMouseWheel(MouseEventArgs e)
@@ -259,52 +259,47 @@ const int PAN_INCREMENT_PIXELS = 10;
         HandledMouseEventArgs hme = (HandledMouseEventArgs)e;
         hme.Handled = true; // This prevents the mouse wheel event from getting back to the parent.
 
+        // Y gain adjustment multiplier.
+        const float GAIN_INCREMENT = 0.05f;
+        //// Scroll wheel rate. Arbitrary value - smaller means faster. Pixel.
+        //const int WHEEL_RESOLUTION = 8;
+        // X zoom adjustment multiplier. Pixel.
+        const int ZOOM_INCREMENT = 10;
+        // Number of pixels to X pan. Pixel.
+        const int PAN_INCREMENT_PIXELS = 10;
+
         // Number of detents the mouse wheel has scrolled.
-        int wheelDelta = WHEEL_RESOLUTION * e.Delta / SystemInformation.MouseWheelScrollDelta;
-        wheelDelta *= wheelDelta > 0 ? 1 : -1; // left or right
+        //int wheelDelta = WHEEL_RESOLUTION * e.Delta / SystemInformation.MouseWheelScrollDelta; //120
+        //wheelDelta *= wheelDelta > 0 ? 1 : -1; // left or right
+
+        // Which way? Assume up => right, in.
+        bool up = e.Delta > 0;
+        //Debug.WriteLine($"delta:{e.Delta} up:{up}");
 
         switch (ModifierKeys)
         {
             case Keys.None: // X pan
                 {
                     // How far to shift.
-                    int change = (_samplesPerPixel * PAN_INCREMENT_PIXELS) * wheelDelta > 0 ? 1 : -1; // left or right
-                    CenterAt(_selStart + _selLength / 2 +change);
-
-                    //incr = wheelDelta > 0 ? incr : -incr; // left or right
-                    //Debug.WriteLine($"{wheelDelta}   {incr}   ");  //  8  840
-                    //int center = Internal.PixelToSample(Width / 2, Width, 0, _vals.Length);
-                    //
-                    //int incr = _samplesPerPixel * PAN_INCREMENT_PIXELS;
-                    //CenterAt(wheelDelta); // > 0 ? incr : -incr); // left or right
-                    //_visibleStart += wheelDelta > 0 ? incr : -incr; // left or right
-                    //_visibleStart = MathUtils.Constrain(_visibleStart, 0, _vals.Length);
-                    //Invalidate();
+                    int change = _samplesPerPixel * PAN_INCREMENT_PIXELS;
+                    change *= up ? 1 : -1; // assume right=up
+                    int centerSample = _selStart + _selLength / 2;
+                    CenterAt(centerSample + change);
                 }
                 break;
 
             case Keys.Control: // X zoom at mouse
                 {
-                    // Get sample at mouse to center about.
-                    // int center = Internal.PixelToSample(Width / 2, Width, 0, _vals.Length);
+                    int change = _samplesPerPixel / ZOOM_INCREMENT;
+                    _samplesPerPixel += up ? -change : +change;
                     int center = Internal.PixelToSample(0, e.Location.X, 0, _vals.Length);
-
-                    double incr = Math.Round(ZOOM_INCREMENT * _samplesPerPixel);
-                    bool dirout = wheelDelta <= 0;
-
-                    if (incr == 0 && (_samplesPerPixel > 1 || dirout)) // close - creep
-                    {
-                        incr = 1;
-                    }
-
-                    CenterAt((int)Math.Round(dirout ? +incr : -incr)); // +:out -:in
-                    //CenterAt(center);
+                    CenterAt(center);
                 }
                 break;
 
             case Keys.Shift: // Y gain
                 {
-                    _gain += wheelDelta > 0 ? GAIN_INCREMENT : -GAIN_INCREMENT;
+                    _gain += up ? GAIN_INCREMENT : -GAIN_INCREMENT;
                     _gain = (float)MathUtils.Constrain(_gain, 0.0, AudioLibConfig.MaxGain);
                     StateChange?.Invoke(this, new() { Value =  Gain = _gain });
                     Invalidate();
@@ -332,19 +327,19 @@ const int PAN_INCREMENT_PIXELS = 10;
                 case (MouseButtons.Left, Keys.Alt):
                     _marker = sample;
                     Recalc();
-                    args = new() { Which = UiChange.Marker };
+                    args = new() { What = WhatChange.Marker };
                     break;
 
                 case (MouseButtons.Left, Keys.Control):
                     _selStart = sample;
                     Recalc();
-                    args = new() { Which = UiChange.SelStart };
+                    args = new() { What = WhatChange.SelStart };
                     break;
 
                 case (MouseButtons.Left, Keys.Shift):
                     _selLength = sample - _selStart;
                     Recalc();
-                    args = new() { Which = UiChange.SelLength };
+                    args = new() { What = WhatChange.SelLength };
                     break;
 
                 default:
@@ -379,51 +374,51 @@ const int PAN_INCREMENT_PIXELS = 10;
         base.OnMouseMove(e);
     }
 
-    /// <summary>
-    /// Key press.
-    /// </summary>
-    /// <param name="e"></param>
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        e.Handled = true;
+    ///// <summary>
+    ///// Key press.
+    ///// </summary>
+    ///// <param name="e"></param>
+    //protected override void OnKeyDown(KeyEventArgs e)
+    //{
+    //    e.Handled = true;
 
-        switch (e.KeyCode)
-        {
-            case Keys.G: // reset to default
-                ResetGain();
-                break;
+    //    switch (e.KeyCode)
+    //    {
+    //        case Keys.G: // reset gain to default
+    //            ResetGain();
+    //            break;
 
-            case Keys.H: // reset to initial full view
-                Reset();
-                break;
+    //        case Keys.H: // reset everything to initial full view
+    //            Reset();
+    //            break;
 
-            case Keys.M: // go to marker
-                GoToMarker();
-                break;
+    //        case Keys.M: // go to marker
+    //            GoToMarker();
+    //            break;
 
-            case Keys.S: // go to selection
-                GoToSelection();
-                break;
+    //        case Keys.S: // go to selection
+    //            GoToSelection();
+    //            break;
 
-            case Keys.F: // snap fine
-                SetSnap(SnapType.Fine);
-                break;
+    //        case Keys.F: // snap fine
+    //            SetSnap(SnapType.Fine);
+    //            break;
 
-            case Keys.C: // snap coarse
-                SetSnap(SnapType.Coarse);
-                break;
+    //        case Keys.C: // snap coarse
+    //            SetSnap(SnapType.Coarse);
+    //            break;
 
-            case Keys.N: // snap none
-                SetSnap(SnapType.None);
-                break;
+    //        case Keys.N: // snap none
+    //            SetSnap(SnapType.None);
+    //            break;
 
-            default:
-                e.Handled = false;
-                break;
-        }
+    //        default:
+    //            e.Handled = false;
+    //            break;
+    //    }
 
-        base.OnKeyDown(e);
-    }
+    //    base.OnKeyDown(e);
+    //}
 
     /// <summary>
     /// Resize handler.
@@ -616,6 +611,58 @@ const int PAN_INCREMENT_PIXELS = 10;
             return MathUtils.Clamp(val, (int)granularity, false);
         }
     }
+    #endregion
+
+    #region Public API
+    /// <summary>
+    /// Fit the wave exactly.
+    /// </summary>
+    public void FitGain()
+    {
+        float max = Math.Max(Math.Abs(_maxVal), Math.Abs(_minVal));
+        Gain = 1.0f / max;
+        StateChange?.Invoke(this, new() { What = WhatChange.Gain });
+    }
+
+    /// <summary>
+    /// Go to unity gain.
+    /// </summary>
+    public void ResetGain()
+    {
+        Gain = 1.0f;
+        StateChange?.Invoke(this, new() { What = WhatChange.Gain });
+    }
+
+    /// <summary>
+    /// Go to the current marker.
+    /// </summary>
+    public void GoToMarker()
+    {
+        if (_marker >= 0)
+        {
+            CenterAt(_marker);
+        }
+    }
+
+    /// <summary>
+    /// Go to the current selection.
+    /// </summary>
+    public void GoToSelection()
+    {
+        if (_selStart >= 0)
+        {
+            CenterAt(_selStart);
+        }
+    }
+
+    /// <summary>
+    /// Set snap.
+    /// </summary>
+    public void SetSnap(SnapType snap)
+    {
+        _snap = snap;
+        Invalidate();
+    }
 
     /// <summary>
     /// Render a bitmap suitable for navigation.
@@ -670,58 +717,6 @@ const int PAN_INCREMENT_PIXELS = 10;
         }
 
         return bmp;
-    }
-    #endregion
-
-    #region Helpers
-    /// <summary>
-    /// Fit the wave exactly.
-    /// </summary>
-    public void FitGain()
-    {
-        float max = Math.Max(Math.Abs(_maxVal), Math.Abs(_minVal));
-        Gain = 1.0f / max;
-        StateChange?.Invoke(this, new() { Which = UiChange.Gain });
-    }
-
-    /// <summary>
-    /// Go to unity gain.
-    /// </summary>
-    public void ResetGain()
-    {
-        Gain = 1.0f;
-        StateChange?.Invoke(this, new() { Which = UiChange.Gain });
-    }
-
-    /// <summary>
-    /// Go to the current marker.
-    /// </summary>
-    public void GoToMarker()
-    {
-        if (_marker >= 0)
-        {
-            CenterAt(_marker);
-        }
-    }
-
-    /// <summary>
-    /// Go to the current selection.
-    /// </summary>
-    public void GoToSelection()
-    {
-        if (_selStart >= 0)
-        {
-            CenterAt(_selStart);
-        }
-    }
-
-    /// <summary>
-    /// Set snap.
-    /// </summary>
-    public void SetSnap(SnapType snap)
-    {
-        _snap = snap;
-        Invalidate();
     }
     #endregion
 

@@ -68,9 +68,10 @@ namespace Ephemera.AudioLib.Test
                 tvInfo.Prompt = "> ";
                 tvInfo.Matchers =
                 [
-                    new("! ", BgColor: Color.YellowGreen),
+                    new("! ", BgColor: Color.Red),
                     new("ERR", BgColor: Color.LightPink),
                     new("WRN", BgColor: Color.Plum),
+                    new("TRC", BgColor: Color.YellowGreen),
                 ];
 
                 // Selection mode.
@@ -297,14 +298,14 @@ namespace Ephemera.AudioLib.Test
         {
             if (sender == wv1)
             {
-                switch (e.Which)
+                switch (e.What)
                 {
-                    case WaveViewer.UiChange.Gain:
+                    case WaveViewer.WhatChange.Gain:
                         sldGain.Value = wv1.Gain;
                         _provClip?.Gain = (float)sldGain.Value;
                         break;
 
-                    case WaveViewer.UiChange.SelStart:
+                    case WaveViewer.WhatChange.SelStart:
                         if (_provClip is not null)
                         {
                             timeBar.SelStart = wv1.SelStart;
@@ -312,12 +313,16 @@ namespace Ephemera.AudioLib.Test
                         }
                         break;
 
-                    case WaveViewer.UiChange.SelLength:
+                    case WaveViewer.WhatChange.SelLength:
                         if (_provClip is not null)
                         {
                             timeBar.SelLength = wv1.SelLength;
                             _provClip.SelLength = wv1.SelLength;
                         }
+                        break;
+
+                    case WaveViewer.WhatChange.Trace:
+                        Tell($"TRC wv1 {e.Value}");
                         break;
 
                     default:
@@ -326,10 +331,14 @@ namespace Ephemera.AudioLib.Test
             }
             else if (sender == wv2)
             {
-                switch (e.Which)
+                switch (e.What)
                 {
-                    case WaveViewer.UiChange.Marker:
+                    case WaveViewer.WhatChange.Marker:
                         wv1.CenterAt(wv2.Marker);
+                        break;
+
+                    case WaveViewer.WhatChange.Trace:
+                        Tell($"TRC wv2 {e.Value}");
                         break;
 
                     default:

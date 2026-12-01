@@ -100,7 +100,8 @@ public partial class ChannelControl : UserControl
         {
             sldVolume.DrawColor = value;
             panChannel.DrawColor = value;
-            //  >>>>  and others
+            meter1.DrawColor = value;
+            meter2.DrawColor = value;
         }
         get
         {
@@ -113,7 +114,6 @@ public partial class ChannelControl : UserControl
     [EditorBrowsable(EditorBrowsableState.Never)]
     public Color SelectedColor { get; set; } = Color.LightPink;
     #endregion
-
 
     #region Events
     /// <summary>Notify host of UI changes.</summary>
@@ -136,14 +136,10 @@ public partial class ChannelControl : UserControl
     public ChannelControl()
     {
         SetStyle(ControlStyles.DoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
-
-        //// Dummy channel to satisfy designer. Will be overwritten by the real one.
-        //var dev = new NullOutputDevice("nullout:DUMMY_DEVICE");
-        //BoundChannel = new OutputChannel(dev, 9, 0);
-
         InitializeComponent();
 
         //??? if (Options.HasFlag(DisplayOptions.Fx))
+        //lblInfo, sldVolume, panChannel, lblSolo, lblMute,  btnFx, meter1, meter2, 
 
         // Volume slider.
         sldVolume.Minimum = 0.0;
@@ -173,6 +169,10 @@ public partial class ChannelControl : UserControl
         lblInfo.AutoEllipsis = true;
         lblInfo.Click += ChannelInfo_Click;
         lblInfo.BackColor = _bgo;
+
+        // Meters
+        meter1.BackColor = _bgo;
+        meter2.BackColor = _bgo;
 
         // Finalize the control.
         toolTip.InitialDelay = 100;
