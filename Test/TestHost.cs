@@ -71,7 +71,7 @@ namespace Ephemera.AudioLib.Test
                     new("! ", BgColor: Color.Red),
                     new("ERR", BgColor: Color.LightPink),
                     new("WRN", BgColor: Color.Plum),
-                    new("TRC", BgColor: Color.YellowGreen),
+                    new("TRC", BgColor: Color.LightGreen),
                 ];
 
                 // Selection mode.
@@ -334,7 +334,7 @@ namespace Ephemera.AudioLib.Test
                 switch (e.What)
                 {
                     case WaveViewer.WhatChange.Marker:
-                        wv1.CenterAt(wv2.Marker);
+                        wv1.GoToMarker();
                         break;
 
                     case WaveViewer.WhatChange.Trace:
@@ -376,7 +376,7 @@ namespace Ephemera.AudioLib.Test
         /// <summary>
         /// Handles solo/mute across all channels.
         /// </summary>
-        public void UpdateState()
+        void UpdateState()
         {
             // Update all channels.
             bool anySolo = _channelControls.Where(c => c.State == ChannelState.Solo).Any();

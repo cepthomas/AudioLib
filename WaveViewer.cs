@@ -4,13 +4,10 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using NAudio.Wave;
-using Ephemera.NBagOfTricks;
 using System.Data;
 using System.Diagnostics;
-
-
-//  TODO1 All UI ops (zoom/pan/etc) need more debug. Some calcs could go in Internal. Prob TimeBar too.
+using NAudio.Wave;
+using Ephemera.NBagOfTricks;
 
 
 namespace Ephemera.AudioLib;
@@ -130,17 +127,6 @@ public partial class WaveViewer : UserControl
     }
     #endregion
 
-
-    void Trace(string s)
-    {
-        if (_trace)
-        {
-            StateChange?.Invoke(this, new() { What = WhatChange.Trace, Value = s });
-        }
-    }
-
-
-
     #region Lifecycle
     /// <summary>
     /// Default constructor.
@@ -227,18 +213,18 @@ public partial class WaveViewer : UserControl
         ContextMenuStrip.Items.Add("Snap Fine", null, (_, __) => SetSnap(SnapType.Fine));
         ContextMenuStrip.Items.Add("Snap Off", null, (_, __) => SetSnap(SnapType.None));
 
-        if (_marker >= 0)
-        {
-            ContextMenuStrip.Items.Add(new ToolStripSeparator());
-            ContextMenuStrip.Items.Add("Go To Marker", null, (_, __) => GoToMarker());
-            ContextMenuStrip.Items.Add("Remove Marker", null, (_, __) => Marker = -1 );
-        }
-
         if (_selStart >= 0)
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
             ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _selStart = -1; _selLength = 0; Invalidate(); });
+        }
+
+        if (_marker >= 0)
+        {
+            ContextMenuStrip.Items.Add(new ToolStripSeparator());
+            ContextMenuStrip.Items.Add("Go To Marker", null, (_, __) => GoToMarker());
+            ContextMenuStrip.Items.Add("Remove Marker", null, (_, __) => Marker = -1 );
         }
 
         // Owner might have something to add.
@@ -261,39 +247,39 @@ public partial class WaveViewer : UserControl
 
         // Y gain adjustment multiplier.
         const float GAIN_INCREMENT = 0.05f;
-        //// Scroll wheel rate. Arbitrary value - smaller means faster. Pixel.
-        //const int WHEEL_RESOLUTION = 8;
         // X zoom adjustment multiplier. Pixel.
         const int ZOOM_INCREMENT = 10;
         // Number of pixels to X pan. Pixel.
         const int PAN_INCREMENT_PIXELS = 10;
 
-        // Number of detents the mouse wheel has scrolled.
-        //int wheelDelta = WHEEL_RESOLUTION * e.Delta / SystemInformation.MouseWheelScrollDelta; //120
-        //wheelDelta *= wheelDelta > 0 ? 1 : -1; // left or right
-
         // Which way? Assume up => right, in.
         bool up = e.Delta > 0;
-        //Debug.WriteLine($"delta:{e.Delta} up:{up}");
+        Trace($"delta:{e.Delta} up:{up}");
 
         switch (ModifierKeys)
         {
             case Keys.None: // X pan
                 {
-                    // How far to shift.
-                    int change = _samplesPerPixel * PAN_INCREMENT_PIXELS;
-                    change *= up ? 1 : -1; // assume right=up
-                    int centerSample = _selStart + _selLength / 2;
-                    CenterAt(centerSample + change);
+                    if ((_visStartSample + _visNumSamples < _vals.Count()) || !up)
+                    {
+                        // How far to shift.
+                        int change = _samplesPerPixel * PAN_INCREMENT_PIXELS;
+                        change *= up ? 1 : -1; // assume right=up
+                        int centerSample = _visStartSample + _visNumSamples / 2;
+                        CenterAt(centerSample + change);
+                        Trace($"CenterAt:{centerSample + change}");
+                    }
                 }
                 break;
 
             case Keys.Control: // X zoom at mouse
                 {
                     int change = _samplesPerPixel / ZOOM_INCREMENT;
+                    if (change == 0) change = 1; // ensure min
                     _samplesPerPixel += up ? -change : +change;
-                    int center = Internal.PixelToSample(0, e.Location.X, 0, _vals.Length);
-                    CenterAt(center);
+                    int centerSample = Internal.PixelToSample(e.Location.X, Width, 0, _vals.Length);
+                    CenterAt(centerSample);
+                    Trace($"CenterAt:{centerSample}");
                 }
                 break;
 
@@ -374,51 +360,51 @@ public partial class WaveViewer : UserControl
         base.OnMouseMove(e);
     }
 
-    ///// <summary>
-    ///// Key press.
-    ///// </summary>
-    ///// <param name="e"></param>
-    //protected override void OnKeyDown(KeyEventArgs e)
-    //{
-    //    e.Handled = true;
+    /// <summary>
+    /// Key press.
+    /// </summary>
+    /// <param name="e"></param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        e.Handled = true;
 
-    //    switch (e.KeyCode)
-    //    {
-    //        case Keys.G: // reset gain to default
-    //            ResetGain();
-    //            break;
+        switch (e.KeyCode)
+        {
+            case Keys.G: // reset gain to default
+                ResetGain();
+                break;
 
-    //        case Keys.H: // reset everything to initial full view
-    //            Reset();
-    //            break;
+            case Keys.H: // reset everything to initial full view
+                Reset();
+                break;
 
-    //        case Keys.M: // go to marker
-    //            GoToMarker();
-    //            break;
+            case Keys.M: // go to marker
+                GoToMarker();
+                break;
 
-    //        case Keys.S: // go to selection
-    //            GoToSelection();
-    //            break;
+            case Keys.S: // go to selection
+                GoToSelection();
+                break;
 
-    //        case Keys.F: // snap fine
-    //            SetSnap(SnapType.Fine);
-    //            break;
+            case Keys.F: // snap fine
+                SetSnap(SnapType.Fine);
+                break;
 
-    //        case Keys.C: // snap coarse
-    //            SetSnap(SnapType.Coarse);
-    //            break;
+            case Keys.C: // snap coarse
+                SetSnap(SnapType.Coarse);
+                break;
 
-    //        case Keys.N: // snap none
-    //            SetSnap(SnapType.None);
-    //            break;
+            case Keys.N: // snap none
+                SetSnap(SnapType.None);
+                break;
 
-    //        default:
-    //            e.Handled = false;
-    //            break;
-    //    }
+            default:
+                e.Handled = false;
+                break;
+        }
 
-    //    base.OnKeyDown(e);
-    //}
+        base.OnKeyDown(e);
+    }
 
     /// <summary>
     /// Resize handler.
@@ -535,11 +521,11 @@ public partial class WaveViewer : UserControl
             $"Snap:{_snap}",
             $"SelStart:{_translator.Format(_selStart)}",
             $"SelLength:{_translator.Format(_selLength)}",
-            $"Marker:{_translator.Format(_marker)}"
+            $"Marker:{_translator.Format(_marker)}",
+            // $"VisStart:{ConverterOps.Format(_visibleStart)}",
+            // $"VisLength:{ConverterOps.Format(_visibleLength)}"
         };
-        //info.Add($"VisStart:{ConverterOps.Format(_visibleStart)}");
-        //info.Add($"VisLength:{ConverterOps.Format(_visibleLength)}");
-        pe.Graphics.DrawString(string.Join("  ", info), TextFont, _textBrush, Width / 2, Height - 10, _format);
+        //pe.Graphics.DrawString(string.Join("  ", info), TextFont, _textBrush, Width / 2, Height - 10, _format);
 
         // Then the data.
         if (_samplesPerPixel > 0)
@@ -634,17 +620,6 @@ public partial class WaveViewer : UserControl
     }
 
     /// <summary>
-    /// Go to the current marker.
-    /// </summary>
-    public void GoToMarker()
-    {
-        if (_marker >= 0)
-        {
-            CenterAt(_marker);
-        }
-    }
-
-    /// <summary>
     /// Go to the current selection.
     /// </summary>
     public void GoToSelection()
@@ -656,12 +631,33 @@ public partial class WaveViewer : UserControl
     }
 
     /// <summary>
+    /// Go to the current marker.
+    /// </summary>
+    public void GoToMarker()
+    {
+        if (_marker >= 0)
+        {
+            CenterAt(_marker);
+        }
+    }
+
+    /// <summary>
     /// Set snap.
     /// </summary>
     public void SetSnap(SnapType snap)
     {
         _snap = snap;
         Invalidate();
+    }
+
+    /// <summary>
+    /// Show original full view.
+    /// </summary>
+    public void Reset()
+    {
+        _visStartSample = 0;
+        _samplesPerPixel = _vals.Length / Width;
+        Recalc();
     }
 
     /// <summary>
@@ -722,6 +718,18 @@ public partial class WaveViewer : UserControl
 
     #region Private functions
     /// <summary>
+    /// Diagnostic.
+    /// </summary>
+    /// <param name="s"></param>
+    void Trace(string s)
+    {
+        if (_trace)
+        {
+            StateChange?.Invoke(this, new() { What = WhatChange.Trace, Value = s });
+        }
+    }
+
+    /// <summary>
     /// Update geometry per user changes. Calls Invalidate().
     /// When changes in: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
     /// </summary>
@@ -743,19 +751,9 @@ public partial class WaveViewer : UserControl
     /// Pan to new center location sample.
     /// </summary>
     /// <param name="center">Center around this sample.</param>
-    public void CenterAt(int center)
+    void CenterAt(int center)
     {
         _visStartSample = center - _visNumSamples / 2;
-        Recalc();
-    }
-
-    /// <summary>
-    /// Show original full view.
-    /// </summary>
-    public void Reset()
-    {
-        _visStartSample = 0;
-        _samplesPerPixel = _vals.Length / Width;
         Recalc();
     }
     #endregion
