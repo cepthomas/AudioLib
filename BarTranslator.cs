@@ -29,7 +29,7 @@ internal class BarTranslator : ITranslator
         public int subdiv;
         public BarDesc(int bar, int beat, int subdiv) { this.bar = bar; this.beat = beat; this.subdiv = subdiv; }
         public BarDesc() { bar = -1; beat = -1; subdiv = -1; }
-        public bool Valid() { return bar >= 0 && bar < 1000 && beat >= 0 && beat < BEATS_PER_BAR && subdiv >= 0 && subdiv < SUBDIVS_PER_BEAT; }
+        public readonly bool Valid() { return bar >= 0 && bar < 1000 && beat >= 0 && beat < BEATS_PER_BAR && subdiv >= 0 && subdiv < SUBDIVS_PER_BEAT; }
     }
     #endregion
 
@@ -67,8 +67,15 @@ internal class BarTranslator : ITranslator
     /// <inheritdoc />
     public string Format(int sample)
     {
-        var bb = SampleToBar(sample);
-        return $"{bb.bar}.{bb.beat:0}.{bb.subdiv:0}";
+        if (sample >= 0)
+        {
+            var bb = SampleToBar(sample);
+            return $"{bb.bar}.{bb.beat:0}.{bb.subdiv:0}";
+        }
+        else
+        {
+            return "Invalid sample";
+        }
     }
     #endregion
 
@@ -99,11 +106,15 @@ internal class BarTranslator : ITranslator
     /// <returns></returns>
     int SubdivToSample(int subdiv)
     {
-        double minPerBeat = 1.0 / BPM;
-        double secPerBeat = minPerBeat * 60;
-        double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
-        double smplPerSubdiv = smplPerBeat / SUBDIVS_PER_BEAT;
-        var sample = (int)(smplPerSubdiv * subdiv);
+        int sample = -1;
+        if (subdiv >= 0)
+        {
+            double minPerBeat = 1.0 / BPM;
+            double secPerBeat = minPerBeat * 60;
+            double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
+            double smplPerSubdiv = smplPerBeat / SUBDIVS_PER_BEAT;
+            sample = (int)(smplPerSubdiv * subdiv);
+        }
         return sample;
     }
 
@@ -114,11 +125,15 @@ internal class BarTranslator : ITranslator
     /// <returns></returns>
     int SampleToSubdiv(int sample)
     {
-        double minPerBeat = 1.0 / BPM;
-        double secPerBeat = minPerBeat * 60;
-        double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
-        double beats = sample / smplPerBeat;
-        var subdiv = (int)Math.Round(beats * SUBDIVS_PER_BEAT);
+        int subdiv = -1;
+        if (sample >= 0)
+        {
+            double minPerBeat = 1.0 / BPM;
+            double secPerBeat = minPerBeat * 60;
+            double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
+            double beats = sample / smplPerBeat;
+            subdiv = (int)Math.Round(beats * SUBDIVS_PER_BEAT);
+        }
         return subdiv;
     }
 

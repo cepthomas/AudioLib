@@ -53,15 +53,20 @@ public partial class TimeBar : UserControl
     public int Length { get { return _length; } set { _length = value; Invalidate(); } }
     int _length = 0;
 
-    /// <summary>Selection start sample.</summary>
+    /// <summary>Current user selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int SelStart { get { return _selStart; } set { _selStart = value; Invalidate(); } }
-    int _selStart = 0;
+    public Selection Sel { get { return _sel; } set { _sel = value; Invalidate(); } }
+    Selection _sel = Selection.NONE;
 
-    /// <summary>Selection length in samples.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int SelLength { get { return _selLength; } set { _selLength = value; Invalidate(); } }
-    int _selLength = 0;
+    ///// <summary>Selection start sample.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
+    //public int SelStart { get { return _selStart; } set { _selStart = value; Invalidate(); } }
+    //int _selStart = 0;
+
+    ///// <summary>Selection length in samples.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
+    //public int SelLength { get { return _selLength; } set { _selLength = value; Invalidate(); } }
+    //int _selLength = 0;
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -147,8 +152,9 @@ public partial class TimeBar : UserControl
         _thumbnail = null;
         _current = 0;
         _length = 0;
-        _selStart = 0;
-        _selLength = 0;
+        _sel = Selection.NONE;
+        //_selStart = 0;
+        //_selLength = 0;
 
         Invalidate();
     }
@@ -174,13 +180,16 @@ public partial class TimeBar : UserControl
         }
 
         // Show the selection.
-        int start = SelStart;
-        int end = SelLength == 0 ? Length : SelStart + SelLength;
-        int xst = Internal.SampleToPixel(start, Width, 0, _length);
-        int xend = Internal.SampleToPixel(end, Width, 0, _length);
-        pe.Graphics.DrawLine(_penMark, xst, 0, xst, Height);
-        pe.Graphics.DrawLine(_penMark, xend, 0, xend, Height);
-        //pe.Graphics.DrawRectangle(_penMark, xst, 0, xend, Height);
+        if (_sel.Start >= 0 && _sel.Length > 0)
+        {
+            int start = _sel.Start;
+            int end = _sel.Length == 0 ? Length : _sel.Start + _sel.Length;
+            int xst = Internal.SampleToPixel(start, Width, 0, _length);
+            int xend = Internal.SampleToPixel(end, Width, 0, _length);
+            pe.Graphics.DrawLine(_penMark, xst, 0, xst, Height);
+            pe.Graphics.DrawLine(_penMark, xend, 0, xend, Height);
+            //pe.Graphics.DrawRectangle(_penMark, xst, 0, xend, Height);
+        }
 
         // Draw the progress.
         int x = Internal.SampleToPixel(_current, Width, 0, _length);

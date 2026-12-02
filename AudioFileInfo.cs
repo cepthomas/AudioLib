@@ -60,7 +60,7 @@ public class AudioFileInfo
             [
                 "Audio",
                 fileName,
-                //$"Encoding:{wf.Encoding}",
+                //$"Encoding:{wf.Encoding}", original??
                 $"SampleRate:{wf.SampleRate}",
                 $"Channels:{wf.Channels}",
                 $"BitsPerSample:{wf.BitsPerSample}",

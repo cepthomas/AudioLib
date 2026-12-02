@@ -6,7 +6,8 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-/// <summary>How to handle stereo files.</summary>
+#region Types
+/// <summary>How to handle stereo files. None is use original.</summary>
 public enum StereoCoercion { None, Left, Right, Mono }
 
 /// <summary>How to select.</summary>
@@ -18,7 +19,16 @@ public enum SnapType { None, Fine, Coarse };
 /// <summary>Library error.</summary>
 public class AudioLibException(string message) : Exception(message) { }
 
+/// <summary>Convenience record for clip spans. Default indicates no selection.</summary>
+public record struct Selection(int Start, int Length)
+{
+    public static Selection NONE = new(-1, 0);
+    public override string ToString() { return $"Start:{Start} Length:{Length}"; }
+};
+#endregion
 
+
+#region Global config
 /// <summary>Library options. Client can adjust, carefully.</summary>
 public class AudioLibConfig
 {
@@ -49,3 +59,4 @@ public class AudioLibConfig
     /// <summary>Max clip size in samples. Has a direct effect on memory usage. Readonly.</summary>
     public static int MaxSamples { get { return MaxClipMinutes * 60 * SampleRate; } }
 }
+#endregion

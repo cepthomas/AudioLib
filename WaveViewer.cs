@@ -100,15 +100,25 @@ public partial class WaveViewer : UserControl
     public float Gain { get { return _gain; } set { _gain = value; Invalidate(); } }
     float _gain = 1.0f;
 
-    /// <summary>Selection start sample. -1 means no selection.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int SelStart { get { return _selStart; } set { _selStart = value; Recalc(); } }
-    int _selStart = -1;
 
-    /// <summary>Selection length in samples. 0 means to the end.</summary>
+    /// <summary>Current user selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public int SelLength { get { return _selLength; } set { _selLength = value; Recalc(); } }
-    int _selLength = 0;
+    public Selection Sel { get { return _sel; } set { _sel = value; Recalc(); } }
+    Selection _sel = Selection.NONE;
+
+
+
+    ///// <summary>Selection start sample. -1 means no selection.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
+    //public int SelStart { get { return _selStart; } set { _selStart = value; Recalc(); } }
+    //int _selStart = -1;
+
+    ///// <summary>Selection length in samples. 0 means to the end.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
+    //public int SelLength { get { return _selLength; } set { _selLength = value; Recalc(); } }
+    //int _selLength = 0;
+
+
 
     /// <summary>General purpose marker location. -1 means no marker.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -167,8 +177,9 @@ public partial class WaveViewer : UserControl
         _minVal = _vals.Length > 0 ? _vals.Min() : 0;
         //prov.Rewind();
 
-        _selStart = -1;
-        _selLength = 0;
+        //_selStart = -1;
+        //_selLength = 0;
+        _sel = Selection.NONE;
         _marker = -1;
 
         Reset();
@@ -213,11 +224,11 @@ public partial class WaveViewer : UserControl
         ContextMenuStrip.Items.Add("Snap Fine", null, (_, __) => SetSnap(SnapType.Fine));
         ContextMenuStrip.Items.Add("Snap Off", null, (_, __) => SetSnap(SnapType.None));
 
-        if (_selStart >= 0)
+        if (_sel.Start >= 0 && _sel.Length > 0)
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
-            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _selStart = -1; _selLength = 0; Invalidate(); });
+            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel.Start = -1; _sel.Length = 0; Invalidate(); });
         }
 
         if (_marker >= 0)
@@ -317,13 +328,15 @@ public partial class WaveViewer : UserControl
                     break;
 
                 case (MouseButtons.Left, Keys.Control):
-                    _selStart = sample;
+                    //_selStart = sample;
+                    _sel = new(sample, _sel.Length + _sel.Start - sample);
                     Recalc();
                     args = new() { What = WhatChange.SelStart };
                     break;
 
                 case (MouseButtons.Left, Keys.Shift):
-                    _selLength = sample - _selStart;
+                    //_selLength = sample - _selStart;
+                    _sel = new(_sel.Start, sample - _sel.Start);
                     Recalc();
                     args = new() { What = WhatChange.SelLength };
                     break;
@@ -519,8 +532,8 @@ public partial class WaveViewer : UserControl
         {
             $"Gain:{_gain:0.00}",
             $"Snap:{_snap}",
-            $"SelStart:{_translator.Format(_selStart)}",
-            $"SelLength:{_translator.Format(_selLength)}",
+            $"SelStart:{_translator.Format(_sel.Start)}",
+            $"SelLength:{_translator.Format(_sel.Length)}",
             $"Marker:{_translator.Format(_marker)}",
             // $"VisStart:{ConverterOps.Format(_visibleStart)}",
             // $"VisLength:{ConverterOps.Format(_visibleLength)}"
@@ -559,16 +572,16 @@ public partial class WaveViewer : UserControl
         }
 
         // Selection?
-        if (_selStart >= 0)
+        if (_sel != Selection.NONE)
         {
-            int x = Internal.SampleToPixel(_selStart, Width, _visStartSample, _visStartSample + _visNumSamples);
+            int x = Internal.SampleToPixel(_sel.Start, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
                 pe.Graphics.FillPolygon(_penMark.Brush, new PointF[] { new(x, 10), new(x + 10, 15), new(x, 20) });
             }
 
-            int end = _selLength > 0 ? _selStart + _selLength : _vals.Length;
+            int end = _sel.Length > 0 ? _sel.Start + _sel.Length : _vals.Length;
 
             x = Internal.SampleToPixel(end, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
@@ -624,9 +637,9 @@ public partial class WaveViewer : UserControl
     /// </summary>
     public void GoToSelection()
     {
-        if (_selStart >= 0)
+        if (_sel != Selection.NONE)
         {
-            CenterAt(_selStart);
+            CenterAt(_sel.Start);
         }
     }
 
@@ -735,14 +748,19 @@ public partial class WaveViewer : UserControl
     /// </summary>
     void Recalc()
     {
-        int sppMax = _vals.Length / Width;
-        _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);
+        if (_sel != Selection.NONE)
+        {
+            int sppMax = _vals.Length / Width;
+            _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);
 
-        _selStart = MathUtils.Constrain(_selStart, -1, _vals.Length);
-        _selLength = MathUtils.Constrain(_selLength, 0, _vals.Length - _selStart);
-        _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
-        _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
-        _visNumSamples = Width * _samplesPerPixel;
+            var selStart = MathUtils.Constrain(_sel.Start, -1, _vals.Length);
+            var selLength = MathUtils.Constrain(_sel.Length, 0, _vals.Length - _sel.Start);
+            _sel = new(selStart, selLength);
+
+            _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
+            _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
+            _visNumSamples = Width * _samplesPerPixel;
+        }
 
         Invalidate();
     }

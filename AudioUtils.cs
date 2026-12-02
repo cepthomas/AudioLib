@@ -105,7 +105,7 @@ public class AudioUtils
 
         if (samplesPerPixel > 0)
         {
-            // Uses buckets with min/max. Could also implement average, rms, max/min, ...  See https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
+            // Uses buckets with min/max. TODO1 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
             for (int srcIndex = startIndex;
                 srcIndex < vals.Length && pixelCount < totalPixels;
                 srcIndex += samplesPerPixel, pixelCount++)

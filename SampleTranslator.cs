@@ -44,7 +44,14 @@ internal class SampleTranslator : ITranslator
     /// <inheritdoc />
     public string Format(int sample)
     {
-        return $"{sample}";
+        if (sample >= 0)
+        {
+            return $"{sample}";
+        }
+        else
+        {
+            return "Invalid sample";
+        }
     }
     #endregion
 }

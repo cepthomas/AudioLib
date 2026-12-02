@@ -172,7 +172,7 @@ namespace Ephemera.AudioLib.Test
                 //btnTest.Click += (_, __) => DoFileInfo();
 
                 // Go-go-go.
-                timer1.Interval = 100;
+                timer1.Interval = 50;
                 timer1.Tick += Timer1_Tick;
                 timer1.Enabled = true;
             }
@@ -308,16 +308,21 @@ namespace Ephemera.AudioLib.Test
                     case WaveViewer.WhatChange.SelStart:
                         if (_provClip is not null)
                         {
-                            timeBar.SelStart = wv1.SelStart;
-                            _provClip.SelStart = wv1.SelStart;
+                            //timeBar.SelStart = wv1.SelStart;
+                            timeBar.Sel = wv1.Sel;
+                            //_provClip.SelStart = wv1.SelStart;
+                            _provClip.Sel = wv1.Sel;
+                            //_provClip.Sel = new(wv1.SelStart, wv1.SelLength);
                         }
                         break;
 
                     case WaveViewer.WhatChange.SelLength:
                         if (_provClip is not null)
                         {
-                            timeBar.SelLength = wv1.SelLength;
-                            _provClip.SelLength = wv1.SelLength;
+                            //timeBar.SelLength = wv1.SelLength;
+                            timeBar.Sel = wv1.Sel;
+                            //_provClip.SelLength = wv1.SelLength;
+                            _provClip.Sel = wv1.Sel;
                         }
                         break;
 
