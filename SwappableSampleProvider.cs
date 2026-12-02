@@ -31,6 +31,7 @@ public class SwappableSampleProvider : ISampleProvider
     {
         // Everything is good.
         _currentInput = input;
+        WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, input.WaveFormat.Channels);
         //if (_currentInput is not null)
         //{
         //    AudioUtils.Rewind(_currentInput);

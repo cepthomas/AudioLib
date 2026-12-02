@@ -25,7 +25,7 @@ public class ClipSampleProvider : ISampleProvider
 
     #region Properties
     /// <inheritdoc />
-    public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
+    public WaveFormat WaveFormat { get; } // = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
 
     /// <summary>Overall gain applied to all samples.</summary>
     public float Gain { get; set; } = 1.0f;
@@ -47,16 +47,27 @@ public class ClipSampleProvider : ISampleProvider
     /// <summary>The current time.</summary>
     public TimeSpan CurrentTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * _sampleIndex / WaveFormat.SampleRate)); } }
 
-    /// <summary>Selection start sample.</summary>
-    public int SelStart { get; set; } = 0;
+    ///// <summary>Selection start sample.</summary>
+    //public int SelStart { get; set; } = 0;
 
-    /// <summary>Selection length in samples. 0 means to the end.</summary>
-    public int SelLength { get; set; } = 0;
+    ///// <summary>Selection length in samples. 0 means to the end.</summary>
+    //public int SelLength { get; set; } = 0;
+
+
+
+
+    //MathUtils.Constrain(SelStart + SelLength, 0, _vals.Length) :
+    //_vals.Length;
+
+    /// <summary>Current user selection.</summary>
+    public Selection Sel { get { return _sel; } set { _sel = value; } }
+    Selection _sel = Selection.NONE;
+
 
     /// <summary>Original file name if available.</summary>
     public string? FileName { get; init; } = null;
     
-    /// <summary>Original file modified.</summary>
+    /// <summary>Original file was modified.</summary>
     public bool Resampled { get; init; } = false;
     #endregion
 
@@ -66,33 +77,24 @@ public class ClipSampleProvider : ISampleProvider
 
     #region Constructors
     /// <summary>
-    /// Constructor from a sample provider, usually AudioFileReader. Splits or merges stereo per client request.
+    /// Constructor from a sample provider, usually AudioFileReader.
+    /// Splits or merges stereo per client request.
     /// </summary>
     /// <param name="source">Source provider to use.</param>
     /// <param name="mode">How to handle stereo files.</param>
     public ClipSampleProvider(ISampleProvider source, StereoCoercion mode)
     {
-        ISampleProvider prov;
-
-        switch (source.WaveFormat.Channels)
+        ISampleProvider prov = (source.WaveFormat.Channels, mode) switch
         {
-            case 1:
-                // Mono, read as is.
-                prov = source;
-                break;
-
-            case 2:
-                // Stereo, pick an op.
-                prov = new StereoToMonoSampleProvider(source)
-                {
-                    LeftVolume = mode == StereoCoercion.Mono ? 0.5f : (mode == StereoCoercion.Left ? 1.0f : 0.0f),
-                    RightVolume = mode == StereoCoercion.Mono ? 0.5f : (mode == StereoCoercion.Right ? 1.0f : 0.0f)
-                };
-                break;
-
-            default:
-                throw new AudioLibException($"Unsupported number of channels: {source.WaveFormat.Channels}");
-        }
+            // Mono, read as is.
+            (1, _) => source,
+            // Stereo, read as is.
+            (2, StereoCoercion.None) => source,
+            (2, StereoCoercion.Mono) => new StereoToMonoSampleProvider(source) { LeftVolume = 0.5f, RightVolume = 0.5f },
+            (2, StereoCoercion.Left) => new StereoToMonoSampleProvider(source) { LeftVolume = 1.0f, RightVolume = 0.0f },
+            (2, StereoCoercion.Right) => new StereoToMonoSampleProvider(source) { LeftVolume = 0.0f, RightVolume = 1.0f },
+            (_, _) => throw new AudioLibException($"Unsupported number of channels: {source.WaveFormat.Channels}")
+        };
 
         // Maybe resample.
         if (prov.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
@@ -101,7 +103,9 @@ public class ClipSampleProvider : ISampleProvider
             Resampled = true;
         }
 
+        // Read into memory.
         _vals = AudioUtils.ReadAll(prov);
+        WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, prov.WaveFormat.Channels);
     }
 
     /// <summary>
@@ -115,12 +119,13 @@ public class ClipSampleProvider : ISampleProvider
     }
 
     /// <summary>
-    /// Constructor from a supplied buffer.
+    /// Constructor from a supplied buffer. One channel, support stereo?
     /// </summary>
     /// <param name="vals">The data to use.</param>
     public ClipSampleProvider(List<float> vals)
     {
-        _vals = vals.ToArray();
+        _vals = [.. vals];
+        WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
     }
     #endregion
 
@@ -135,9 +140,11 @@ public class ClipSampleProvider : ISampleProvider
         int numRead = 0;
 
         // Is it a specific selection? Find the end.
-        int end = SelStart >= 0 && SelLength > 0 ?
-            MathUtils.Constrain(SelStart + SelLength, 0, _vals.Length) :
+        int end = Sel.Start >= 0 && Sel.Length > 0 ?
+            MathUtils.Constrain(Sel.Start + Sel.Length, 0, _vals.Length) :
             _vals.Length;
+
+        //Selection sel = Sel ?? new(0, _vals.Length);
 
         // Read area of interest.
         long numToRead = Math.Min(buffer.Length, end - _sampleIndex);
@@ -156,7 +163,7 @@ public class ClipSampleProvider : ISampleProvider
     /// </summary>
     public void Rewind()
     {
-        SampleIndex = SelStart;
+        SampleIndex = Sel.Start;
     }
 
     /// <summary>

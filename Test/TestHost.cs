@@ -8,6 +8,7 @@ using NAudio.Wave;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfTricks.PNUT;
 using Ephemera.NBagOfUis;
+using NAudio.Wave.SampleProviders;
 
 // TODO1 ?? harmonize: MidiLib\MusicTime.cs/TimeBar.cs; AudioLib\BarConverter.cs/TimeBar.cs/TimeConverter.cs; NebId;
 
@@ -231,7 +232,7 @@ namespace Ephemera.AudioLib.Test
         }
 
         /// <summary>
-        /// 
+        /// Open a file.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="args"></param>
@@ -242,7 +243,7 @@ namespace Ephemera.AudioLib.Test
         }
 
         /// <summary>
-        /// 
+        /// Open a file.
         /// </summary>
         /// <param name="fn"></param>
         void OpenFile(string fn)
@@ -264,7 +265,7 @@ namespace Ephemera.AudioLib.Test
                 else if (AudioLibConfig.AudioFileTypes.Contains($"*{ext}")) // Assume valid audio file type.
                 {
                     // Create reader type.
-                    _provClip = new ClipSampleProvider(fn, StereoCoercion.Mono);
+                    _provClip = new ClipSampleProvider(fn, StereoCoercion.None);
                 }
                 else
                 {
@@ -272,13 +273,40 @@ namespace Ephemera.AudioLib.Test
                 }
 
                 Tell($"OpenFile {_provClip}");
-                _provSwap.SetInput(_provClip);
+                if (_provClip.WaveFormat.Channels == 1)
+                {
+                    // Use the swapper for debugging.
+                    _provSwap.SetInput(_provClip);
+                    // Configure UI components.
+                    wv1.Init(_provSwap);
+                    _provClip.Rewind(); // need to do this after Init()
+                    wv2.Init(new NullSampleProvider());
+                }
+                else
+                {
+                    // Split it.
+                    var provL = new StereoToMonoSampleProvider(_provClip)
+                    {
+                        LeftVolume = 1.0f,
+                        RightVolume = 0.0f
+                    };
 
-                // Configure UI components.
-                wv1.Init(_provClip);
-                _provClip.Rewind(); // need to do this after Init()
-                wv2.Init(new NullSampleProvider());
+                    var provR = new StereoToMonoSampleProvider(_provClip)
+                    {
+                        LeftVolume = 0.0f,
+                        RightVolume = 1.0f
+                    };
 
+                    // Configure UI components.
+                    _provSwap.SetInput(provL);
+                    wv1.Init(_provSwap);
+                    _provClip.Rewind(); // need to do this after Init()
+
+                    wv2.Init(provR);
+                    _provClip.Rewind(); // need to do this after Init()
+                }
+
+                // Init timebar.
                 timeBar.Reset();
                 timeBar.Length = _provClip.SamplesPerChannel;
                 timeBar.Thumbnail = wv1.RenderThumbnail(timeBar.Width, timeBar.Height, Color.Blue, Color.Pink, true);
