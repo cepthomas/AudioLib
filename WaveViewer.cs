@@ -104,7 +104,8 @@ public partial class WaveViewer : UserControl
     /// <summary>Current user selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public Selection Sel { get { return _sel; } set { _sel = value; Recalc(); } }
-    Selection _sel = Selection.NONE;
+    Selection _sel = new();
+    //Selection _sel = Selection.NONE;
 
 
 
@@ -179,7 +180,7 @@ public partial class WaveViewer : UserControl
 
         //_selStart = -1;
         //_selLength = 0;
-        _sel = Selection.NONE;
+        _sel = null;// Selection.NONE;
         _marker = -1;
 
         Reset();
@@ -224,11 +225,12 @@ public partial class WaveViewer : UserControl
         ContextMenuStrip.Items.Add("Snap Fine", null, (_, __) => SetSnap(SnapType.Fine));
         ContextMenuStrip.Items.Add("Snap Off", null, (_, __) => SetSnap(SnapType.None));
 
-        if (_sel.Start >= 0 && _sel.Length > 0)
+        if (_sel is not null) // (_sel.Start >= 0 && _sel.Length > 0)
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
-            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel.Start = -1; _sel.Length = 0; Invalidate(); });
+            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel = null; Invalidate(); });
+            //ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel.Start = -1; _sel.Length = 0; Invalidate(); });
         }
 
         if (_marker >= 0)
@@ -321,25 +323,39 @@ public partial class WaveViewer : UserControl
         {
             switch (e.Button, ModifierKeys)
             {
-                case (MouseButtons.Left, Keys.Alt):
+                case (MouseButtons.Left, Keys.Alt): // marker
                     _marker = sample;
                     Recalc();
                     args = new() { What = WhatChange.Marker };
                     break;
 
-                case (MouseButtons.Left, Keys.Control):
-                    //_selStart = sample;
-                    _sel = new(sample, _sel.Length + _sel.Start - sample);
+                case (MouseButtons.Left, Keys.Control): // sel start
+                    _sel = new(sample, _sel.End);//.Length + _sel.Start - sample);
                     Recalc();
                     args = new() { What = WhatChange.SelStart };
                     break;
 
-                case (MouseButtons.Left, Keys.Shift):
+                case (MouseButtons.Left, Keys.Shift): // sel end
                     //_selLength = sample - _selStart;
-                    _sel = new(_sel.Start, sample - _sel.Start);
+                    _sel = new(_sel.Start, sample);
                     Recalc();
                     args = new() { What = WhatChange.SelLength };
                     break;
+
+
+                //case (MouseButtons.Left, Keys.Control): // sel start
+                //    //_selStart = sample;
+                //    _sel = new(sample, _sel.Length + _sel.Start - sample);
+                //    Recalc();
+                //    args = new() { What = WhatChange.SelStart };
+                //    break;
+
+                //case (MouseButtons.Left, Keys.Shift): // sel end
+                //    //_selLength = sample - _selStart;
+                //    _sel = new(_sel.Start, sample - _sel.Start);
+                //    Recalc();
+                //    args = new() { What = WhatChange.SelLength };
+                //    break;
 
                 default:
                     // Nada.
@@ -572,7 +588,7 @@ public partial class WaveViewer : UserControl
         }
 
         // Selection?
-        if (_sel != Selection.NONE)
+        if (_sel.Valid)// != Selection.NONE)
         {
             int x = Internal.SampleToPixel(_sel.Start, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
@@ -637,7 +653,7 @@ public partial class WaveViewer : UserControl
     /// </summary>
     public void GoToSelection()
     {
-        if (_sel != Selection.NONE)
+        if (_sel.Valid)// != Selection.NONE)
         {
             CenterAt(_sel.Start);
         }
@@ -748,7 +764,7 @@ public partial class WaveViewer : UserControl
     /// </summary>
     void Recalc()
     {
-        if (_sel != Selection.NONE)
+        if (_sel.Valid)// != Selection.NONE)
         {
             int sppMax = _vals.Length / Width;
             _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);

@@ -61,7 +61,7 @@ public class ClipSampleProvider : ISampleProvider
 
     /// <summary>Current user selection.</summary>
     public Selection Sel { get { return _sel; } set { _sel = value; } }
-    Selection _sel = Selection.NONE;
+    Selection _sel = new();// Selection.NONE;
 
 
     /// <summary>Original file name if available.</summary>
@@ -138,16 +138,19 @@ public class ClipSampleProvider : ISampleProvider
     public int Read(Span<float> buffer)
     {
         int numRead = 0;
+        var sel = _sel.Valid ? _sel : new(0, _vals.Length);
 
-        // Is it a specific selection? Find the end.
-        int end = Sel.Start >= 0 && Sel.Length > 0 ?
-            MathUtils.Constrain(Sel.Start + Sel.Length, 0, _vals.Length) :
-            _vals.Length;
+        //int end = _sel is null ? _vals.Length : _sel.Start;
 
+
+        //// Is it a specific selection? Find the end.
+        //int end = Sel.Start >= 0 && Sel.Length > 0 ?
+        //    MathUtils.Constrain(Sel.Start + Sel.Length, 0, _vals.Length) :
+        //    _vals.Length;
         //Selection sel = Sel ?? new(0, _vals.Length);
 
         // Read area of interest.
-        long numToRead = Math.Min(buffer.Length, end - _sampleIndex);
+        long numToRead = Math.Min(buffer.Length, sel.End - _sampleIndex);
         for (int n = 0; n < numToRead; n++)
         {
             buffer[n] = _vals[_sampleIndex] * Gain;
@@ -163,7 +166,8 @@ public class ClipSampleProvider : ISampleProvider
     /// </summary>
     public void Rewind()
     {
-        SampleIndex = Sel.Start;
+        Selection sel = _sel ?? new(0, _vals.Length);
+        SampleIndex = sel.Start;
     }
 
     /// <summary>

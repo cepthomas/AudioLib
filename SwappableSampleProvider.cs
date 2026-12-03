@@ -19,8 +19,11 @@ public class SwappableSampleProvider : ISampleProvider
 
     #region Properties
     /// <summary>ISampleProvider implementation.</summary>
-    public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
+    public WaveFormat WaveFormat { get { return _waveFormat; } }
     #endregion
+
+    WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
+
 
     #region Public functions
     /// <summary>
@@ -31,7 +34,7 @@ public class SwappableSampleProvider : ISampleProvider
     {
         // Everything is good.
         _currentInput = input;
-        WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, input.WaveFormat.Channels);
+        _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, input.WaveFormat.Channels);
         //if (_currentInput is not null)
         //{
         //    AudioUtils.Rewind(_currentInput);
