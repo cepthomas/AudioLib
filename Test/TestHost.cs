@@ -336,26 +336,21 @@ namespace Ephemera.AudioLib.Test
                     case WaveViewer.WhatChange.SelStart:
                         if (_provClip is not null)
                         {
-                            //timeBar.SelStart = wv1.SelStart;
-                            timeBar.Sel = wv1.Sel;
-                            //_provClip.SelStart = wv1.SelStart;
-                            _provClip.Sel = wv1.Sel;
-                            //_provClip.Sel = new(wv1.SelStart, wv1.SelLength);
+                            timeBar.Selection = wv1.Selection;
+                            _provClip.Selection = wv1.Selection;
                         }
                         break;
 
                     case WaveViewer.WhatChange.SelLength:
                         if (_provClip is not null)
                         {
-                            //timeBar.SelLength = wv1.SelLength;
-                            timeBar.Sel = wv1.Sel;
-                            //_provClip.SelLength = wv1.SelLength;
-                            _provClip.Sel = wv1.Sel;
+                            timeBar.Selection = wv1.Selection;
+                            _provClip.Selection = wv1.Selection;
                         }
                         break;
 
                     case WaveViewer.WhatChange.Trace:
-                        Tell($"TRC wv1 {e.Value}");
+                        Tell($"TRC wv1 [{e.Value}]");
                         break;
 
                     default:
@@ -371,7 +366,7 @@ namespace Ephemera.AudioLib.Test
                         break;
 
                     case WaveViewer.WhatChange.Trace:
-                        Tell($"TRC wv2 {e.Value}");
+                        Tell($"TRC wv2 [{e.Value}]");
                         break;
 
                     default:

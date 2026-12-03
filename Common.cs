@@ -7,7 +7,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 #region Types
-/// <summary>How to handle stereo files. None is use original.</summary>
+/// <summary>How to handle stereo files. None means use original.</summary>
 public enum StereoCoercion { None, Left, Right, Mono }
 
 /// <summary>How to select.</summary>
@@ -18,65 +18,9 @@ public enum SnapType { None, Fine, Coarse };
 
 /// <summary>Library error.</summary>
 public class AudioLibException(string message) : Exception(message) { }
-
-/// <summary>Convenience for clip spans. Default indicates no selection.</summary>
-public class Selection
-{
-    public Selection()
-    {
-    }
-
-    public Selection(int start, int end)
-    {
-        End = end;
-        Start = start;
-    }
-
-    public int Start
-    {
-        get { return _start; }
-        set { _start = value; if (_end <= _start) _end = -1; }
-    }
-    int _start = -1;
-
-    // end is exclusive
-    public int End
-    {
-        get { return _end; }
-        set { _end = value; if (_end <= _start) _start = -1; }
-    }
-    int _end = -1;
-
-    public int Length
-    {
-        get { return _start == -1 || _end == -1 ? 0 : _end - _start; }
-    }
-
-    public bool Valid
-    {
-        get { return _start != -1 && _end != -1; }
-    }
-
-
-
-
-    public override string ToString() { return $"Start:{Start} End:{End} Length:{Length}"; }
-}
-
-//{
-//    //public static Selection NONE = new(-1, -1);
-//    public override string ToString() { return $"Start:{Start} End:{End}"; }
-//};
-
-//public record struct Selection(int Start, int Length)
-//{
-//    public static Selection NONE = new(-1, -1);
-//    public override string ToString() { return $"Start:{Start} Length:{Length}"; }
-//};
 #endregion
 
 
-#region Global config
 /// <summary>Library options. Client can adjust, carefully.</summary>
 public class AudioLibConfig
 {
@@ -107,4 +51,3 @@ public class AudioLibConfig
     /// <summary>Max clip size in samples. Has a direct effect on memory usage. Readonly.</summary>
     public static int MaxSamples { get { return MaxClipMinutes * 60 * SampleRate; } }
 }
-#endregion

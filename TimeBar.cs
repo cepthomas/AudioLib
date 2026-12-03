@@ -55,8 +55,8 @@ public partial class TimeBar : UserControl
 
     /// <summary>Current user selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public Selection Sel { get { return _sel; } set { _sel = value; Invalidate(); } }
-    Selection _sel = new();
+    public ClipSelection Selection { get { return _sel; } set { _sel = value; Invalidate(); } }
+    ClipSelection _sel = new();
 
     ///// <summary>Selection start sample.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]

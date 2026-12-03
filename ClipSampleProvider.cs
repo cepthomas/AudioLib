@@ -60,8 +60,8 @@ public class ClipSampleProvider : ISampleProvider
     //_vals.Length;
 
     /// <summary>Current user selection.</summary>
-    public Selection Sel { get { return _sel; } set { _sel = value; } }
-    Selection _sel = new();// Selection.NONE;
+    public ClipSelection Selection { get { return _sel; } set { _sel = value; } }
+    ClipSelection _sel = new();// Selection.NONE;
 
 
     /// <summary>Original file name if available.</summary>
@@ -166,7 +166,7 @@ public class ClipSampleProvider : ISampleProvider
     /// </summary>
     public void Rewind()
     {
-        Selection sel = _sel ?? new(0, _vals.Length);
+        ClipSelection sel = _sel ?? new(0, _vals.Length);
         SampleIndex = sel.Start;
     }
 

@@ -103,8 +103,8 @@ public partial class WaveViewer : UserControl
 
     /// <summary>Current user selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public Selection Sel { get { return _sel; } set { _sel = value; Recalc(); } }
-    Selection _sel = new();
+    public ClipSelection Selection { get { return _sel; } set { _sel = value; Recalc(); } }
+    ClipSelection _sel = new();
     //Selection _sel = Selection.NONE;
 
 
@@ -330,32 +330,16 @@ public partial class WaveViewer : UserControl
                     break;
 
                 case (MouseButtons.Left, Keys.Control): // sel start
-                    _sel = new(sample, _sel.End);//.Length + _sel.Start - sample);
+                    _sel = new(sample, _sel.End);
                     Recalc();
                     args = new() { What = WhatChange.SelStart };
                     break;
 
                 case (MouseButtons.Left, Keys.Shift): // sel end
-                    //_selLength = sample - _selStart;
                     _sel = new(_sel.Start, sample);
                     Recalc();
                     args = new() { What = WhatChange.SelLength };
                     break;
-
-
-                //case (MouseButtons.Left, Keys.Control): // sel start
-                //    //_selStart = sample;
-                //    _sel = new(sample, _sel.Length + _sel.Start - sample);
-                //    Recalc();
-                //    args = new() { What = WhatChange.SelStart };
-                //    break;
-
-                //case (MouseButtons.Left, Keys.Shift): // sel end
-                //    //_selLength = sample - _selStart;
-                //    _sel = new(_sel.Start, sample - _sel.Start);
-                //    Recalc();
-                //    args = new() { What = WhatChange.SelLength };
-                //    break;
 
                 default:
                     // Nada.
