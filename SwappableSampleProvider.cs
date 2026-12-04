@@ -18,21 +18,22 @@ public class SwappableSampleProvider : ISampleProvider
     #endregion
 
     #region Properties
-    // /// <summary>ISampleProvider implementation.</summary>
-    // public WaveFormat WaveFormat { get { return _waveFormat; } }
+    /// <summary>ISampleProvider implementation.</summary>
+    public WaveFormat WaveFormat { get { return _waveFormat; } }
     #endregion
 
-    // WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
+    WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
 
-    public WaveFormat WaveFormat { get; }
+    //public WaveFormat WaveFormat { get; }
 
-    public SwappableSampleProvider(WaveFormat waveFormat, ISampleProvider initialSource = null)
+    public SwappableSampleProvider(WaveFormat waveFormat)//, ISampleProvider initialSource = null)
     {
-        WaveFormat = waveFormat ?? throw new ArgumentNullException(nameof(waveFormat));
-        if (initialSource != null)
-        {
-            SetSource(initialSource);
-        }
+        _waveFormat = waveFormat ?? throw new ArgumentNullException(nameof(waveFormat));
+
+        //if (initialSource != null)
+        //{
+        //    SetSource(initialSource);
+        //}
     }
 
 
@@ -44,9 +45,9 @@ public class SwappableSampleProvider : ISampleProvider
     /// <param name="input">New input or null to disable.</param>
     public void SetInput(ISampleProvider? input)
     {
-        if (newSource != null && !newSource.WaveFormat.Equals(WaveFormat))
+        if (input != null && !input.WaveFormat.Equals(WaveFormat))
         {
-            throw new ArgumentException($"WaveFormat mismatch. Expected {WaveFormat}, got {newSource.WaveFormat}.");
+            throw new ArgumentException($"WaveFormat mismatch. Expected {WaveFormat}, got {input.WaveFormat}.");
         }
 
 
@@ -54,7 +55,7 @@ public class SwappableSampleProvider : ISampleProvider
         lock (this)
         {
             _currentInput = input;
-            _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, input.WaveFormat.Channels);
+            //WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, input.WaveFormat.Channels);
         }
 
         // Everything is good.

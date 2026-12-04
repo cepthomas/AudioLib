@@ -9,6 +9,7 @@ using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfTricks.PNUT;
 using Ephemera.NBagOfUis;
 using NAudio.Wave.SampleProviders;
+using NAudio.CoreAudioApi;
 
 // TODO1 ?? harmonize: MidiLib\MusicTime.cs/TimeBar.cs; AudioLib\BarConverter.cs/TimeBar.cs/TimeConverter.cs; NebId;
 
@@ -24,7 +25,9 @@ namespace Ephemera.AudioLib.Test
         ClipSampleProvider? _provClip = null;
 
         /// <summary>Input to the player.</summary>
-        readonly SwappableSampleProvider _provSwap = new(); // _waveOutSwapper;
+        //SwappableSampleProvider _provSwap; // = new(); // _waveOutSwapper;
+        readonly SwappableSampleProvider _provSwap = // TODO1 clean up init/handling
+            new (WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2));
 
         /// <summary>Renders to audio.</summary>
         readonly AudioPlayer? _player;
@@ -163,11 +166,11 @@ namespace Ephemera.AudioLib.Test
                 btnSettings.Click += (_, __) => DoSettings();
 
                 // What do we want to do?
-                btnTest.Text = "unit test";
-                btnTest.Click += (_, __) => DoUnitTests();
+                //btnTest.Text = "unit test";
+                //btnTest.Click += (_, __) => DoUnitTests();
 
-                //btnTest.Text = "capabilities";
-                //btnTest.Click += (_, __) => DoCaps();
+                btnTest.Text = "capabilities";
+                btnTest.Click += (_, __) => DoCaps();
 
                 //btnTest.Text = "file info";
                 //btnTest.Click += (_, __) => DoFileInfo();
@@ -266,6 +269,7 @@ namespace Ephemera.AudioLib.Test
                 {
                     // Create reader type.
                     _provClip = new ClipSampleProvider(fn, StereoCoercion.None);
+//                    _provSwap = new(_provClip.WaveFormat);
                 }
                 else
                 {
@@ -499,18 +503,36 @@ namespace Ephemera.AudioLib.Test
         /// <param name="e"></param>
         void DoCaps()
         {
+            Tell("Old style:");
             // –1 indicates the default output device, while 0 is the first output device.
             for (int id = -1; id < WaveOut.DeviceCount; id++)
             {
                 var cap = WaveOut.GetCapabilities(id);
-                Tell($"dev out {id}: [{cap.ProductName}]({cap.Channels})");
+                Tell($"    dev out {id}: [{cap.ProductName}]({cap.Channels})");
             }
 
             for (int id = -1; id < WaveIn.DeviceCount; id++)
             {
                 var cap = WaveIn.GetCapabilities(id);
-                Tell($"dev in {id}: [{cap.ProductName}]({cap.Channels})");
+                Tell($"    dev in {id}: [{cap.ProductName}]({cap.Channels})");
             }
+
+            Tell("New style:");
+            var enumerator = new MMDeviceEnumerator();
+            foreach (var dev in enumerator.EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active | DeviceState.Unplugged))
+            {
+                Tell($"    dev out {dev.State}: [{dev.FriendlyName}] dfn:[{dev.DeviceFriendlyName}]");
+            }
+
+            //Old style:
+            //    dev out -1: [Microsoft Sound Mapper](2)
+            //    dev out 0: [Speakers (2- Realtek(R) Audio)](2)
+            //    dev in -1: [Microsoft Sound Mapper](2)
+            //    dev in 0: [Microphone Array (2- Intel® Sma](2)
+            //New style:
+            //    dev out Active: [Speakers (2- Realtek(R) Audio)] dfn:[2- Realtek(R) Audio]
+            //    dev out Unplugged: [Headphones (2- Realtek(R) Audio)] dfn:[2- Realtek(R) Audio]
+            //    dev out Unplugged: [Headphones (JBL TUNE125TWS)] dfn:[JBL TUNE125TWS]
         }
 
         /// <summary>

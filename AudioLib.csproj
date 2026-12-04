@@ -33,6 +33,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Remove="ClipSampleProvider_coerce.cs" />
+      <Compile Remove="_swapper.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="NAudio" Version="3.1.0" />
     </ItemGroup>
 
