@@ -31,9 +31,6 @@ public partial class WaveViewer : UserControl
     /// <summary>Last pixel seen.</summary>
     int _lastXPos = 0;
 
-    /// <summary>How to snap.</summary>
-    SnapType _snap = SnapType.Fine;
-
     /// <summary>Map between data and view. Essentially the zoom factor.</summary>
     int _samplesPerPixel = 0;
 
@@ -60,16 +57,23 @@ public partial class WaveViewer : UserControl
 
     /// <summary>Debug.</summary>
     readonly bool _trace = true;
-    #endregion
 
-    #region Designer fields
+    /// <summary>Designer.</summary>
     readonly ToolTip toolTip;
-    readonly IContainer components;
+
+    /// <summary>Designer.</summary>
+    readonly Container components;
     #endregion
 
     #region Properties
+    /// <summary>How to selectg.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public WaveSelectionMode SelectionMode { set => _translator = Translator.Create(value); }
+
+    /// <summary>How to snap.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public SnapType Snap { set { _snap = value; Invalidate(); } }
+    SnapType _snap = SnapType.Fine;
 
     /// <summary>The waveform color.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -100,14 +104,10 @@ public partial class WaveViewer : UserControl
     public float Gain { get { return _gain; } set { _gain = value; Invalidate(); } }
     float _gain = 1.0f;
 
-
     /// <summary>Current user selection.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public ClipSelection Selection { get { return _sel; } set { _sel = value; Recalc(); } }
     ClipSelection _sel = new();
-    //Selection _sel = Selection.NONE;
-
-
 
     ///// <summary>Selection start sample. -1 means no selection.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -172,7 +172,7 @@ public partial class WaveViewer : UserControl
     /// <param name="prov">Source</param>
     public void Init(ISampleProvider prov)
     {
-        _vals = AudioUtils.ReadAll(prov);
+        _vals = AudioUtils_XXX.ReadAll(prov);
 
         _maxVal = _vals.Length > 0 ? _vals.Max() : 0;
         _minVal = _vals.Length > 0 ? _vals.Min() : 0;
@@ -180,7 +180,7 @@ public partial class WaveViewer : UserControl
 
         //_selStart = -1;
         //_selLength = 0;
-        _sel = null;// Selection.NONE;
+        _sel = new();// Selection.NONE;
         _marker = -1;
 
         Reset();
@@ -220,16 +220,12 @@ public partial class WaveViewer : UserControl
         ContextMenuStrip.Items.Add("Reset View", null, (_, __) => Reset());
         ContextMenuStrip.Items.Add("Fit Gain", null, (_, __) => FitGain());
         ContextMenuStrip.Items.Add("Reset Gain", null, (_, __) => ResetGain());
-        ContextMenuStrip.Items.Add(new ToolStripSeparator());
-        ContextMenuStrip.Items.Add("Snap Coarse", null, (_, __) => SetSnap(SnapType.Coarse));
-        ContextMenuStrip.Items.Add("Snap Fine", null, (_, __) => SetSnap(SnapType.Fine));
-        ContextMenuStrip.Items.Add("Snap Off", null, (_, __) => SetSnap(SnapType.None));
 
         if (_sel is not null) // (_sel.Start >= 0 && _sel.Length > 0)
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
-            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel = null; Invalidate(); });
+            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel = new(); Invalidate(); });
             //ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel.Start = -1; _sel.Length = 0; Invalidate(); });
         }
 
@@ -273,7 +269,7 @@ public partial class WaveViewer : UserControl
         {
             case Keys.None: // X pan
                 {
-                    if ((_visStartSample + _visNumSamples < _vals.Count()) || !up)
+                    if ((_visStartSample + _visNumSamples < _vals.Length) || !up)
                     {
                         // How far to shift.
                         int change = _samplesPerPixel * PAN_INCREMENT_PIXELS;
@@ -397,18 +393,6 @@ public partial class WaveViewer : UserControl
 
             case Keys.S: // go to selection
                 GoToSelection();
-                break;
-
-            case Keys.F: // snap fine
-                SetSnap(SnapType.Fine);
-                break;
-
-            case Keys.C: // snap coarse
-                SetSnap(SnapType.Coarse);
-                break;
-
-            case Keys.N: // snap none
-                SetSnap(SnapType.None);
                 break;
 
             default:
@@ -543,7 +527,7 @@ public partial class WaveViewer : UserControl
         // Then the data.
         if (_samplesPerPixel > 0)
         {
-            var peaks = AudioUtils.GetPeaks(_vals, _visStartSample, _samplesPerPixel, Width);
+            var peaks = AudioUtils_XXX.GetPeaks(_vals, _visStartSample, _samplesPerPixel, Width);
 
             for (int i = 0; i < peaks.Count; i++)
             {
@@ -655,15 +639,6 @@ public partial class WaveViewer : UserControl
     }
 
     /// <summary>
-    /// Set snap.
-    /// </summary>
-    public void SetSnap(SnapType snap)
-    {
-        _snap = snap;
-        Invalidate();
-    }
-
-    /// <summary>
     /// Show original full view.
     /// </summary>
     public void Reset()
@@ -696,7 +671,7 @@ public partial class WaveViewer : UserControl
 
             if (samplesPerPixel > 0)
             {
-                var peaks = AudioUtils.GetPeaks(_vals, 0, samplesPerPixel, width);
+                var peaks = AudioUtils_XXX.GetPeaks(_vals, 0, samplesPerPixel, width);
 
                 for (int i = 0; i < peaks.Count; i++)
                 {

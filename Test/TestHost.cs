@@ -25,12 +25,10 @@ namespace Ephemera.AudioLib.Test
         ClipSampleProvider? _provClip = null;
 
         /// <summary>Input to the player.</summary>
-        //SwappableSampleProvider _provSwap; // = new(); // _waveOutSwapper;
-        readonly SwappableSampleProvider _provSwap = // TODO1 clean up init/handling
-            new (WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2));
+        readonly SwappableSampleProvider _provSwap = new (2);
 
-        /// <summary>Renders to audio.</summary>
-        readonly AudioPlayer? _player;
+        ///// <summary>Renders to audio.</summary>
+        //readonly AudioPlayer? _player;
 
         /// <summary>Test stuff.</summary>
         readonly TestSettings _settings = new();
@@ -40,6 +38,13 @@ namespace Ephemera.AudioLib.Test
 
         /// <summary>All of them.</summary>
         List<ChannelControl> _channelControls = [];
+
+        /// <summary>Wave output play device.</summary>
+        MMDevice? _dev = null;
+
+        /// <summary>Wave output device.</summary>
+        WasapiPlayer _player;
+
 
         #region Lifecycle
         /// <summary>
@@ -92,11 +97,26 @@ namespace Ephemera.AudioLib.Test
                         timeBar.SelectionMode = mode;
                         _translator = Translator.Create(mode);
                     }
-
                     wv1.Invalidate();
                     timeBar.Invalidate();
                 };
                 cmbSelMode.SelectedItem = _settings.DefaultSelectionMode;
+
+                // Snap.
+                cmbSnap.Items.Add(SnapType.None);
+                cmbSnap.Items.Add(SnapType.Coarse);
+                cmbSnap.Items.Add(SnapType.Fine);
+                cmbSnap.SelectedIndexChanged += (_, __) =>
+                {
+                    if (cmbSnap.SelectedItem is not null)
+                    {
+                        SnapType snap = (SnapType)cmbSnap.SelectedItem;
+                        wv1.Snap = snap;
+                        wv2.Snap = snap;
+                    }
+                    wv1.Invalidate();
+                };
+                cmbSnap.SelectedItem = _settings.DefaultSnap;
 
                 // Gain control.
                 sldGain.ValueChanged += (_, __) => { wv1.Gain = (float)sldGain.Value; _provClip?.Gain = wv1.Gain; };
@@ -145,13 +165,44 @@ namespace Ephemera.AudioLib.Test
                 _channelControls.Add(cc2);
 
                 // Create player with swappable input.
-                _player = new(_settings.WavOutDevice, int.Parse(_settings.Latency), _provSwap) { Volume = 0.5f };
-                _player?.PlaybackStopped += (_, __) =>
+                foreach (var dev in new MMDeviceEnumerator().
+                    EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active).
+                    Where(dev => dev.FriendlyName == _settings.WavOutDevice))
                 {
-                    Tell("Player finished");
-                    this.InvokeIfRequired(_ => chkPlay.Checked = false);
-                    _provClip?.Rewind();
+                    _dev = dev;
+                    break;
+                }
+
+                // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
+                _player = new WasapiPlayerBuilder()
+                    .WithDevice(_dev)               // default: system default render device
+                    //.WithExclusiveMode()          // default: shared mode
+                    //.WithEventSync()              // default: event sync (vs WithPollingSync)
+                    .WithLatency(_settings.Latency)  // default: 200ms
+                    //.WithLowLatency()             // try IAudioClient3 shared-mode low latency
+                    .WithRawMode()                  // bypass system audio enhancements
+                    //.WithMmcssThreadPriority("Pro Audio")
+                    //.WithCategory(AudioStreamCategory.Media)
+                    .Build();
+
+                _player.PlaybackStopped += (object? sender, StoppedEventArgs e) =>
+                {
+                    if (e.Exception is not null) { var error = e.Exception.Message; }
                 };
+
+                _player.Volume = 0.75f;
+                // bind
+                _player.Init(_provSwap);
+
+
+
+                //_player = new(_settings.WavOutDevice, _settings.Latency, _provSwap) { Volume = 0.5f };
+                //_player?.PlaybackStopped += (_, __) =>
+                //{
+                //    Tell("Player finished");
+                //    this.InvokeIfRequired(_ => chkPlay.Checked = false);
+                //    _provClip?.Rewind();
+                //};
 
                 // File openers.
                 var ftypes = AudioLibConfig.AudioFileTypes.SplitByTokens("|;*");
@@ -196,6 +247,7 @@ namespace Ephemera.AudioLib.Test
             {
                 components.Dispose();
                 _player?.Dispose();
+                _dev?.Dispose();
             }
 
             base.Dispose(disposing);
@@ -220,8 +272,8 @@ namespace Ephemera.AudioLib.Test
             {
                 if (chkPlay.Checked)
                 {
-                    _player.Run(true);
-                    if (!_player.Playing)
+                    _player.Play();
+                    if (_player.PlaybackState != PlaybackState.Playing)
                     {
                         Tell("ERR: can't run clip!");
                         chkPlay.Checked = false;
@@ -229,7 +281,7 @@ namespace Ephemera.AudioLib.Test
                 }
                 else
                 {
-                    _player.Run(chkPlay.Checked);
+                    _player.Play();
                 }
             }
         }
@@ -252,7 +304,7 @@ namespace Ephemera.AudioLib.Test
         void OpenFile(string fn)
         {
             // Reset.
-            _player?.Run(false);
+            _player?.Stop();
             chkPlay.Checked = false;
 
             try
@@ -267,48 +319,41 @@ namespace Ephemera.AudioLib.Test
                 }
                 else if (AudioLibConfig.AudioFileTypes.Contains($"*{ext}")) // Assume valid audio file type.
                 {
+                    //_player.Init(_afr);
+                    //_afr.Position = 0; // rewind
+
                     // Create reader type.
                     _provClip = new ClipSampleProvider(fn, StereoCoercion.None);
-//                    _provSwap = new(_provClip.WaveFormat);
+                    _provClip.Rewind();
                 }
                 else
                 {
                     throw new AudioLibException($"Unsupported file type [{fn}]");
                 }
 
+                _provSwap.SetInput(_provClip);
+
                 Tell($"OpenFile {_provClip}");
-                if (_provClip.WaveFormat.Channels == 1)
+                // Split it.
+                var provL = new StereoToMonoSampleProvider(_provClip)
                 {
-                    // Use the swapper for debugging.
-                    _provSwap.SetInput(_provClip);
-                    // Configure UI components.
-                    wv1.Init(_provSwap);
-                    _provClip.Rewind(); // need to do this after Init()
-                    wv2.Init(new NullSampleProvider());
-                }
-                else
+                    LeftVolume = 1.0f,
+                    RightVolume = 0.0f
+                };
+
+                var provR = new StereoToMonoSampleProvider(_provClip)
                 {
-                    // Split it.
-                    var provL = new StereoToMonoSampleProvider(_provClip)
-                    {
-                        LeftVolume = 1.0f,
-                        RightVolume = 0.0f
-                    };
+                    LeftVolume = 0.0f,
+                    RightVolume = 1.0f
+                };
 
-                    var provR = new StereoToMonoSampleProvider(_provClip)
-                    {
-                        LeftVolume = 0.0f,
-                        RightVolume = 1.0f
-                    };
+                // Configure UI components.
+                _provSwap.SetInput(provL);
+                wv1.Init(_provSwap);
+                _provClip.Rewind(); // need to do this after Init()
 
-                    // Configure UI components.
-                    _provSwap.SetInput(provL);
-                    wv1.Init(_provSwap);
-                    _provClip.Rewind(); // need to do this after Init()
-
-                    wv2.Init(provR);
-                    _provClip.Rewind(); // need to do this after Init()
-                }
+                wv2.Init(provR);
+                _provClip.Rewind(); // need to do this after Init()
 
                 // Init timebar.
                 timeBar.Reset();

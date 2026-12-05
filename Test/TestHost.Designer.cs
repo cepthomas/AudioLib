@@ -40,6 +40,9 @@
             btnRewind = new System.Windows.Forms.Button();
             cc1 = new ChannelControl();
             cc2 = new ChannelControl();
+            toolStripLabel2 = new System.Windows.Forms.ToolStripLabel();
+            cmbSnap = new System.Windows.Forms.ToolStripComboBox();
+            toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
             toolStrip1.SuspendLayout();
             SuspendLayout();
             // 
@@ -51,48 +54,52 @@
             // 
             tvInfo.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             tvInfo.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            tvInfo.Location = new System.Drawing.Point(6, 485);
+            tvInfo.Location = new System.Drawing.Point(6, 511);
+            tvInfo.MatchUseBackground = true;
+            tvInfo.MaxText = 10000;
             tvInfo.Name = "tvInfo";
-            tvInfo.Size = new System.Drawing.Size(985, 242);
+            tvInfo.Prompt = "";
+            tvInfo.Size = new System.Drawing.Size(985, 255);
             tvInfo.TabIndex = 29;
+            tvInfo.WordWrap = true;
             // 
             // timeBar
             // 
             timeBar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             timeBar.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            timeBar.Location = new System.Drawing.Point(6, 117);
+            timeBar.Location = new System.Drawing.Point(6, 123);
             timeBar.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             timeBar.Name = "timeBar";
-            timeBar.Size = new System.Drawing.Size(985, 46);
+            timeBar.Size = new System.Drawing.Size(985, 48);
             timeBar.TabIndex = 24;
             // 
             // wv1
             // 
             wv1.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             wv1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            wv1.Location = new System.Drawing.Point(6, 170);
+            wv1.Location = new System.Drawing.Point(6, 179);
             wv1.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             wv1.Name = "wv1";
-            wv1.Size = new System.Drawing.Size(985, 150);
+            wv1.Size = new System.Drawing.Size(985, 158);
             wv1.TabIndex = 26;
             // 
             // wv2
             // 
             wv2.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             wv2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            wv2.Location = new System.Drawing.Point(6, 328);
+            wv2.Location = new System.Drawing.Point(6, 345);
             wv2.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             wv2.Name = "wv2";
-            wv2.Size = new System.Drawing.Size(985, 150);
+            wv2.Size = new System.Drawing.Size(985, 158);
             wv2.TabIndex = 32;
             // 
             // toolStrip1
             // 
             toolStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
-            toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { btnSettings, toolStripSeparator2, btnRunBars, toolStripSeparator1, btnOpen, toolStripSeparator3, btnTest, toolStripSeparator8, toolStripLabel1, cmbSelMode, toolStripSeparator4 });
+            toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { btnSettings, toolStripSeparator2, btnRunBars, toolStripSeparator1, btnOpen, toolStripSeparator3, btnTest, toolStripSeparator8, toolStripLabel1, cmbSelMode, toolStripSeparator4, toolStripLabel2, cmbSnap, toolStripSeparator5 });
             toolStrip1.Location = new System.Drawing.Point(0, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new System.Drawing.Size(1000, 27);
+            toolStrip1.Size = new System.Drawing.Size(1000, 28);
             toolStrip1.TabIndex = 31;
             toolStrip1.Text = "toolStrip1";
             // 
@@ -102,13 +109,13 @@
             btnSettings.Image = (System.Drawing.Image)resources.GetObject("btnSettings.Image");
             btnSettings.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnSettings.Name = "btnSettings";
-            btnSettings.Size = new System.Drawing.Size(61, 24);
+            btnSettings.Size = new System.Drawing.Size(64, 25);
             btnSettings.Text = "settings";
             // 
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new System.Drawing.Size(6, 27);
+            toolStripSeparator2.Size = new System.Drawing.Size(6, 28);
             // 
             // btnRunBars
             // 
@@ -116,44 +123,44 @@
             btnRunBars.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             btnRunBars.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnRunBars.Name = "btnRunBars";
-            btnRunBars.Size = new System.Drawing.Size(64, 24);
+            btnRunBars.Size = new System.Drawing.Size(66, 25);
             btnRunBars.Text = "run bars";
             // 
             // toolStripSeparator1
             // 
             toolStripSeparator1.Name = "toolStripSeparator1";
-            toolStripSeparator1.Size = new System.Drawing.Size(6, 27);
+            toolStripSeparator1.Size = new System.Drawing.Size(6, 28);
             // 
             // btnOpen
             // 
             btnOpen.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             btnOpen.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnOpen.Name = "btnOpen";
-            btnOpen.Size = new System.Drawing.Size(54, 24);
+            btnOpen.Size = new System.Drawing.Size(57, 25);
             btnOpen.Text = "open";
             // 
             // toolStripSeparator3
             // 
             toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new System.Drawing.Size(6, 27);
+            toolStripSeparator3.Size = new System.Drawing.Size(6, 28);
             // 
             // btnTest
             // 
             btnTest.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             btnTest.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnTest.Name = "btnTest";
-            btnTest.Size = new System.Drawing.Size(51, 24);
+            btnTest.Size = new System.Drawing.Size(53, 25);
             btnTest.Text = "TODO";
             // 
             // toolStripSeparator8
             // 
             toolStripSeparator8.Name = "toolStripSeparator8";
-            toolStripSeparator8.Size = new System.Drawing.Size(6, 27);
+            toolStripSeparator8.Size = new System.Drawing.Size(6, 28);
             // 
             // toolStripLabel1
             // 
             toolStripLabel1.Name = "toolStripLabel1";
-            toolStripLabel1.Size = new System.Drawing.Size(67, 24);
+            toolStripLabel1.Size = new System.Drawing.Size(73, 25);
             toolStripLabel1.Text = "sel mode:";
             // 
             // cmbSelMode
@@ -161,13 +168,13 @@
             cmbSelMode.AutoSize = false;
             cmbSelMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             cmbSelMode.Name = "cmbSelMode";
-            cmbSelMode.Size = new System.Drawing.Size(80, 27);
+            cmbSelMode.Size = new System.Drawing.Size(80, 28);
             cmbSelMode.ToolTipText = "Selection mode";
             // 
             // toolStripSeparator4
             // 
             toolStripSeparator4.Name = "toolStripSeparator4";
-            toolStripSeparator4.Size = new System.Drawing.Size(6, 27);
+            toolStripSeparator4.Size = new System.Drawing.Size(6, 28);
             // 
             // btnCaps
             // 
@@ -180,9 +187,15 @@
             // sldGain
             // 
             sldGain.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            sldGain.Location = new System.Drawing.Point(168, 42);
+            sldGain.DrawColor = System.Drawing.Color.White;
+            sldGain.Label = "";
+            sldGain.Location = new System.Drawing.Point(168, 44);
+            sldGain.Maximum = 10D;
+            sldGain.Minimum = 0D;
             sldGain.Name = "sldGain";
-            sldGain.Size = new System.Drawing.Size(96, 46);
+            sldGain.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            sldGain.Resolution = 0.1D;
+            sldGain.Size = new System.Drawing.Size(96, 48);
             sldGain.TabIndex = 33;
             // 
             // chkPlay
@@ -191,9 +204,9 @@
             chkPlay.BackColor = System.Drawing.SystemColors.Control;
             chkPlay.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             chkPlay.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold);
-            chkPlay.Location = new System.Drawing.Point(6, 42);
+            chkPlay.Location = new System.Drawing.Point(6, 44);
             chkPlay.Name = "chkPlay";
-            chkPlay.Size = new System.Drawing.Size(57, 46);
+            chkPlay.Size = new System.Drawing.Size(57, 48);
             chkPlay.TabIndex = 36;
             chkPlay.Text = "play";
             chkPlay.UseVisualStyleBackColor = false;
@@ -203,9 +216,9 @@
             btnRewind.BackColor = System.Drawing.SystemColors.Control;
             btnRewind.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnRewind.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold);
-            btnRewind.Location = new System.Drawing.Point(69, 43);
+            btnRewind.Location = new System.Drawing.Point(69, 45);
             btnRewind.Name = "btnRewind";
-            btnRewind.Size = new System.Drawing.Size(81, 45);
+            btnRewind.Size = new System.Drawing.Size(81, 47);
             btnRewind.TabIndex = 37;
             btnRewind.Text = "rewind";
             btnRewind.UseVisualStyleBackColor = false;
@@ -213,24 +226,44 @@
             // cc1
             // 
             cc1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            cc1.Location = new System.Drawing.Point(288, 46);
+            cc1.DrawColor = System.Drawing.Color.White;
+            cc1.Location = new System.Drawing.Point(288, 48);
             cc1.Name = "cc1";
-            cc1.Size = new System.Drawing.Size(282, 64);
+            cc1.SelectedColor = System.Drawing.Color.LightPink;
+            cc1.Size = new System.Drawing.Size(282, 67);
             cc1.TabIndex = 38;
             // 
             // cc2
             // 
             cc2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            cc2.Location = new System.Drawing.Point(577, 44);
+            cc2.DrawColor = System.Drawing.Color.White;
+            cc2.Location = new System.Drawing.Point(577, 46);
             cc2.Name = "cc2";
-            cc2.Size = new System.Drawing.Size(286, 66);
+            cc2.SelectedColor = System.Drawing.Color.LightPink;
+            cc2.Size = new System.Drawing.Size(286, 69);
             cc2.TabIndex = 39;
+            // 
+            // toolStripLabel2
+            // 
+            toolStripLabel2.Name = "toolStripLabel2";
+            toolStripLabel2.Size = new System.Drawing.Size(43, 25);
+            toolStripLabel2.Text = "snap:";
+            // 
+            // cmbSnap
+            // 
+            cmbSnap.Name = "cmbSnap";
+            cmbSnap.Size = new System.Drawing.Size(75, 28);
+            // 
+            // toolStripSeparator5
+            // 
+            toolStripSeparator5.Name = "toolStripSeparator5";
+            toolStripSeparator5.Size = new System.Drawing.Size(6, 28);
             // 
             // TestHost
             // 
-            AutoScaleDimensions = new System.Drawing.SizeF(8F, 19F);
+            AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            ClientSize = new System.Drawing.Size(1000, 739);
+            ClientSize = new System.Drawing.Size(1000, 778);
             Controls.Add(cc2);
             Controls.Add(cc1);
             Controls.Add(btnRewind);
@@ -275,5 +308,8 @@
         private ChannelControl cc2;
         private System.Windows.Forms.ToolStripButton btnSettings;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
+        private System.Windows.Forms.ToolStripLabel toolStripLabel2;
+        private System.Windows.Forms.ToolStripComboBox cmbSnap;
+        private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
     }
 }

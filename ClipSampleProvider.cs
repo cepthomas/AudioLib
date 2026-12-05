@@ -20,7 +20,7 @@ public class ClipSampleProvider : ISampleProvider
 {
     #region Fields
     /// <summary>The full buffer from source.</summary>
-    float[] _vals = [];
+    readonly float[] _vals = [];
     #endregion
 
     #region Properties
@@ -104,7 +104,7 @@ public class ClipSampleProvider : ISampleProvider
         }
 
         // Read into memory.
-        _vals = AudioUtils.ReadAll(prov);
+        _vals = AudioUtils_XXX.ReadAll(prov);
         WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, prov.WaveFormat.Channels);
     }
 

@@ -6,6 +6,8 @@ using System.Windows.Forms.Design;
 using System.Windows.Forms;
 using NAudio.Wave;
 using Ephemera.NBagOfTricks;
+using NAudio.CoreAudioApi;
+using System.Linq;
 
 
 namespace Ephemera.AudioLib;
@@ -20,11 +22,16 @@ public class WaveOutputDeviceTypeEditor : UITypeEditor
         var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
 
         List<string> opts = [];
-        for (int id = -1; id < WaveOut.DeviceCount; id++) // –1 indicates the default output device, while 0 is the first output device.
+        foreach (var dev in new MMDeviceEnumerator().EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active | DeviceState.Unplugged))
         {
-            var cap = WaveOut.GetCapabilities(id);
-            opts.Add(cap.ProductName);
+            opts.Add(dev.FriendlyName);
         }
+
+        //for (int id = -1; id < WaveOut.DeviceCount; id++) // –1 indicates the default output device, while 0 is the first output device.
+        //{
+        //    var cap = WaveOut.GetCapabilities(id);
+        //    opts.Add(cap.ProductName);
+        //}
 
         opts.ForEach(v => lb.Items.Add(v));
         lb.Click += (_, __) => _service.CloseDropDown();
@@ -45,7 +52,7 @@ public class LatencyTypeEditor : UITypeEditor
         if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service || context is null || context.Instance is null) { return null; }
 
         var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
-        List<string> opts = [ "25", "50", "100", "150", "200", "300", "400", "500" ];
+        List<int> opts = [ 25, 50, 100, 150, 200, 300, 400, 500 ];
 
         opts.ForEach(v => lb.Items.Add(v.ToString()));
         lb.Click += (_, __) => _service.CloseDropDown();

@@ -11,14 +11,14 @@ namespace Ephemera.AudioLib;
 /// <summary>Just for me.</summary>
 internal class Internal
 {
-    /// <summary>
-    /// Occasionally should remove temp resampled files. Do it now.
-    /// </summary>
-    static Internal()
-    {
-        try { AudioUtils.CleanupTemp(); }
-        catch { } // op is lazy, ignore
-    }
+    ///// <summary>
+    ///// Occasionally should remove temp resampled files. Do it now.
+    ///// </summary>
+    //static Internal()
+    //{
+    //    try { AudioUtils.CleanupTemp(); }
+    //    catch { } // op is lazy, ignore
+    //}
 
     /// <summary>Convert X pos to sample index.</summary>
     /// <param name="pixel">Control pixel X.</param>

@@ -9,7 +9,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>A simple audio player.</summary>
-public sealed class AudioPlayer : IDisposable
+public sealed class AudioPlayer_XXX : IDisposable
 {
     #region Fields
     /// <summary>Wave output play device.</summary>
@@ -46,7 +46,7 @@ public sealed class AudioPlayer : IDisposable
     /// <param name="wavOutDevice">Device name.</param>
     /// <param name="latency">How slow.</param>
     /// <param name="prov">Provider.</param>
-    public AudioPlayer(string wavOutDevice, int latency, ISampleProvider prov)
+    public AudioPlayer_XXX(string wavOutDevice, int latency, ISampleProvider prov)
     {
         // NAudio3 changes:
         // DesiredLatency is replaced by BufferMilliseconds. This is a compile break with no shim, and the meaning changed:

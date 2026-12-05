@@ -8,9 +8,8 @@ namespace Ephemera.AudioLib;
 /// <summary>
 /// Sample provider that supports hot swapping of input. Mainly used to supply input to
 /// WaveOut which doesn't like having its input switched.
-/// Takes stereo or mono input, output is always stereo.
 /// </summary>
-public class SwappableSampleProvider : ISampleProvider
+public class SwappableSampleProvider : ISampleProvider  //TODO1 Make this like AudioFileReader?
 {
     #region Fields
     /// <summary>The current input. Null means none.</summary>
@@ -18,52 +17,70 @@ public class SwappableSampleProvider : ISampleProvider
     #endregion
 
     #region Properties
-    /// <summary>ISampleProvider implementation.</summary>
+    /// <inheritdoc />
     public WaveFormat WaveFormat { get { return _waveFormat; } }
+    WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
     #endregion
 
-    WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
-
-    //public WaveFormat WaveFormat { get; }
-
-    public SwappableSampleProvider(WaveFormat waveFormat)//, ISampleProvider initialSource = null)
+    #region Public functions
+    /// <summary>
+    /// Constructor.
+    /// </summary>
+    /// <param name="channels">Number of channels:  1 0r 2.</param>
+    public SwappableSampleProvider(int channels)
     {
-        _waveFormat = waveFormat ?? throw new ArgumentNullException(nameof(waveFormat));
+        if (channels != 1 && channels != 2) throw new ArgumentNullException(nameof(channels));
 
-        //if (initialSource != null)
-        //{
-        //    SetSource(initialSource);
-        //}
+        _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, channels);            
     }
 
-
-
-    #region Public functions
     /// <summary>
     /// Sets the input source.
     /// </summary>
     /// <param name="input">New input or null to disable.</param>
     public void SetInput(ISampleProvider? input)
     {
-        if (input != null && !input.WaveFormat.Equals(WaveFormat))
+        if (input == null) throw new ArgumentNullException(nameof(input));
+
+        if (!input.WaveFormat.Equals(WaveFormat))
         {
-            throw new ArgumentException($"WaveFormat mismatch. Expected {WaveFormat}, got {input.WaveFormat}.");
+            throw new ArgumentException($"Invalid format {WaveFormat}");
         }
 
-
-
-        lock (this)
-        {
-            _currentInput = input;
-            //WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, input.WaveFormat.Channels);
-        }
-
-        // Everything is good.
-        //if (_currentInput is not null)
+        //var bab = input.WaveFormat != WaveFormat;
+        //if (input.WaveFormat != WaveFormat)
         //{
-        //    AudioUtils.Rewind(_currentInput);
+        //    throw new ArgumentException($"Invalid format {WaveFormat}");
         //}
+
+        //public override bool Equals(object obj)
+        //var other = input.WaveFormat;
+
+
+        //var bb = input.WaveFormat.waveFormatTag == WaveFormat.waveFormatTag &&
+        var bb =
+        //input.WaveFormat.WaveFormatTag == WaveFormat.WaveFormatTag &&
+        input.WaveFormat.Channels == WaveFormat.Channels &&
+        input.WaveFormat.SampleRate == WaveFormat.SampleRate &&
+        input.WaveFormat.AverageBytesPerSecond == WaveFormat.AverageBytesPerSecond &&
+        input.WaveFormat.BlockAlign == WaveFormat.BlockAlign &&
+        input.WaveFormat.BitsPerSample == WaveFormat.BitsPerSample;
+
+
+
+
+
+
+        lock (this) { _currentInput = input; }
     }
+
+
+    //return waveFormatTag == other.waveFormatTag &&
+    //channels == other.channels &&
+    //sampleRate == other.sampleRate &&
+    //averageBytesPerSecond == other.averageBytesPerSecond &&
+    //blockAlign == other.blockAlign &&
+    //bitsPerSample == other.bitsPerSample;
 
     /// <summary>
     /// Reads samples from this sample provider.
@@ -76,39 +93,20 @@ public class SwappableSampleProvider : ISampleProvider
         if (_currentInput is null) { return 0; }
 
         ISampleProvider prov;
-        lock (this)
-        {
-            prov = _currentInput;
-        }
+        lock (this) { prov = _currentInput; }
 
         var readBuffer = new float[buffer.Length];
-
-        if (prov.WaveFormat.Channels == 1)
+        var req = buffer.Length;
+        var index = 0;
+        int numRead = prov.Read(readBuffer.AsSpan(0, req));
+        for (int i = 0; i < numRead; i++)
         {
-            // Convert mono into stereo. Borrowed from MonoToStereoSampleProvider:
-            var req = buffer.Length / 2;
-            var index = 0;
-            var sread = prov.Read(readBuffer.AsSpan(0, req));
-            for (var n = 0; n < sread; n++)
-            {
-                buffer[index++] = readBuffer[n]; // L
-                buffer[index++] = readBuffer[n]; // R
-            }
-            return sread * 2;
-        }
-        else // Stereo - as is.
-        {
-            var req = buffer.Length;
-            var index = 0;
-            int sread = prov.Read(readBuffer.AsSpan(0, req));
-            for (int i = 0; i < sread; i++)
-            {
-                buffer[index++] = readBuffer[i];
-            }
-            return sread;
+            buffer[index++] = readBuffer[i];
         }
 
-        // // If no source is assigned, output silence to keep the audio device alive
+        return numRead;
+
+        // TODO1? // If no source is assigned, output silence to keep the audio device alive
         // if (source == null)
         // {
         //     Array.Clear(buffer, offset, count);
@@ -122,7 +120,6 @@ public class SwappableSampleProvider : ISampleProvider
         // {
         //     Array.Clear(buffer, offset + samplesRead, count - samplesRead);
         // }
-
     }
 }
 #endregion

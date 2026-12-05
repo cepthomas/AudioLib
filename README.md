@@ -6,6 +6,8 @@
   that documents most of the features. Also see the Test project.
 - Requires VS2026 and .NET10.
 
+? Microsoft Sound Mapper doesn't seem to work. OK for new wasapi.
+
 # Contents
 
 - AudioPlayer: Fairly thin wrapper around the basic NAudio wave player. Devices are limited to the ones available on your box.

@@ -9,14 +9,14 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 
-public class AudioUtils
+public class AudioUtils_XXX
 {
     /// <summary>
     /// Make a buffer from the provider contents.
     /// </summary>
     /// <param name="prov">The provider.</param>
     /// <returns>Values.</returns>
-    public static float[] ReadAll(ISampleProvider prov)
+    public static float[] ReadAll(ISampleProvider prov) // Need !!!!!!!!!!
     {
         // Accumulate chunks from provider.
         var buffs = new List<(float[] d, int n)>();
@@ -45,6 +45,58 @@ public class AudioUtils
 
         return vals;
     }
+
+    /// <summary>
+    /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider.
+    /// </summary>
+    /// <param name="vals">Generate peaks from this.</param>
+    /// <param name="startIndex">Where to start in source.</param>
+    /// <param name="samplesPerPixel">UI resolution.</param>
+    /// <param name="totalPixels">Where to stop.</param>
+    /// <returns></returns>
+    public static List<(float max, float min)> GetPeaks(float[] vals, // Need !!!!!!!!!!
+        int startIndex, int samplesPerPixel, int totalPixels)
+    {
+        if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
+
+        List<(float max, float min)> scaledVals = [];
+        int pixelCount = 0;
+
+        if (samplesPerPixel > 0)
+        {
+            // Uses buckets with min/max. TODO1 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
+            for (int srcIndex = startIndex;
+                srcIndex < vals.Length && pixelCount < totalPixels;
+                srcIndex += samplesPerPixel, pixelCount++)
+            {
+                // Get the vals with any gain.
+                int numSamples = Math.Min(samplesPerPixel, vals.Length - srcIndex);
+
+                if (numSamples > 0)
+                {
+                    float max = float.MinValue;
+                    float min = float.MaxValue;
+
+                    // Process the group.
+                    for (int i = 0; i < numSamples; i++)
+                    {
+                        float val = vals[srcIndex + i];
+                        min = Math.Min(val, min);
+                        max = Math.Max(val, max);
+                    }
+
+                    scaledVals.Add((max, min));
+                }
+            }
+        }
+
+        return scaledVals;
+    }
+
+
+    ////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////
 
     /// <summary>
     /// Export wave data to csv file.
@@ -88,79 +140,33 @@ public class AudioUtils
         File.WriteAllLines(exportFileName, ls);
     }
 
-    /// <summary>
-    /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider.
-    /// </summary>
-    /// <param name="vals">Generate peaks from this.</param>
-    /// <param name="startIndex">Where to start in source.</param>
-    /// <param name="samplesPerPixel">UI resolution.</param>
-    /// <param name="totalPixels">Where to stop.</param>
-    /// <returns></returns>
-    public static List<(float max, float min)> GetPeaks(float[] vals, int startIndex, int samplesPerPixel, int totalPixels)
-    {
-        if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
+    ///// <summary>
+    ///// Make a file reader. Takes care of resampling if needed. TODO there must be a cleaner way??
+    ///// </summary>
+    ///// <param name="fn"></param>
+    //public static AudioFileReader CreateFileReader(string fn)
+    //{
+    //    using var afr = new AudioFileReader(fn);
+    //    // If sample rate doesn't match, create a resampled temp file. Display original filename.
+    //    if (afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
+    //    {
+    //        var sprov = new WdlResamplingSampleProvider(afr, AudioLibConfig.SampleRate);
+    //        string tempfn = Path.Combine(Path.GetTempPath(), $"_resampled_{Path.GetFileName(fn)}");
+    //        WaveFileWriter.CreateWaveFile16(tempfn, sprov);
+    //        var provout = new AudioFileReader(tempfn);
+    //        return provout;
+    //    }
+    //    else
+    //    {
+    //        return afr;
+    //    }
+    //}
 
-        List<(float max, float min)> scaledVals = [];
-        int pixelCount = 0;
-
-        if (samplesPerPixel > 0)
-        {
-            // Uses buckets with min/max. TODO1 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
-            for (int srcIndex = startIndex;
-                srcIndex < vals.Length && pixelCount < totalPixels;
-                srcIndex += samplesPerPixel, pixelCount++)
-            {
-                // Get the vals with any gain.
-                int numSamples = Math.Min(samplesPerPixel, vals.Length - srcIndex);
-
-                if (numSamples > 0)
-                {
-                    float max = float.MinValue;
-                    float min = float.MaxValue;
-
-                    // Process the group.
-                    for (int i = 0; i < numSamples; i++)
-                    {
-                        float val = vals[srcIndex + i];
-                        min = Math.Min(val, min);
-                        max = Math.Max(val, max);
-                    }
-
-                    scaledVals.Add((max, min));
-                }
-            }
-        }
-
-        return scaledVals;
-    }
-
-    /// <summary>
-    /// Make a file reader. Takes care of resampling if needed. TODO there must be a cleaner way??
-    /// </summary>
-    /// <param name="fn"></param>
-    public static AudioFileReader CreateFileReader(string fn)
-    {
-        using var afr = new AudioFileReader(fn);
-        // If sample rate doesn't match, create a resampled temp file. Display original filename.
-        if (afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
-        {
-            var sprov = new WdlResamplingSampleProvider(afr, AudioLibConfig.SampleRate);
-            string tempfn = Path.Combine(Path.GetTempPath(), $"_resampled_{Path.GetFileName(fn)}");
-            WaveFileWriter.CreateWaveFile16(tempfn, sprov);
-            var provout = new AudioFileReader(tempfn);
-            return provout;
-        }
-        else
-        {
-            return afr;
-        }
-    }
-
-    /// <summary>
-    /// Housecleaning.
-    /// </summary>
-    public static void CleanupTemp()
-    {
-        Directory.EnumerateFiles(Path.GetTempPath(), "_resampled_*.*").ForEach(f => File.Delete(f));
-    }
+    ///// <summary>
+    ///// Housecleaning.
+    ///// </summary>
+    //public static void CleanupTemp()
+    //{
+    //    Directory.EnumerateFiles(Path.GetTempPath(), "_resampled_*.*").ForEach(f => File.Delete(f));
+    //}
 }

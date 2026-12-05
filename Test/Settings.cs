@@ -21,6 +21,9 @@ namespace Ephemera.AudioLib.Test
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public WaveSelectionMode DefaultSelectionMode { get; set; } = WaveSelectionMode.Time;
 
+        [JsonConverter(typeof(JsonStringEnumConverter))]
+        public SnapType DefaultSnap { get; set; } = SnapType.Coarse;
+
         [DisplayName("Default BPM")]
         [Browsable(true)]
         public double DefaultBPM { get; set; } = 100.0;
@@ -35,6 +38,6 @@ namespace Ephemera.AudioLib.Test
         [Description("What's the hurry?")]
         [Browsable(true)]
         [Editor(typeof(LatencyTypeEditor), typeof(UITypeEditor))]
-        public string Latency { get; set; } = "200";
+        public int Latency { get; set; } = 200;
     }
 }
