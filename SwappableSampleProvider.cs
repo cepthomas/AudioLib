@@ -14,12 +14,15 @@ public class SwappableSampleProvider : ISampleProvider  //TODO1 Make this like A
     #region Fields
     /// <summary>The current input. Null means none.</summary>
     ISampleProvider? _currentInput = null;
+
+    /// <summary>Synchronizing.</summary>
+    readonly System.Threading.Lock _lock = new();
     #endregion
 
     #region Properties
     /// <inheritdoc />
     public WaveFormat WaveFormat { get { return _waveFormat; } }
-    WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
+    readonly WaveFormat _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 2);
     #endregion
 
     #region Public functions
@@ -40,47 +43,12 @@ public class SwappableSampleProvider : ISampleProvider  //TODO1 Make this like A
     /// <param name="input">New input or null to disable.</param>
     public void SetInput(ISampleProvider? input)
     {
-        if (input == null) throw new ArgumentNullException(nameof(input));
+        ArgumentNullException.ThrowIfNull(input);
+        // beacuse Equals() doesn't seem to work:
+        if (input.WaveFormat.GetHashCode() != WaveFormat.GetHashCode()) { throw new ArgumentException($"Invalid format {input.WaveFormat}"); }
 
-        if (!input.WaveFormat.Equals(WaveFormat))
-        {
-            throw new ArgumentException($"Invalid format {WaveFormat}");
-        }
-
-        //var bab = input.WaveFormat != WaveFormat;
-        //if (input.WaveFormat != WaveFormat)
-        //{
-        //    throw new ArgumentException($"Invalid format {WaveFormat}");
-        //}
-
-        //public override bool Equals(object obj)
-        //var other = input.WaveFormat;
-
-
-        //var bb = input.WaveFormat.waveFormatTag == WaveFormat.waveFormatTag &&
-        var bb =
-        //input.WaveFormat.WaveFormatTag == WaveFormat.WaveFormatTag &&
-        input.WaveFormat.Channels == WaveFormat.Channels &&
-        input.WaveFormat.SampleRate == WaveFormat.SampleRate &&
-        input.WaveFormat.AverageBytesPerSecond == WaveFormat.AverageBytesPerSecond &&
-        input.WaveFormat.BlockAlign == WaveFormat.BlockAlign &&
-        input.WaveFormat.BitsPerSample == WaveFormat.BitsPerSample;
-
-
-
-
-
-
-        lock (this) { _currentInput = input; }
+        lock (_lock) { _currentInput = input; }
     }
-
-
-    //return waveFormatTag == other.waveFormatTag &&
-    //channels == other.channels &&
-    //sampleRate == other.sampleRate &&
-    //averageBytesPerSecond == other.averageBytesPerSecond &&
-    //blockAlign == other.blockAlign &&
-    //bitsPerSample == other.bitsPerSample;
 
     /// <summary>
     /// Reads samples from this sample provider.
@@ -93,7 +61,7 @@ public class SwappableSampleProvider : ISampleProvider  //TODO1 Make this like A
         if (_currentInput is null) { return 0; }
 
         ISampleProvider prov;
-        lock (this) { prov = _currentInput; }
+        lock (_lock) { prov = _currentInput; }
 
         var readBuffer = new float[buffer.Length];
         var req = buffer.Length;

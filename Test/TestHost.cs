@@ -18,17 +18,15 @@ namespace Ephemera.AudioLib.Test
 {
     public partial class TestHost : Form
     {
+        #region Fields
         /// <summary>Where the files are.</summary>
         readonly string _filesDir = "???";
 
         /// <summary>The current audio provider.</summary>
         ClipSampleProvider? _provClip = null;
 
-        /// <summary>Input to the player.</summary>
-        readonly SwappableSampleProvider _provSwap = new (2);
-
-        ///// <summary>Renders to audio.</summary>
-        //readonly AudioPlayer? _player;
+        /// <summary>Input to the player. Mono.</summary>
+        readonly SwappableSampleProvider _provSwap = new (1);
 
         /// <summary>Test stuff.</summary>
         readonly TestSettings _settings = new();
@@ -37,14 +35,14 @@ namespace Ephemera.AudioLib.Test
         ITranslator _translator = Translator.Create(WaveSelectionMode.Sample);
 
         /// <summary>All of them.</summary>
-        List<ChannelControl> _channelControls = [];
+        readonly List<ChannelControl> _channelControls = [];
 
         /// <summary>Wave output play device.</summary>
-        MMDevice? _dev = null;
+        readonly MMDevice? _dev = null;
 
         /// <summary>Wave output device.</summary>
-        WasapiPlayer _player;
-
+        readonly WasapiPlayer? _player = null;
+        #endregion
 
         #region Lifecycle
         /// <summary>
@@ -165,13 +163,7 @@ namespace Ephemera.AudioLib.Test
                 _channelControls.Add(cc2);
 
                 // Create player with swappable input.
-                foreach (var dev in new MMDeviceEnumerator().
-                    EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active).
-                    Where(dev => dev.FriendlyName == _settings.WavOutDevice))
-                {
-                    _dev = dev;
-                    break;
-                }
+                _dev = AudioUtils_XXX.OpenDevice(_settings.WavOutDevice);
 
                 // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
                 _player = new WasapiPlayerBuilder()
@@ -187,22 +179,14 @@ namespace Ephemera.AudioLib.Test
 
                 _player.PlaybackStopped += (object? sender, StoppedEventArgs e) =>
                 {
+                    chkPlay.Checked = false;
+                    _provClip.Rewind();
                     if (e.Exception is not null) { var error = e.Exception.Message; }
                 };
 
                 _player.Volume = 0.75f;
                 // bind
                 _player.Init(_provSwap);
-
-
-
-                //_player = new(_settings.WavOutDevice, _settings.Latency, _provSwap) { Volume = 0.5f };
-                //_player?.PlaybackStopped += (_, __) =>
-                //{
-                //    Tell("Player finished");
-                //    this.InvokeIfRequired(_ => chkPlay.Checked = false);
-                //    _provClip?.Rewind();
-                //};
 
                 // File openers.
                 var ftypes = AudioLibConfig.AudioFileTypes.SplitByTokens("|;*");
@@ -331,7 +315,7 @@ namespace Ephemera.AudioLib.Test
                     throw new AudioLibException($"Unsupported file type [{fn}]");
                 }
 
-                _provSwap.SetInput(_provClip);
+                //_provSwap.SetInput(_provClip);
 
                 Tell($"OpenFile {_provClip}");
                 // Split it.
@@ -501,7 +485,7 @@ namespace Ephemera.AudioLib.Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="args"></param>
-        void Timer1_Tick(object? sender, EventArgs args)
+        void Timer1_Tick(object? sender, EventArgs args) // TODO1 use metering prov?
         {
             if (btnRunBars.Checked)
             {

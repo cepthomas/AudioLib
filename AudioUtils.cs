@@ -5,6 +5,7 @@ using System.Linq;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Ephemera.NBagOfTricks;
+using NAudio.CoreAudioApi;
 
 namespace Ephemera.AudioLib;
 
@@ -16,7 +17,7 @@ public class AudioUtils_XXX
     /// </summary>
     /// <param name="prov">The provider.</param>
     /// <returns>Values.</returns>
-    public static float[] ReadAll(ISampleProvider prov) // Need !!!!!!!!!!
+    public static float[] ReadAll(ISampleProvider prov) // TODO1 !!!!!!!!!!
     {
         // Accumulate chunks from provider.
         var buffs = new List<(float[] d, int n)>();
@@ -47,14 +48,14 @@ public class AudioUtils_XXX
     }
 
     /// <summary>
-    /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider.
+    /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider. TODO1 use theirs?
     /// </summary>
     /// <param name="vals">Generate peaks from this.</param>
     /// <param name="startIndex">Where to start in source.</param>
     /// <param name="samplesPerPixel">UI resolution.</param>
     /// <param name="totalPixels">Where to stop.</param>
     /// <returns></returns>
-    public static List<(float max, float min)> GetPeaks(float[] vals, // Need !!!!!!!!!!
+    public static List<(float max, float min)> GetPeaks(float[] vals, // TODO1 !!!!!!!!!!
         int startIndex, int samplesPerPixel, int totalPixels)
     {
         if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
@@ -93,10 +94,23 @@ public class AudioUtils_XXX
         return scaledVals;
     }
 
+    /// <summary>
+    /// Open a device by name. Throws if invalid.
+    /// </summary>
+    /// <param name="devName"></param>
+    /// <returns>A valid device</returns>
+    /// <exception cref="AudioLibException"></exception>
+    public static MMDevice? OpenDevice(string devName)
+    {
+        var dev = new MMDeviceEnumerator().
+            EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active | DeviceState.Unplugged).
+            FirstOrDefault(dev => dev.FriendlyName == devName);
+        if (dev is null) { throw new AudioLibException($"Invalid device: {devName}"); }
+        else if (dev.State == DeviceState.Unplugged) { throw new AudioLibException($"Device not plugged in: {devName}"); }
+        else if (dev.State == DeviceState.Active) { }
 
-    ////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////
+        return dev;
+    }
 
     /// <summary>
     /// Export wave data to csv file.
@@ -139,6 +153,7 @@ public class AudioUtils_XXX
 
         File.WriteAllLines(exportFileName, ls);
     }
+
 
     ///// <summary>
     ///// Make a file reader. Takes care of resampling if needed. TODO there must be a cleaner way??
