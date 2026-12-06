@@ -22,7 +22,7 @@ namespace Ephemera.AudioLib.Test
         public WaveSelectionMode DefaultSelectionMode { get; set; } = WaveSelectionMode.Time;
 
         [JsonConverter(typeof(JsonStringEnumConverter))]
-        public SnapType DefaultSnap { get; set; } = SnapType.Coarse;
+        public SnapType DefaultSnap { get; set; } = SnapType.None;
 
         [DisplayName("Default BPM")]
         [Browsable(true)]

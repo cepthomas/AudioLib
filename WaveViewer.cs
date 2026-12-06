@@ -109,18 +109,6 @@ public partial class WaveViewer : UserControl
     public ClipSelection Selection { get { return _sel; } set { _sel = value; Recalc(); } }
     ClipSelection _sel = new();
 
-    ///// <summary>Selection start sample. -1 means no selection.</summary>
-    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    //public int SelStart { get { return _selStart; } set { _selStart = value; Recalc(); } }
-    //int _selStart = -1;
-
-    ///// <summary>Selection length in samples. 0 means to the end.</summary>
-    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    //public int SelLength { get { return _selLength; } set { _selLength = value; Recalc(); } }
-    //int _selLength = 0;
-
-
-
     /// <summary>General purpose marker location. -1 means no marker.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public int Marker { get { return _marker; } set { _marker = value; Recalc(); } }
@@ -178,9 +166,7 @@ public partial class WaveViewer : UserControl
         _minVal = _vals.Length > 0 ? _vals.Min() : 0;
         //prov.Rewind();
 
-        //_selStart = -1;
-        //_selLength = 0;
-        _sel = new();// Selection.NONE;
+        _sel = new();
         _marker = -1;
 
         Reset();
@@ -226,7 +212,6 @@ public partial class WaveViewer : UserControl
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
             ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel = new(); Invalidate(); });
-            //ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel.Start = -1; _sel.Length = 0; Invalidate(); });
         }
 
         if (_marker >= 0)
@@ -265,6 +250,7 @@ public partial class WaveViewer : UserControl
         bool up = e.Delta > 0;
         Trace($"delta:{e.Delta} up:{up}");
 
+        // TODO1 zoom/pan needs more work...
         switch (ModifierKeys)
         {
             case Keys.None: // X pan
@@ -723,18 +709,18 @@ public partial class WaveViewer : UserControl
     /// </summary>
     void Recalc()
     {
-        if (_sel.Valid)// != Selection.NONE)
-        {
-            int sppMax = _vals.Length / Width;
-            _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);
+        int sppMax = _vals.Length / Width;
+        _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);
+        _visNumSamples = Width * _samplesPerPixel;
 
+        if (_sel.Valid)
+        {
             var selStart = MathUtils.Constrain(_sel.Start, -1, _vals.Length);
             var selLength = MathUtils.Constrain(_sel.Length, 0, _vals.Length - _sel.Start);
             _sel = new(selStart, selLength);
 
             _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
             _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
-            _visNumSamples = Width * _samplesPerPixel;
         }
 
         Invalidate();

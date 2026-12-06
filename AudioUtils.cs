@@ -17,7 +17,7 @@ public class AudioUtils_XXX
     /// </summary>
     /// <param name="prov">The provider.</param>
     /// <returns>Values.</returns>
-    public static float[] ReadAll(ISampleProvider prov) // TODO1 !!!!!!!!!!
+    public static float[] ReadAll(ISampleProvider prov) // TODO1 ????
     {
         // Accumulate chunks from provider.
         var buffs = new List<(float[] d, int n)>();
@@ -55,7 +55,7 @@ public class AudioUtils_XXX
     /// <param name="samplesPerPixel">UI resolution.</param>
     /// <param name="totalPixels">Where to stop.</param>
     /// <returns></returns>
-    public static List<(float max, float min)> GetPeaks(float[] vals, // TODO1 !!!!!!!!!!
+    public static List<(float max, float min)> GetPeaks(float[] vals,
         int startIndex, int samplesPerPixel, int totalPixels)
     {
         if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
@@ -156,7 +156,7 @@ public class AudioUtils_XXX
 
 
     ///// <summary>
-    ///// Make a file reader. Takes care of resampling if needed. TODO there must be a cleaner way??
+    ///// Make a file reader. Takes care of resampling if needed.
     ///// </summary>
     ///// <param name="fn"></param>
     //public static AudioFileReader CreateFileReader(string fn)

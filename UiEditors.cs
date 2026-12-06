@@ -19,19 +19,13 @@ public class WaveOutputDeviceTypeEditor : UITypeEditor
     {
         if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service || context is null || context.Instance is null) { return null; }
 
-        var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
+        var lb = new ListBox() { Width = 100 };
 
         List<string> opts = [];
         foreach (var dev in new MMDeviceEnumerator().EnumerateAudioEndPoints(DataFlow.Render, DeviceState.Active | DeviceState.Unplugged))
         {
             opts.Add(dev.FriendlyName);
         }
-
-        //for (int id = -1; id < WaveOut.DeviceCount; id++) // –1 indicates the default output device, while 0 is the first output device.
-        //{
-        //    var cap = WaveOut.GetCapabilities(id);
-        //    opts.Add(cap.ProductName);
-        //}
 
         opts.ForEach(v => lb.Items.Add(v));
         lb.Click += (_, __) => _service.CloseDropDown();
@@ -51,7 +45,7 @@ public class LatencyTypeEditor : UITypeEditor
     {
         if (provider.GetService(typeof(IWindowsFormsEditorService)) is not IWindowsFormsEditorService _service || context is null || context.Instance is null) { return null; }
 
-        var lb = new ListBox(); // {Width = 50,SelectionMode = SelectionMode.One};
+        var lb = new ListBox() { Width = 30 };
         List<int> opts = [ 25, 50, 100, 150, 200, 300, 400, 500 ];
 
         opts.ForEach(v => lb.Items.Add(v.ToString()));

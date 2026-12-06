@@ -58,16 +58,6 @@ public partial class TimeBar : UserControl
     public ClipSelection Selection { get { return _sel; } set { _sel = value; Invalidate(); } }
     ClipSelection _sel = new();
 
-    ///// <summary>Selection start sample.</summary>
-    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    //public int SelStart { get { return _selStart; } set { _selStart = value; Invalidate(); } }
-    //int _selStart = 0;
-
-    ///// <summary>Selection length in samples.</summary>
-    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    //public int SelLength { get { return _selLength; } set { _selLength = value; Invalidate(); } }
-    //int _selLength = 0;
-
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public Color ProgressColor { set { _penProgress.Color = value; Invalidate(); } }
@@ -153,8 +143,6 @@ public partial class TimeBar : UserControl
         _current = 0;
         _length = 0;
         _sel = new();
-        //_selStart = 0;
-        //_selLength = 0;
 
         Invalidate();
     }
@@ -233,7 +221,6 @@ public partial class TimeBar : UserControl
     {
         var sample = Internal.PixelToSample(e.X, Width, 0, _length);
         _current = _translator.Snap(sample, _snap);
-        // _current = Internal.PixelToSample(e.X, Width, 0, _length);
         CurrentChanged?.Invoke(this, new EventArgs());
         base.OnMouseDown(e);
     }

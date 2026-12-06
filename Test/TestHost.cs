@@ -11,8 +11,6 @@ using Ephemera.NBagOfUis;
 using NAudio.Wave.SampleProviders;
 using NAudio.CoreAudioApi;
 
-// TODO1 ?? harmonize: MidiLib\MusicTime.cs/TimeBar.cs; AudioLib\BarConverter.cs/TimeBar.cs/TimeConverter.cs; NebId;
-
 
 namespace Ephemera.AudioLib.Test
 {
@@ -168,19 +166,20 @@ namespace Ephemera.AudioLib.Test
                 // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
                 _player = new WasapiPlayerBuilder()
                     .WithDevice(_dev)               // default: system default render device
-                    //.WithExclusiveMode()          // default: shared mode
-                    //.WithEventSync()              // default: event sync (vs WithPollingSync)
                     .WithLatency(_settings.Latency)  // default: 200ms
-                    //.WithLowLatency()             // try IAudioClient3 shared-mode low latency
                     .WithRawMode()                  // bypass system audio enhancements
-                    //.WithMmcssThreadPriority("Pro Audio")
-                    //.WithCategory(AudioStreamCategory.Media)
                     .Build();
 
-                _player.PlaybackStopped += (object? sender, StoppedEventArgs e) =>
+                //.WithExclusiveMode()          // default: shared mode
+                //.WithEventSync()              // default: event sync (vs WithPollingSync)
+                //.WithLowLatency()             // try IAudioClient3 shared-mode low latency
+                //.WithMmcssThreadPriority("Pro Audio")
+                //.WithCategory(AudioStreamCategory.Media)
+
+                _player.PlaybackStopped += (sender, e) =>
                 {
                     chkPlay.Checked = false;
-                    _provClip.Rewind();
+                    _provClip?.Rewind();
                     if (e.Exception is not null) { var error = e.Exception.Message; }
                 };
 
@@ -212,7 +211,10 @@ namespace Ephemera.AudioLib.Test
 
                 // Go-go-go.
                 timer1.Interval = 50;
-                timer1.Tick += Timer1_Tick;
+                timer1.Tick += (sender, args) =>
+                {
+                    timeBar.Current = _provClip is not null ? _provClip.SampleIndex : 0;
+                };
                 timer1.Enabled = true;
             }
             catch (Exception ex)
@@ -341,7 +343,7 @@ namespace Ephemera.AudioLib.Test
 
                 // Init timebar.
                 timeBar.Reset();
-                timeBar.Length = _provClip.SamplesPerChannel;
+                timeBar.Length = _provClip.SamplesPerChannel / _provClip.WaveFormat.Channels;
                 timeBar.Thumbnail = wv1.RenderThumbnail(timeBar.Width, timeBar.Height, Color.Blue, Color.Pink, true);
             }
             catch (Exception e)
@@ -478,24 +480,6 @@ namespace Ephemera.AudioLib.Test
         void Cc_InfoClick(object? sender, ChannelControl.InfoClickEventArgs e)
         {
             Tell($"Info click from {sender}");
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="args"></param>
-        void Timer1_Tick(object? sender, EventArgs args) // TODO1 use metering prov?
-        {
-            if (btnRunBars.Checked)
-            {
-                // Update progress bar.
-                timeBar.Current += 1000; // not-realtime for testing
-            }
-            else
-            {
-                timeBar.Current = _provClip is not null ? _provClip.SampleIndex : 0;
-            }
         }
         #endregion
 
