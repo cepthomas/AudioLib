@@ -9,7 +9,7 @@ namespace Ephemera.AudioLib;
 /// Sample provider that supports hot swapping of input. Mainly used to supply input to
 /// WaveOut which doesn't like having its input switched.
 /// </summary>
-public class SwappableSampleProvider : ISampleProvider  //TODO1 Make this like AudioFileReader?
+public class SwappableSampleProvider : ISampleProvider
 {
     #region Fields
     /// <summary>The current input. Null means none.</summary>

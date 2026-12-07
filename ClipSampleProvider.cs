@@ -104,7 +104,7 @@ public class ClipSampleProvider : ISampleProvider
         }
 
         // Read into memory.
-        _vals = AudioUtils_XXX.ReadAll(prov);
+        _vals = AudioUtils.ReadAll(prov);
         WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, prov.WaveFormat.Channels);
     }
 

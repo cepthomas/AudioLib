@@ -161,7 +161,7 @@ namespace Ephemera.AudioLib.Test
                 _channelControls.Add(cc2);
 
                 // Create player with swappable input.
-                _dev = AudioUtils_XXX.OpenDevice(_settings.WavOutDevice);
+                _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
 
                 // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
                 _player = new WasapiPlayerBuilder()

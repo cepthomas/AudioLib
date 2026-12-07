@@ -160,7 +160,7 @@ public partial class WaveViewer : UserControl
     /// <param name="prov">Source</param>
     public void Init(ISampleProvider prov)
     {
-        _vals = AudioUtils_XXX.ReadAll(prov);
+        _vals = AudioUtils.ReadAll(prov);
 
         _maxVal = _vals.Length > 0 ? _vals.Max() : 0;
         _minVal = _vals.Length > 0 ? _vals.Min() : 0;
@@ -513,7 +513,7 @@ public partial class WaveViewer : UserControl
         // Then the data.
         if (_samplesPerPixel > 0)
         {
-            var peaks = AudioUtils_XXX.GetPeaks(_vals, _visStartSample, _samplesPerPixel, Width);
+            var peaks = AudioUtils.GetPeaks(_vals, _visStartSample, _samplesPerPixel, Width);
 
             for (int i = 0; i < peaks.Count; i++)
             {
@@ -657,7 +657,7 @@ public partial class WaveViewer : UserControl
 
             if (samplesPerPixel > 0)
             {
-                var peaks = AudioUtils_XXX.GetPeaks(_vals, 0, samplesPerPixel, width);
+                var peaks = AudioUtils.GetPeaks(_vals, 0, samplesPerPixel, width);
 
                 for (int i = 0; i < peaks.Count; i++)
                 {

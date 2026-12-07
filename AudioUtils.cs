@@ -10,7 +10,7 @@ using NAudio.CoreAudioApi;
 namespace Ephemera.AudioLib;
 
 
-public class AudioUtils_XXX
+public class AudioUtils
 {
     /// <summary>
     /// Make a buffer from the provider contents.
