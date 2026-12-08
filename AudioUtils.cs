@@ -13,6 +13,83 @@ namespace Ephemera.AudioLib;
 public class AudioUtils
 {
     /// <summary>
+    /// Convert a file.
+    /// </summary>
+    /// <param name="fn">The input filename. Output file is the same with option appended.</param>
+    /// <returns>Succesful conversion.</returns>
+    public static bool Resample(string fn)
+    {
+        bool converted = false;
+        using var afr = new AudioFileReader(fn);
+
+        if (afr.WaveFormat.SampleRate != AudioLibConfig.SampleRate)
+        {
+            var ext = Path.GetExtension(fn);
+            var prov = new WdlResamplingSampleProvider(afr, AudioLibConfig.SampleRate);
+            string newfn = fn.Replace(ext, $"_resampled.wav");
+            WaveFileWriter.CreateWaveFile16(newfn, prov);
+
+            converted = true;
+        }
+        // else already correct rate
+
+        return converted;
+    }
+
+    /// <summary>
+    /// Convert a file.
+    /// </summary>
+    /// <param name="fn">The input filename. Output file is the same with option appended.</param>
+    /// <returns>Succesful conversion.</returns>
+    public static bool SplitStereo(string fn)
+    {
+        bool converted = false;
+        using var afr = new AudioFileReader(fn);
+
+        if (afr.WaveFormat.Channels == 2)
+        {
+            var ext = Path.GetExtension(fn);
+
+            var prov = new StereoToMonoSampleProvider(afr) { LeftVolume = 1.0f, RightVolume = 0.0f };
+            string newfn = fn.Replace(ext, $"_left.wav");
+            WaveFileWriter.CreateWaveFile16(newfn, prov);
+
+            prov = new StereoToMonoSampleProvider(afr) { LeftVolume = 0.0f, RightVolume = 1.0f };
+            newfn = fn.Replace(ext, $"_right.wav");
+            WaveFileWriter.CreateWaveFile16(newfn, prov);
+
+            converted = true;
+        }
+        // else already correct rate
+
+        return converted;
+    }
+ 
+    /// <summary>
+    /// Convert a file.
+    /// </summary>
+    /// <param name="fn">The input filename. Output file is the same with option appended.</param>
+    /// <returns>Succesful conversion.</returns>
+    public static bool ToMono(string fn)
+    {
+        bool converted = false;
+        using var afr = new AudioFileReader(fn);
+
+        if (afr.WaveFormat.Channels == 2)
+        {
+            var ext = Path.GetExtension(fn);
+            var prov = new StereoToMonoSampleProvider(afr) { LeftVolume = 0.5f, RightVolume = 0.5f };
+            string newfn = fn.Replace(ext, $"_mono.wav");
+            WaveFileWriter.CreateWaveFile16(newfn, prov);
+
+            converted = true;
+        }
+        // else leave mono as is.
+
+        return converted;
+    }
+ 
+    /// <summary>
     /// Make a buffer from the provider contents.
     /// </summary>
     /// <param name="prov">The provider.</param>
@@ -48,15 +125,14 @@ public class AudioUtils
     }
 
     /// <summary>
-    /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider. TODO1 use theirs?
+    /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider. TODO1 use NAudio?
     /// </summary>
     /// <param name="vals">Generate peaks from this.</param>
     /// <param name="startIndex">Where to start in source.</param>
     /// <param name="samplesPerPixel">UI resolution.</param>
     /// <param name="totalPixels">Where to stop.</param>
     /// <returns></returns>
-    public static List<(float max, float min)> GetPeaks(float[] vals,
-        int startIndex, int samplesPerPixel, int totalPixels)
+    public static List<(float max, float min)> GetPeaks(float[] vals, int startIndex, int samplesPerPixel, int totalPixels)
     {
         if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
 

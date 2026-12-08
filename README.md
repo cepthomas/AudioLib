@@ -6,12 +6,10 @@
   that documents most of the features. Also see the Test project.
 - Requires VS2026 and .NET10.
 
-? Microsoft Sound Mapper doesn't seem to work. OK for new wasapi.
 
 # Contents
 
-- AudioPlayer: Fairly thin wrapper around the basic NAudio wave player. Devices are limited to the ones available on your box.
-- ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
+????TODO1 ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
 - SwappableSampleProvider: Sample provider that supports hot swapping of input.
 - SavingWaveProvider.cs: Render to file.
 - NullSampleProvider.cs: Dummy.
@@ -26,7 +24,6 @@ Utility:
 - AudioFileInfo: Dumps contents of supported audio files.
 - *Translator: Between samples, Audio Time, Bar/Beat.
 - AudioUtils.cs: Conversion, resampling, peaks.
-- Extensions: NAudio compatible extension methods for the providers implemented here.
 
 
 # External Components
