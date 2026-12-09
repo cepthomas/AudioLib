@@ -8,6 +8,7 @@ namespace Ephemera.AudioLib;
 /// <summary>
 /// Sample provider that supports hot swapping of input. Mainly used to supply input to
 /// WaveOut which doesn't like having its input switched.
+/// All input source wave formats must match this one.
 /// </summary>
 public class SwappableSampleProvider : ISampleProvider
 {
@@ -74,7 +75,7 @@ public class SwappableSampleProvider : ISampleProvider
 
         return numRead;
 
-        // TODO1? // If no source is assigned, output silence to keep the audio device alive
+        // TODO2? // If no source is assigned, output silence to keep the audio device alive
         // if (source == null)
         // {
         //     Array.Clear(buffer, offset, count);

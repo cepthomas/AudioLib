@@ -23,11 +23,9 @@
             wv1 = new WaveViewer();
             wv2 = new WaveViewer();
             toolStrip1 = new System.Windows.Forms.ToolStrip();
-            btnSettings = new System.Windows.Forms.ToolStripButton();
-            toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
             btnOpen = new System.Windows.Forms.ToolStripDropDownButton();
-            toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
-            btnTest = new System.Windows.Forms.ToolStripButton();
+            toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
+            btnSettings = new System.Windows.Forms.ToolStripButton();
             toolStripSeparator8 = new System.Windows.Forms.ToolStripSeparator();
             toolStripLabel1 = new System.Windows.Forms.ToolStripLabel();
             cmbSelMode = new System.Windows.Forms.ToolStripComboBox();
@@ -35,6 +33,8 @@
             toolStripLabel2 = new System.Windows.Forms.ToolStripLabel();
             cmbSnap = new System.Windows.Forms.ToolStripComboBox();
             toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
+            btnTest = new System.Windows.Forms.ToolStripButton();
+            toolStripSeparator3 = new System.Windows.Forms.ToolStripSeparator();
             btnCaps = new System.Windows.Forms.ToolStripButton();
             sldGain = new Ephemera.NBagOfUis.Slider();
             chkPlay = new System.Windows.Forms.CheckBox();
@@ -97,20 +97,6 @@
             toolStrip1.TabIndex = 31;
             toolStrip1.Text = "toolStrip1";
             // 
-            // btnSettings
-            // 
-            btnSettings.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            btnSettings.Image = (System.Drawing.Image)resources.GetObject("btnSettings.Image");
-            btnSettings.ImageTransparentColor = System.Drawing.Color.Magenta;
-            btnSettings.Name = "btnSettings";
-            btnSettings.Size = new System.Drawing.Size(64, 25);
-            btnSettings.Text = "settings";
-            // 
-            // toolStripSeparator2
-            // 
-            toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new System.Drawing.Size(6, 28);
-            // 
             // btnOpen
             // 
             btnOpen.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
@@ -119,18 +105,19 @@
             btnOpen.Size = new System.Drawing.Size(57, 25);
             btnOpen.Text = "open";
             // 
-            // toolStripSeparator3
+            // toolStripSeparator2
             // 
-            toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new System.Drawing.Size(6, 28);
+            toolStripSeparator2.Name = "toolStripSeparator2";
+            toolStripSeparator2.Size = new System.Drawing.Size(6, 28);
             // 
-            // btnTest
+            // btnSettings
             // 
-            btnTest.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
-            btnTest.ImageTransparentColor = System.Drawing.Color.Magenta;
-            btnTest.Name = "btnTest";
-            btnTest.Size = new System.Drawing.Size(53, 25);
-            btnTest.Text = "TODO";
+            btnSettings.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            btnSettings.Image = (System.Drawing.Image)resources.GetObject("btnSettings.Image");
+            btnSettings.ImageTransparentColor = System.Drawing.Color.Magenta;
+            btnSettings.Name = "btnSettings";
+            btnSettings.Size = new System.Drawing.Size(64, 25);
+            btnSettings.Text = "settings";
             // 
             // toolStripSeparator8
             // 
@@ -171,6 +158,19 @@
             // 
             toolStripSeparator5.Name = "toolStripSeparator5";
             toolStripSeparator5.Size = new System.Drawing.Size(6, 28);
+            // 
+            // btnTest
+            // 
+            btnTest.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            btnTest.ImageTransparentColor = System.Drawing.Color.Magenta;
+            btnTest.Name = "btnTest";
+            btnTest.Size = new System.Drawing.Size(53, 25);
+            btnTest.Text = "TODO";
+            // 
+            // toolStripSeparator3
+            // 
+            toolStripSeparator3.Name = "toolStripSeparator3";
+            toolStripSeparator3.Size = new System.Drawing.Size(6, 28);
             // 
             // btnCaps
             // 

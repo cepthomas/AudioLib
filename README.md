@@ -9,7 +9,7 @@
 
 # Contents
 
-????TODO1 ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
+TODO2? ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
 - SwappableSampleProvider: Sample provider that supports hot swapping of input.
 - SavingWaveProvider.cs: Render to file.
 - NullSampleProvider.cs: Dummy.

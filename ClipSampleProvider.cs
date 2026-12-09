@@ -7,14 +7,13 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Ephemera.NBagOfTricks;
 
-// TODO1 ClipSampleProvider should handle stereo. Then use in Wavicler and ClipPlayer...
 
 namespace Ephemera.AudioLib;
 
 /// <summary>
 /// Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
 /// entire file. Does sample rate conversion if needed.
-/// Mono output only - coerces stereo input per client call.
+/// Mono only - coerces stereo input per client call.
 /// </summary>
 public class ClipSampleProvider : ISampleProvider
 {
@@ -25,46 +24,34 @@ public class ClipSampleProvider : ISampleProvider
 
     #region Properties
     /// <inheritdoc />
-    public WaveFormat WaveFormat { get; } // = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
+    public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
 
     /// <summary>Overall gain applied to all samples.</summary>
     public float Gain { get; set; } = 1.0f;
 
     /// <summary>The number of samples per channel.</summary>
-    public int SamplesPerChannel { get { return _vals.Length; } }
+    public int Length { get { return _vals.Length; } }
+    //public int SamplesPerChannel { get { return _vals.Length; } }
 
     /// <summary>The total time.</summary>
-    public TimeSpan TotalTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * _vals.Length / WaveFormat.SampleRate)); } }
+    public TimeSpan TotalTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * Length / WaveFormat.SampleRate)); } }
 
     /// <summary>Where we are in the buffer.</summary>
     public int SampleIndex
     {
        get { return _sampleIndex; }
-       set { _sampleIndex = _vals.Length > 0 ? MathUtils.Constrain(value, 0, _vals.Length - 1) : 0; }
+       set { _sampleIndex = Length > 0 ? MathUtils.Constrain(value, 0, Length - 1) : 0; }
     }
     int _sampleIndex = 0;
 
     /// <summary>The current time.</summary>
     public TimeSpan CurrentTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * _sampleIndex / WaveFormat.SampleRate)); } }
 
-    ///// <summary>Selection start sample.</summary>
-    //public int SelStart { get; set; } = 0;
-
-    ///// <summary>Selection length in samples. 0 means to the end.</summary>
-    //public int SelLength { get; set; } = 0;
-
-
-
-
-    //MathUtils.Constrain(SelStart + SelLength, 0, _vals.Length) :
-    //_vals.Length;
-
     /// <summary>Current user selection.</summary>
     public ClipSelection Selection { get { return _sel; } set { _sel = value; } }
-    ClipSelection _sel = new();// Selection.NONE;
+    ClipSelection _sel = new();
 
-
-    /// <summary>Original file name if available.</summary>
+    /// <summary>Original file name, if available.</summary>
     public string? FileName { get; init; } = null;
     
     /// <summary>Original file was modified.</summary>
@@ -88,8 +75,7 @@ public class ClipSampleProvider : ISampleProvider
         {
             // Mono, read as is.
             (1, _) => source,
-            // Stereo, read as is.
-            (2, StereoCoercion.None) => source,
+            // Stereo
             (2, StereoCoercion.Mono) => new StereoToMonoSampleProvider(source) { LeftVolume = 0.5f, RightVolume = 0.5f },
             (2, StereoCoercion.Left) => new StereoToMonoSampleProvider(source) { LeftVolume = 1.0f, RightVolume = 0.0f },
             (2, StereoCoercion.Right) => new StereoToMonoSampleProvider(source) { LeftVolume = 0.0f, RightVolume = 1.0f },
@@ -119,13 +105,12 @@ public class ClipSampleProvider : ISampleProvider
     }
 
     /// <summary>
-    /// Constructor from a supplied buffer. One channel, support stereo?
+    /// Constructor from a supplied buffer.
     /// </summary>
     /// <param name="vals">The data to use.</param>
     public ClipSampleProvider(List<float> vals)
     {
         _vals = [.. vals];
-        WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
     }
     #endregion
 
@@ -139,15 +124,6 @@ public class ClipSampleProvider : ISampleProvider
     {
         int numRead = 0;
         var sel = _sel.Valid ? _sel : new(0, _vals.Length);
-
-        //int end = _sel is null ? _vals.Length : _sel.Start;
-
-
-        //// Is it a specific selection? Find the end.
-        //int end = Sel.Start >= 0 && Sel.Length > 0 ?
-        //    MathUtils.Constrain(Sel.Start + Sel.Length, 0, _vals.Length) :
-        //    _vals.Length;
-        //Selection sel = Sel ?? new(0, _vals.Length);
 
         // Read area of interest.
         long numToRead = Math.Min(buffer.Length, sel.End - _sampleIndex);
@@ -177,7 +153,7 @@ public class ClipSampleProvider : ISampleProvider
     {
         var fn = FileName ?? "None";
         var rsmpl = Resampled ? "Resampled" : "";
-        return $"{fn} {SamplesPerChannel} {TotalTime} {rsmpl}";
+        return $"{fn} len:{Length} time:{TotalTime} {rsmpl}";
     }
     #endregion
 }

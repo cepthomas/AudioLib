@@ -13,10 +13,10 @@ using Ephemera.NBagOfUis;
 namespace Ephemera.AudioLib;
 
 
-// TODO1 harmonize with MidiLib ChannelControl?
-// TODO1 hook up meter(s).
-// TODO1 NBagOfUis\Slider.cs: log/db for volume use.  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeSlider.cs
-// TODO1 NBagOfUis\Meter.cs: Add damped/vu, peak/hold  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeMeter.cs
+// TODO2 harmonize with MidiLib ChannelControl?
+// TODO2 hook up meter(s).
+// TODO2 NBagOfUis\Slider.cs: log/db for volume use.  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeSlider.cs
+// TODO2 NBagOfUis\Meter.cs: Add damped/vu, peak/hold  >>> NAudio3\src\NAudio.WinForms\Gui\VolumeMeter.cs
 
 
 #region Types
