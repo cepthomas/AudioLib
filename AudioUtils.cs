@@ -13,7 +13,7 @@ namespace Ephemera.AudioLib;
 public class AudioUtils
 {
     /// <summary>
-    /// Make in-memory buffer from the provider contents. Mono only - TODO2??
+    /// Make in-memory buffer from the provider contents. Mono only.
     /// </summary>
     /// <param name="prov">The provider.</param>
     /// <returns>Values.</returns>
@@ -114,7 +114,7 @@ public class AudioUtils
     }
 
     /// <summary>
-    /// Export wave data to csv file.
+    /// Export wave data to csv file. Mono or stereo.
     /// </summary>
     /// <param name="prov">Data source.</param>
     /// <param name="exportFileName"></param>
@@ -236,7 +236,7 @@ public class AudioUtils
     ///// Make a file reader. Takes care of resampling if needed.
     ///// </summary>
     ///// <param name="fn"></param>
-    //public static AudioFileReader CreateFileReader(string fn)
+    //public static AudioFileReader CreateFileReader(string fn) TODO2 remove?
     //{
     //    using var afr = new AudioFileReader(fn);
     //    // If sample rate doesn't match, create a resampled temp file. Display original filename.
@@ -252,13 +252,5 @@ public class AudioUtils
     //    {
     //        return afr;
     //    }
-    //}
-
-    ///// <summary>
-    ///// Housecleaning.
-    ///// </summary>
-    //public static void CleanupTemp()
-    //{
-    //    Directory.EnumerateFiles(Path.GetTempPath(), "_resampled_*.*").ForEach(f => File.Delete(f));
     //}
 }

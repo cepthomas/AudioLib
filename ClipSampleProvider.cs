@@ -7,6 +7,7 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Ephemera.NBagOfTricks;
 
+// TODO2 use OffsetSampleProvider for ClipSampleProvider?
 
 namespace Ephemera.AudioLib;
 
