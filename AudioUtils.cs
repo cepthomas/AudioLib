@@ -61,12 +61,27 @@ public class AudioUtils
     {
         if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
 
+
+
+        // // Create reader.  TODO2 => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
+        // var sampleChannel = new SampleChannel(_afr, false);
+        // sampleChannel.PreVolumeMeter += SampleChannel_PreVolumeMeter;
+
+        // var postVolumeMeter = new MeteringSampleProvider(sampleChannel);
+        // //postVolumeMeter.StreamVolume += PostVolumeMeter_StreamVolume;
+
+        // _waveOutSwapper.SetInput(postVolumeMeter);
+        // _afr.Position = 0; // rewind
+
+
+
+
         List<(float max, float min)> scaledVals = [];
         int pixelCount = 0;
 
         if (samplesPerPixel > 0)
         {
-            // Uses buckets with min/max. TODO2 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
+            // Uses buckets with min/max. TODO2 also/opt average, rms, max/min.
             for (int srcIndex = startIndex;
                 srcIndex < vals.Length && pixelCount < totalPixels;
                 srcIndex += samplesPerPixel, pixelCount++)
