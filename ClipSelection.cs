@@ -42,5 +42,8 @@ public class ClipSelection
         get { return _start != -1 && _end != -1; }
     }
 
-    public override string ToString() { return $"Start:{Start} End:{End} Length:{Length}"; }
+    public override string ToString()
+    {
+        return $"Start:{Start} End:{End} Length:{Length}";
+    }
 }
