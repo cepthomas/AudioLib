@@ -95,10 +95,6 @@ public partial class WaveViewer : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public Font TextFont { get; set; } = new("Calibri", 10, FontStyle.Regular, GraphicsUnit.Point, 0);
 
-    /// <summary>Owner can add some menu items.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public List<ToolStripItem> ExtraMenuItems { get; set; } = [];
-
     /// <summary>Client gain adjustment.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
     public float Gain { get { return _gain; } set { _gain = value; Invalidate(); } }
@@ -212,6 +208,7 @@ public partial class WaveViewer : UserControl
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
             ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel = new(); Invalidate(); });
+            ContextMenuStrip.Items.Add("Copy To where???", null, (_, __) => { });
         }
 
         if (_marker >= 0)
@@ -220,9 +217,6 @@ public partial class WaveViewer : UserControl
             ContextMenuStrip.Items.Add("Go To Marker", null, (_, __) => GoToMarker());
             ContextMenuStrip.Items.Add("Remove Marker", null, (_, __) => Marker = -1 );
         }
-
-        // Owner might have something to add.
-        ExtraMenuItems.ForEach(m => ContextMenuStrip.Items.Add(m));
     }
     #endregion
 
@@ -250,7 +244,7 @@ public partial class WaveViewer : UserControl
         bool up = e.Delta > 0;
         Trace($"delta:{e.Delta} up:{up}");
 
-        // TODO1 zoom/pan needs more work...
+        // TODO1 zoom/pan needs more work... test select stuff
         switch (ModifierKeys)
         {
             case Keys.None: // X pan

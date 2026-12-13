@@ -25,6 +25,20 @@ Utility:
 - *Translator: Between samples, Audio Time, Bar/Beat.
 - AudioUtils.cs: Conversion, resampling, peaks.
 
+WaveViewer UI:  TODO2 put in component help??
+    key:
+        G: reset gain to default
+        H: reset to initial full view
+        M: go to marker
+        S: go to selection
+    mouse:
+        ctrl-left:  SelStart
+        shift-left:  SelLength
+        alt-left:  Marker
+    mouse wheel:
+        None: x pan
+        Control: x zoom
+        Shift: y gain
 
 # External Components
 
