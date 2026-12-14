@@ -32,21 +32,20 @@ public class ClipSampleProvider : ISampleProvider
 
     /// <summary>The number of samples per channel.</summary>
     public int Length { get { return _vals.Length; } }
-    //public int SamplesPerChannel { get { return _vals.Length; } }
 
     /// <summary>The total time.</summary>
     public TimeSpan TotalTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * Length / WaveFormat.SampleRate)); } }
 
     /// <summary>Where we are in the buffer.</summary>
-    public int SampleIndex
+    public int Position
     {
-       get { return _sampleIndex; }
-       set { _sampleIndex = Length > 0 ? MathUtils.Constrain(value, 0, Length - 1) : 0; }
+       get { return _position; }
+       set { _position = Length > 0 ? MathUtils.Constrain(value, 0, Length - 1) : 0; }
     }
-    int _sampleIndex = 0;
+    int _position = 0;
 
     /// <summary>The current time.</summary>
-    public TimeSpan CurrentTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * _sampleIndex / WaveFormat.SampleRate)); } }
+    public TimeSpan CurrentTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * _position / WaveFormat.SampleRate)); } }
 
     /// <summary>Current user selection.</summary>
     public ClipSelection Selection { get { return _sel; } set { _sel = value; } }
@@ -57,10 +56,6 @@ public class ClipSampleProvider : ISampleProvider
     
     /// <summary>Original file was modified.</summary>
     public bool Resampled { get; init; } = false;
-    #endregion
-
-    #region Events
-
     #endregion
 
     #region Constructors
@@ -116,23 +111,20 @@ public class ClipSampleProvider : ISampleProvider
     #endregion
 
     #region Public functions
-    /// <summary>
-    /// Reads samples from this sample provider. Honors user selection if specified.
-    /// </summary>
-    /// <param name="buffer">Sample buffer.</param>
-    /// <returns>Number of samples read.</returns>
+    /// <inheritdoc />
+    /// <remarks>Reads samples from this sample provider. Honors user selection if specified.</remarks>
     public int Read(Span<float> buffer)
     {
         int numRead = 0;
         var sel = _sel.Valid ? _sel : new(0, _vals.Length);
 
         // Read area of interest.
-        long numToRead = Math.Min(buffer.Length, sel.End - _sampleIndex);
+        long numToRead = Math.Min(buffer.Length, sel.End - _position);
         for (int n = 0; n < numToRead; n++)
         {
-            buffer[n] = _vals[_sampleIndex] * Gain;
+            buffer[n] = _vals[_position] * Gain;
             numRead++;
-            _sampleIndex++;
+            _position++;
         }
 
         return numRead;
@@ -144,7 +136,7 @@ public class ClipSampleProvider : ISampleProvider
     public void Rewind()
     {
         ClipSelection sel = _sel ?? new(0, _vals.Length);
-        SampleIndex = sel.Start;
+        Position = sel.Start;
     }
 
     /// <summary>
@@ -153,8 +145,8 @@ public class ClipSampleProvider : ISampleProvider
     public override string ToString()
     {
         var fn = FileName ?? "None";
-        var rsmpl = Resampled ? "Resampled" : "";
-        return $"{fn} len:{Length} time:{TotalTime} {rsmpl}";
+        var rsmpl = Resampled ? " [Resampled]" : "";
+        return $"fn:{fn}{rsmpl} len:{Length} pos:{Position} time:{TotalTime}";
     }
     #endregion
 }

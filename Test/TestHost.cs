@@ -229,11 +229,13 @@ namespace Ephemera.AudioLib.Test
         /// <param name="disposing"></param>
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null))
+            if (disposing)
             {
                 components.Dispose();
                 _player?.Dispose();
                 _dev?.Dispose();
+                components?.Dispose();
+                components = null;
             }
 
             base.Dispose(disposing);

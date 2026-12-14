@@ -45,18 +45,14 @@ public class SwappableSampleProvider : ISampleProvider
     public void SetInput(ISampleProvider? input)
     {
         ArgumentNullException.ThrowIfNull(input);
-        // beacuse Equals() doesn't seem to work:
+        // TODO beacuse Equals() doesn't seem to work:
         if (input.WaveFormat.GetHashCode() != WaveFormat.GetHashCode()) { throw new ArgumentException($"Invalid format {input.WaveFormat}"); }
 
         lock (_lock) { _currentInput = input; }
     }
 
-    /// <summary>
-    /// Reads samples from this sample provider.
-    /// ISampleProvider implementation.
-    /// </summary>
-    /// <param name="buffer">Sample buffer.</param>
-    /// <returns>Number of samples read.</returns>
+    /// <inheritdoc />
+    /// <remarks>Reads samples from this sample provider.</remarks>
     public int Read(Span<float> buffer)
     {
         if (_currentInput is null) { return 0; }

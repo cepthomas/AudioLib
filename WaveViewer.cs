@@ -13,9 +13,9 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>Simple mono wave display.</summary>
-public partial class WaveViewer : UserControl
+public partial class WaveViewer : UserControl, ISampleProvider
 {
-    #region Fields
+    #region Fields - logic
     /// <summary>For drawing text.</summary>
     readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
 
@@ -43,6 +43,11 @@ public partial class WaveViewer : UserControl
     /// <summary>Viewing flavor.</summary>
     ITranslator _translator = new SampleTranslator();
 
+    /// <summary>Where we are in the Read().</summary>
+    int _sampleIndex = 0;
+    #endregion
+
+    #region Fields - UI
     /// <summary>For drawing text.</summary>
     readonly SolidBrush _textBrush = new(Color.Black);
 
@@ -66,7 +71,10 @@ public partial class WaveViewer : UserControl
     #endregion
 
     #region Properties
-    /// <summary>How to selectg.</summary>
+    /// <inheritdoc />
+    public WaveFormat WaveFormat => WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
+
+    /// <summary>How to select.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public WaveSelectionMode SelectionMode { set => _translator = Translator.Create(value); }
 
@@ -207,15 +215,14 @@ public partial class WaveViewer : UserControl
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
-            ContextMenuStrip.Items.Add("Remove Selection", null, (_, __) => { _sel = new(); Invalidate(); });
-            ContextMenuStrip.Items.Add("Copy To where???", null, (_, __) => { });
+            ContextMenuStrip.Items.Add("Reset Selection", null, (_, __) => { _sel = new(); Invalidate(); });
         }
 
         if (_marker >= 0)
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Marker", null, (_, __) => GoToMarker());
-            ContextMenuStrip.Items.Add("Remove Marker", null, (_, __) => Marker = -1 );
+            ContextMenuStrip.Items.Add("Reset Marker", null, (_, __) => Marker = -1 );
         }
     }
     #endregion
@@ -231,7 +238,7 @@ public partial class WaveViewer : UserControl
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         HandledMouseEventArgs hme = (HandledMouseEventArgs)e;
-        hme.Handled = true; // This prevents the mouse wheel event from getting back to the parent.
+        hme.Handled = true; // prevent event from getting back to the parent.
 
         // Y gain adjustment multiplier.
         const float GAIN_INCREMENT = 0.05f;
@@ -244,7 +251,7 @@ public partial class WaveViewer : UserControl
         bool up = e.Delta > 0;
         Trace($"delta:{e.Delta} up:{up}");
 
-        // TODO1 zoom/pan needs more work... test select stuff
+        // TODO1 zoom/pan needs more work... also test select stuff
         switch (ModifierKeys)
         {
             case Keys.None: // X pan
@@ -601,7 +608,7 @@ public partial class WaveViewer : UserControl
     /// </summary>
     public void GoToSelection()
     {
-        if (_sel.Valid)// != Selection.NONE)
+        if (_sel.Valid)
         {
             CenterAt(_sel.Start);
         }
@@ -681,6 +688,31 @@ public partial class WaveViewer : UserControl
         }
 
         return bmp;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Reads the current selection, if valid.</remarks>
+    public int Read(Span<float> buffer)
+    {
+        ClipSelection csel = _sel.Valid ? _sel : new(0, buffer.Length);
+        int numRead = 0;
+
+        // Read area of interest.
+        long numToRead = Math.Min(buffer.Length, csel.End - _sampleIndex);
+        for (int n = 0; n < numToRead; n++)
+        {
+            buffer[n] = _vals[_sampleIndex] * Gain;
+            numRead++;
+            _sampleIndex++;
+        }
+
+        if (numRead == 0)
+        {
+            // reset
+            _sampleIndex = 0;
+        }
+
+        return numRead;
     }
     #endregion
 
