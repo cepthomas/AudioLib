@@ -108,10 +108,10 @@ public partial class WaveViewer : UserControl, ISampleProvider
     public float Gain { get { return _gain; } set { _gain = value; Invalidate(); } }
     float _gain = 1.0f;
 
-    /// <summary>Current user selection.</summary>
+    /// <summary>Current user selection. NB: Set makes a copy of original.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public ClipSelection Selection { get { return _sel; } set { _sel = value; Recalc(); } }
-    ClipSelection _sel = new();
+    public ClipSelection Selection { get { return _sel; } set { _sel = new(value); Recalc(); } }
+    ClipSelection _sel = new(0); // default
 
     /// <summary>General purpose marker location. -1 means no marker.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -159,7 +159,9 @@ public partial class WaveViewer : UserControl, ISampleProvider
     }
 
     /// <summary>
-    /// Get everything from data source. Client must do this before setting selection.
+    /// Read everything from data source.
+    ///   - Client must do this before setting selection.
+    ///   - Leaves position at end so client must reset it.
     /// </summary>
     /// <param name="prov">Source</param>
     public void Init(ISampleProvider prov)
@@ -170,7 +172,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
         _minVal = _vals.Length > 0 ? _vals.Min() : 0;
         //prov.Rewind();
 
-        _sel = new();
+        _sel = new(_vals.Length);
         _marker = -1;
 
         Reset();
@@ -211,11 +213,11 @@ public partial class WaveViewer : UserControl, ISampleProvider
         ContextMenuStrip.Items.Add("Fit Gain", null, (_, __) => FitGain());
         ContextMenuStrip.Items.Add("Reset Gain", null, (_, __) => ResetGain());
 
-        if (_sel is not null) // (_sel.Start >= 0 && _sel.Length > 0)
+        if (_sel.Valid)
         {
             ContextMenuStrip.Items.Add(new ToolStripSeparator());
             ContextMenuStrip.Items.Add("Go To Selection", null, (_, __) => GoToSelection());
-            ContextMenuStrip.Items.Add("Reset Selection", null, (_, __) => { _sel = new(); Invalidate(); });
+            ContextMenuStrip.Items.Add("Reset Selection", null, (_, __) => { _sel.Reset(); Invalidate(); });
         }
 
         if (_marker >= 0)
@@ -313,13 +315,13 @@ public partial class WaveViewer : UserControl, ISampleProvider
                     break;
 
                 case (MouseButtons.Left, Keys.Control): // sel start
-                    _sel = new(sample, _sel.End);
+                    _sel.Start = sample;
                     Recalc();
                     args = new() { What = WhatChange.SelStart };
                     break;
 
                 case (MouseButtons.Left, Keys.Shift): // sel end
-                    _sel = new(_sel.Start, sample);
+                    _sel.End = sample;
                     Recalc();
                     args = new() { What = WhatChange.SelLength };
                     break;
@@ -542,8 +544,10 @@ public partial class WaveViewer : UserControl, ISampleProvider
             }
         }
 
+        //    internal static int SampleToPixel(int sample, int width, int sampleMin, int sampleMax)
+
         // Selection?
-        if (_sel.Valid)// != Selection.NONE)
+        if (_sel.Valid)
         {
             int x = Internal.SampleToPixel(_sel.Start, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
@@ -552,9 +556,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
                 pe.Graphics.FillPolygon(_penMark.Brush, new PointF[] { new(x, 10), new(x + 10, 15), new(x, 20) });
             }
 
-            int end = _sel.Length > 0 ? _sel.Start + _sel.Length : _vals.Length;
-
-            x = Internal.SampleToPixel(end, Width, _visStartSample, _visStartSample + _visNumSamples);
+            x = Internal.SampleToPixel(_sel.End, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
@@ -694,7 +696,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
     /// <remarks>Reads the current selection, if valid.</remarks>
     public int Read(Span<float> buffer)
     {
-        ClipSelection csel = _sel.Valid ? _sel : new(0, buffer.Length);
+        ClipSelection csel = _sel.Valid ? new(_sel) : new(_vals.Length);
         int numRead = 0;
 
         // Read area of interest.
@@ -730,35 +732,40 @@ public partial class WaveViewer : UserControl, ISampleProvider
     }
 
     /// <summary>
-    /// Update geometry per user changes. Calls Invalidate().
-    /// When changes in: _samplesPerPixel, _visibleStart, _marker, _selStart, _selLength, Width.
+    /// Update visual per client changes: marker, sel.Start/End, resize, center.
+    /// Alters: _samplesPerPixel, _visNumSamples.
+    /// Calls Invalidate().
     /// </summary>
     void Recalc()
     {
+        // Sanity checks.
         int sppMax = _vals.Length / Width;
         _samplesPerPixel = MathUtils.Constrain(_samplesPerPixel, 0, sppMax);
         _visNumSamples = Width * _samplesPerPixel;
+        _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
+        _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
 
-        if (_sel.Valid)
-        {
-            var selStart = MathUtils.Constrain(_sel.Start, -1, _vals.Length);
-            var selLength = MathUtils.Constrain(_sel.Length, 0, _vals.Length - _sel.Start);
-            _sel = new(selStart, selLength);
-
-            _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
-            _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
-        }
+        //if (_sel.Valid)
+        //{
+        //    var selStart = MathUtils.Constrain(_sel.Start, -1, _vals.Length);
+        //    var selLength = MathUtils.Constrain(_sel.Length, 0, _vals.Length - _sel.Start);
+        //    _sel.Start = selStart;
+        //
+        //    _marker = MathUtils.Constrain(_marker, -1, _vals.Length);
+        //    _visStartSample = MathUtils.Constrain(_visStartSample, 0, _vals.Length);
+        //}
 
         Invalidate();
     }
 
     /// <summary>
     /// Pan to new center location sample.
+    /// Alters: _visStartSample.
     /// </summary>
-    /// <param name="center">Center around this sample.</param>
-    void CenterAt(int center)
+    /// <param name="sample">Center around this sample.</param>
+    void CenterAt(int sample)
     {
-        _visStartSample = center - _visNumSamples / 2;
+        _visStartSample = sample - _visNumSamples / 2;
         Recalc();
     }
     #endregion

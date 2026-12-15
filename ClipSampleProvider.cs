@@ -7,8 +7,6 @@ using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Ephemera.NBagOfTricks;
 
-// TODO2 use OffsetSampleProvider for ClipSampleProvider?
-
 namespace Ephemera.AudioLib;
 
 /// <summary>
@@ -31,7 +29,7 @@ public class ClipSampleProvider : ISampleProvider
     public float Gain { get; set; } = 1.0f;
 
     /// <summary>The number of samples per channel.</summary>
-    public int Length { get { return _vals.Length; } }
+    public int Length { get { return _vals.Length / WaveFormat.Channels; } }
 
     /// <summary>The total time.</summary>
     public TimeSpan TotalTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * Length / WaveFormat.SampleRate)); } }
@@ -47,9 +45,9 @@ public class ClipSampleProvider : ISampleProvider
     /// <summary>The current time.</summary>
     public TimeSpan CurrentTime { get { return TimeSpan.FromMilliseconds((int)(1000.0f * _position / WaveFormat.SampleRate)); } }
 
-    /// <summary>Current user selection.</summary>
-    public ClipSelection Selection { get { return _sel; } set { _sel = value; } }
-    ClipSelection _sel = new();
+    /// <summary>Current user selection. NB: Set makes a copy of original.</summary>
+    public ClipSelection Selection { get { return _sel; } set { _sel = new(value); } }
+    ClipSelection _sel = new(0); // default
 
     /// <summary>Original file name, if available.</summary>
     public string? FileName { get; init; } = null;
@@ -116,7 +114,7 @@ public class ClipSampleProvider : ISampleProvider
     public int Read(Span<float> buffer)
     {
         int numRead = 0;
-        var sel = _sel.Valid ? _sel : new(0, _vals.Length);
+        var sel = _sel.Valid ? _sel : new(_sel.Length);
 
         // Read area of interest.
         long numToRead = Math.Min(buffer.Length, sel.End - _position);
@@ -135,8 +133,7 @@ public class ClipSampleProvider : ISampleProvider
     /// </summary>
     public void Rewind()
     {
-        ClipSelection sel = _sel ?? new(0, _vals.Length);
-        Position = sel.Start;
+        Position = _sel.Valid ? _sel.Start : 0;
     }
 
     /// <summary>

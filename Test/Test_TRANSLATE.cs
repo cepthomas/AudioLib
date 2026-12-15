@@ -31,6 +31,7 @@ namespace Ephemera.AudioLib.Test
 
             sout = conv.Snap(1235567, SnapType.Coarse); // round up
             Assert(sout == 1240000);
+            Info("Done!!!");
         }
     }
 
@@ -85,6 +86,7 @@ namespace Ephemera.AudioLib.Test
             Assert(sout == -1);
             sout = conv.Parse("dsdsd");
             Assert(sout == -1);
+            Info("Done!!!");
         }
     }
 
@@ -151,6 +153,7 @@ namespace Ephemera.AudioLib.Test
 
             sout = conv.Parse("dsdsd");
             Assert(sout == -1);
+            Info("Done!!!");
         }
     }
 }

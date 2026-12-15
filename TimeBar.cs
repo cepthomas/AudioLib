@@ -53,10 +53,10 @@ public partial class TimeBar : UserControl
     public int Length { get { return _length; } set { _length = value; Invalidate(); } }
     int _length = 0;
 
-    /// <summary>Current user selection.</summary>
+    /// <summary>Current user selection. NB: Set makes a copy of original.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
-    public ClipSelection Selection { get { return _sel; } set { _sel = value; Invalidate(); } }
-    ClipSelection _sel = new();
+    public ClipSelection Selection { get { return _sel; } set { _sel = new(value); Invalidate(); } }
+    ClipSelection _sel = new(0); // default
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden), Browsable(false)]
@@ -142,7 +142,7 @@ public partial class TimeBar : UserControl
         _thumbnail = null;
         _current = 0;
         _length = 0;
-        _sel = new();
+        _sel.Reset();
 
         Invalidate();
     }
@@ -168,12 +168,10 @@ public partial class TimeBar : UserControl
         }
 
         // Show the selection.
-        if (_sel.Start >= 0 && _sel.Length > 0)
+        if (_sel.Valid)
         {
-            int start = _sel.Start;
-            int end = _sel.Length == 0 ? Length : _sel.Start + _sel.Length;
-            int xst = Internal.SampleToPixel(start, Width, 0, _length);
-            int xend = Internal.SampleToPixel(end, Width, 0, _length);
+            int xst = Internal.SampleToPixel(_sel.Start, Width, 0, _length);
+            int xend = Internal.SampleToPixel(_sel.End, Width, 0, _length);
             pe.Graphics.DrawLine(_penMark, xst, 0, xst, Height);
             pe.Graphics.DrawLine(_penMark, xend, 0, xend, Height);
             //pe.Graphics.DrawRectangle(_penMark, xst, 0, xend, Height);
@@ -191,7 +189,7 @@ public partial class TimeBar : UserControl
         var sss = _translator.Format(_current);
         pe.Graphics.DrawString(_translator.Format(_current), FontLarge, _textBrush, ClientRectangle, _format);
         //_format.Alignment = StringAlignment.Near;
-        //pe.Graphics.DrawString(ConverterOps.Format(_selStart), FontSmall, _textBrush, ClientRectangle, _format);
+        //pe.Graphics.DrawString(ConverterOps.Format(_sel.Start), FontSmall, _textBrush, ClientRectangle, _format);
         _format.Alignment = StringAlignment.Far;
         pe.Graphics.DrawString(_translator.Format(_length), FontSmall, _textBrush, ClientRectangle, _format);
     }

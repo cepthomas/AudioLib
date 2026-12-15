@@ -5,11 +5,11 @@ using System.IO;
 using System.Windows.Forms;
 using System.Linq;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
+using NAudio.CoreAudioApi;
 using Ephemera.NBagOfTricks;
 using Ephemera.NBagOfTricks.PNUT;
 using Ephemera.NBagOfUis;
-using NAudio.Wave.SampleProviders;
-using NAudio.CoreAudioApi;
 
 
 namespace Ephemera.AudioLib.Test
@@ -59,7 +59,7 @@ namespace Ephemera.AudioLib.Test
                 WindowState = FormWindowState.Normal;
                 StartPosition = FormStartPosition.Manual;
                 Location = new(200, 10);
-                Size = new(1000, 700);
+                Size = new(1200, 900);
                 Text = "AudioLib Test";
 
                 _filesDir = Path.Join(Environment.GetEnvironmentVariable("DEV_PATH"), "Misc", "TestAudioFiles");
@@ -73,7 +73,7 @@ namespace Ephemera.AudioLib.Test
                 tvInfo.Prompt = "> ";
                 tvInfo.Matchers =
                 [
-                    new("! ", BgColor: Color.Red),
+                    new("! ", BgColor: Color.Khaki),
                     new("ERR", BgColor: Color.LightPink),
                     new("WRN", BgColor: Color.Plum),
                     new("TRC", BgColor: Color.LightGreen),
@@ -200,11 +200,11 @@ namespace Ephemera.AudioLib.Test
                 btnSettings.Click += (_, __) => DoSettings();
 
                 // What do we want to do?
-                //btnTest.Text = "unit test";
-                //btnTest.Click += (_, __) => DoUnitTests();
+                btnTest.Text = "unit test";
+                btnTest.Click += (_, __) => DoUnitTests();
 
-                btnTest.Text = "capabilities";
-                btnTest.Click += (_, __) => DoCaps();
+                //btnTest.Text = "capabilities";
+                //btnTest.Click += (_, __) => DoCaps();
 
                 //btnTest.Text = "file info";
                 //btnTest.Click += (_, __) => DoFileInfo();
@@ -213,7 +213,7 @@ namespace Ephemera.AudioLib.Test
                 timer1.Interval = 50;
                 timer1.Tick += (sender, args) =>
                 {
-                    timeBar.Current = _provClip is not null ? _provClip.SampleIndex : 0;
+                    timeBar.Current = _provClip is not null ? _provClip.Length : 0;
                 };
                 timer1.Enabled = true;
             }
@@ -338,14 +338,14 @@ namespace Ephemera.AudioLib.Test
                 // Configure UI components.
                 _provSwap.SetInput(provL);
                 wv1.Init(_provSwap);
-                _provClip.Rewind(); // need to do this after Init()
-
                 wv2.Init(provR);
-                _provClip.Rewind(); // need to do this after Init()
+                // Note WaveViewer.Init() leaves position at end so reset it.
+                _provClip.Rewind();
+                _provClip.Rewind();
 
                 // Init timebar.
                 timeBar.Reset();
-                timeBar.Length = _provClip.SamplesPerChannel / _provClip.WaveFormat.Channels;
+                timeBar.Length = _provClip.Length;
                 timeBar.Thumbnail = wv1.RenderThumbnail(timeBar.Width, timeBar.Height, Color.Blue, Color.Pink, true);
             }
             catch (Exception e)
@@ -556,7 +556,7 @@ namespace Ephemera.AudioLib.Test
         void DoUnitTests()
         {
             TestRunner runner = new(OutputFormat.Readable);
-            var torun = new[] { "CONVERT" };
+            var torun = new[] { "CLIPSEL", "TRANSLATE" };
             runner.RunSuites(torun);
             runner.Context.OutputLines.ForEach(l => Tell(l));
         }
