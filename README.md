@@ -1,4 +1,4 @@
-# AudioLib  TODO2 update all
+# AudioLib
 
 - WinForms library of various audio components and controls.
 - This uses NAudio3 extensively but limits internal formats to IEEE 32bit fp 44100Hz.
@@ -9,7 +9,7 @@
 
 # Contents
 
-TODO2? ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
+? ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
 - SwappableSampleProvider: Sample provider that supports hot swapping of input.
 - SavingWaveProvider.cs: Render to file.
 - NullSampleProvider.cs: Dummy.
@@ -25,20 +25,21 @@ Utility:
 - *Translator: Between samples, Audio Time, Bar/Beat.
 - AudioUtils.cs: Conversion, resampling, peaks.
 
-# WaveViewer UI:  TODO2 put in component help??
-    key:
-        G: reset gain to default
-        H: reset to initial full view
-        M: go to marker
-        S: go to selection
-    mouse:
-        ctrl-left:  SelStart
-        shift-left:  SelLength
-        alt-left:  Marker
-    mouse wheel:
-        None: x pan
-        Control: x zoom
-        Shift: y gain
+# WaveViewer
+    - mouse:
+        - ctrl-left: selection start
+        - shift-left: selection length
+        - alt-left: marker
+    - mouse wheel:
+        - None: X pan
+        - Control: X zoom
+        - Shift: Y gain
+    - key:
+        - G: reset gain to default
+        - H: reset to initial full view
+        - M: go to marker
+        - S: go to selection
+
 
 # External Components
 
