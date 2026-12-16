@@ -686,7 +686,7 @@ public partial class WaveViewer : UserControl //, ISampleProvider
     }
 
 
-    // TODO2 keep?
+    // TODO1 keep?
     // /// <summary>Where we are in the Read().</summary>
     // int _sampleIndex = 0;
     //

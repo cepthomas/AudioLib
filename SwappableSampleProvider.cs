@@ -70,7 +70,7 @@ public class SwappableSampleProvider : ISampleProvider
 
         return numRead;
 
-        // TODO2? // If no source is assigned, output silence to keep the audio device alive
+        // TODO1? // If no source is assigned, output silence to keep the audio device alive
         // if (source == null)
         // {
         //     Array.Clear(buffer, offset, count);

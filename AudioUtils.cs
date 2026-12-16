@@ -61,7 +61,7 @@ public class AudioUtils
     {
         if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
 
-        // TODO2 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
+        // TODO1 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
 
 
         List<(float max, float min)> scaledVals = [];

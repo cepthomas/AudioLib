@@ -9,8 +9,6 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-// TODO2 need a dummy version to avoid nullable?
-
 /// <summary>
 /// Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
 /// entire file. Does sample rate conversion if needed.
