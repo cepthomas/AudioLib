@@ -9,6 +9,8 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
+// TODO2 need a dummy version to avoid nullable?
+
 /// <summary>
 /// Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
 /// entire file. Does sample rate conversion if needed.
@@ -114,10 +116,11 @@ public class ClipSampleProvider : ISampleProvider
     public int Read(Span<float> buffer)
     {
         int numRead = 0;
-        var sel = _sel.Valid ? _sel : new(_sel.Length);
+        //var sel = _sel.Valid ? _sel : new(_vals.Length);
+        int end = _sel.Valid ? _sel.End : _vals.Length;
 
         // Read area of interest.
-        long numToRead = Math.Min(buffer.Length, sel.End - _position);
+        long numToRead = Math.Min(buffer.Length, end - _position);
         for (int n = 0; n < numToRead; n++)
         {
             buffer[n] = _vals[_position] * Gain;
@@ -129,7 +132,7 @@ public class ClipSampleProvider : ISampleProvider
     }
 
     /// <summary>
-    /// Go back jack to start of selection.
+    /// Go back jack - do it again.
     /// </summary>
     public void Rewind()
     {

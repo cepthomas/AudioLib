@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
 
 /// <summary>Translator for audio time.</summary>

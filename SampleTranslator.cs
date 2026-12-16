@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
 
 /// <summary>Translator for samples.</summary>

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
 
 /// <summary>Abstraction based on selection mode. Does text parsing, formatting, snap.</summary>

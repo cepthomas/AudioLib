@@ -1,4 +1,4 @@
-# AudioLib
+# AudioLib  TODO2 update all
 
 - WinForms library of various audio components and controls.
 - This uses NAudio3 extensively but limits internal formats to IEEE 32bit fp 44100Hz.
@@ -18,14 +18,14 @@ UI:
 - ChannelControl: For controlling the channel. TBD.
 - TimeBar: Elapsed time control. Optional full wave display.
 - WaveViewer: Display and navigate a wave. Adjust gain, extract selection.
-- UiEditors: For audio config.
+- UiEditors: For audio settings.
 
 Utility:
 - AudioFileInfo: Dumps contents of supported audio files.
 - *Translator: Between samples, Audio Time, Bar/Beat.
 - AudioUtils.cs: Conversion, resampling, peaks.
 
-WaveViewer UI:  TODO2 put in component help??
+# WaveViewer UI:  TODO2 put in component help??
     key:
         G: reset gain to default
         H: reset to initial full view

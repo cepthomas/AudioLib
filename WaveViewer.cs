@@ -9,11 +9,10 @@ using System.Diagnostics;
 using NAudio.Wave;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
 
 /// <summary>Simple mono wave display.</summary>
-public partial class WaveViewer : UserControl, ISampleProvider
+public partial class WaveViewer : UserControl //, ISampleProvider
 {
     #region Fields - logic
     /// <summary>For drawing text.</summary>
@@ -42,9 +41,6 @@ public partial class WaveViewer : UserControl, ISampleProvider
 
     /// <summary>Viewing flavor.</summary>
     ITranslator _translator = new SampleTranslator();
-
-    /// <summary>Where we are in the Read().</summary>
-    int _sampleIndex = 0;
     #endregion
 
     #region Fields - UI
@@ -71,8 +67,8 @@ public partial class WaveViewer : UserControl, ISampleProvider
     #endregion
 
     #region Properties
-    /// <inheritdoc />
-    public WaveFormat WaveFormat => WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
+    ///// <inheritdoc />
+    //public WaveFormat WaveFormat => WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
 
     /// <summary>How to select.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -245,7 +241,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
         // Y gain adjustment multiplier.
         const float GAIN_INCREMENT = 0.05f;
         // X zoom adjustment multiplier. Pixel.
-        const int ZOOM_INCREMENT = 10;
+        const int ZOOM_INCREMENT = 100;
         // Number of pixels to X pan. Pixel.
         const int PAN_INCREMENT_PIXELS = 10;
 
@@ -253,7 +249,6 @@ public partial class WaveViewer : UserControl, ISampleProvider
         bool up = e.Delta > 0;
         Trace($"delta:{e.Delta} up:{up}");
 
-        // TODO1 zoom/pan needs more work... also test select stuff
         switch (ModifierKeys)
         {
             case Keys.None: // X pan
@@ -275,7 +270,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
                     int change = _samplesPerPixel / ZOOM_INCREMENT;
                     if (change == 0) change = 1; // ensure min
                     _samplesPerPixel += up ? -change : +change;
-                    int centerSample = Internal.PixelToSample(e.Location.X, Width, 0, _vals.Length);
+                    int centerSample = PixelToSample(e.Location.X, Width, 0, _vals.Length);
                     CenterAt(centerSample);
                     Trace($"CenterAt:{centerSample}");
                 }
@@ -300,7 +295,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
     /// <param name="e"></param>
     protected override void OnMouseClick(MouseEventArgs e)
     {
-        var sample = Internal.PixelToSample(e.X, Width, _visStartSample, _visStartSample + _visNumSamples);
+        var sample = PixelToSample(e.X, Width, _visStartSample, _visStartSample + _visNumSamples);
         sample = _translator.Snap(sample, _snap);
         StateChangeEventArgs? args = null;
 
@@ -349,7 +344,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
     {
         if (e.X != _lastXPos)
         {
-            var sample = Internal.PixelToSample(e.X, Width, _visStartSample, _visStartSample + _visNumSamples);
+            var sample = PixelToSample(e.X, Width, _visStartSample, _visStartSample + _visNumSamples);
             sample = _translator.Snap(sample, _snap);
             toolTip.SetToolTip(this, _translator.Format(sample));
             _lastXPos = e.X;
@@ -544,19 +539,17 @@ public partial class WaveViewer : UserControl, ISampleProvider
             }
         }
 
-        //    internal static int SampleToPixel(int sample, int width, int sampleMin, int sampleMax)
-
         // Selection?
         if (_sel.Valid)
         {
-            int x = Internal.SampleToPixel(_sel.Start, Width, _visStartSample, _visStartSample + _visNumSamples);
+            int x = SampleToPixel(_sel.Start, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
                 pe.Graphics.FillPolygon(_penMark.Brush, new PointF[] { new(x, 10), new(x + 10, 15), new(x, 20) });
             }
 
-            x = Internal.SampleToPixel(_sel.End, Width, _visStartSample, _visStartSample + _visNumSamples);
+            x = SampleToPixel(_sel.End, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
@@ -567,7 +560,7 @@ public partial class WaveViewer : UserControl, ISampleProvider
         // Marker?
         if (_marker >= 0)
         {
-            int x = Internal.SampleToPixel(_marker, Width, _visStartSample, _visStartSample + _visNumSamples);
+            int x = SampleToPixel(_marker, Width, _visStartSample, _visStartSample + _visNumSamples);
             if (x >= 0)
             {
                 pe.Graphics.DrawLine(_penMark, x, 0, x, Height);
@@ -692,30 +685,35 @@ public partial class WaveViewer : UserControl, ISampleProvider
         return bmp;
     }
 
-    /// <inheritdoc />
-    /// <remarks>Reads the current selection, if valid.</remarks>
-    public int Read(Span<float> buffer)
-    {
-        ClipSelection csel = _sel.Valid ? new(_sel) : new(_vals.Length);
-        int numRead = 0;
 
-        // Read area of interest.
-        long numToRead = Math.Min(buffer.Length, csel.End - _sampleIndex);
-        for (int n = 0; n < numToRead; n++)
-        {
-            buffer[n] = _vals[_sampleIndex] * Gain;
-            numRead++;
-            _sampleIndex++;
-        }
+    // TODO2 keep?
+    // /// <summary>Where we are in the Read().</summary>
+    // int _sampleIndex = 0;
+    //
+    ///// <inheritdoc />
+    ///// <remarks>Reads the current selection, if valid.</remarks>
+    //public int Read(Span<float> buffer)
+    //{
+    //    ClipSelection csel = _sel.Valid ? new(_sel) : new(_vals.Length);
+    //    int numRead = 0;
 
-        if (numRead == 0)
-        {
-            // reset
-            _sampleIndex = 0;
-        }
+    //    // Read area of interest.
+    //    long numToRead = Math.Min(buffer.Length, csel.End - _sampleIndex);
+    //    for (int n = 0; n < numToRead; n++)
+    //    {
+    //        buffer[n] = _vals[_sampleIndex] * Gain;
+    //        numRead++;
+    //        _sampleIndex++;
+    //    }
 
-        return numRead;
-    }
+    //    if (numRead == 0)
+    //    {
+    //        // reset
+    //        _sampleIndex = 0;
+    //    }
+
+    //    return numRead;
+    //}
     #endregion
 
     #region Private functions
@@ -767,6 +765,32 @@ public partial class WaveViewer : UserControl, ISampleProvider
     {
         _visStartSample = sample - _visNumSamples / 2;
         Recalc();
+    }
+
+    /// <summary>Convert X pos to sample index.</summary>
+    /// <param name="pixel">Control pixel X.</param>
+    /// <param name="width">Control width.</param>
+    /// <param name="sampleMin"></param>
+    /// <param name="sampleMax"></param>
+    /// <returns>Corresponding sample or -1 if not visible.</returns>
+    int PixelToSample(int pixel, int width, int sampleMin, int sampleMax)
+    {
+        return (pixel >= 0 && pixel < width && sampleMax > sampleMin) ?
+            MathUtils.Map(pixel, 0, width, sampleMin, sampleMax) :
+            -1;
+    }
+
+    /// <summary>Find sample visible location.</summary>
+    /// <param name="sample"></param>
+    /// <returns>The pixel or -1 if not visible.</returns>
+    /// <param name="width">Control width.</param>
+    /// <param name="sampleMin"></param>
+    /// <param name="sampleMax"></param>
+    int SampleToPixel(int sample, int width, int sampleMin, int sampleMax)
+    {
+        return (sample >= 0 && sampleMax > sampleMin) ?
+            MathUtils.Map(sample, sampleMin, sampleMax, 0, width) :
+            -1;
     }
     #endregion
 }

@@ -19,27 +19,11 @@ public class ClipSelection
     // arbitrary visible gap
     public static int MIN_SEL = 10;
 
-    /// <summary>Default constructor.</summary>
-    ClipSelection()
-    {
-    }
-
     /// <summary>Normal constructor.</summary>
-    /// <param name="maxLen">Range of possible values.</param>
-    public ClipSelection(int maxLen)
+    /// <param name="maxLen">Range of possible values. 0  creates a default/invalid object.</param>
+    public ClipSelection(int maxLen = 0)
     {
         _maxLen = maxLen;
-    }
-
-    /// <summary>Normal constructor.</summary>
-    /// <param name="start"></param>
-    /// <param name="end"></param>
-    /// <param name="maxLen">Range of possible values.</param>
-    public ClipSelection(int start, int end, int maxLen)
-    {
-        _maxLen = maxLen;
-        Start = start;
-        End = end;
     }
 
     /// <summary>
@@ -48,23 +32,17 @@ public class ClipSelection
     /// <param name="from"></param>
     public ClipSelection(ClipSelection from)
     {
+        _maxLen = from._maxLen;
         _start = from._start;
         _end = from._end;
-        _maxLen = from._maxLen;
         _fixedSel = from._fixedSel;
     }
 
     /// <summary>Attempt to maintain a fixed selection length when start is changed.</summary>
     public bool FixedSel
     {
-        get
-        {
-            return _fixedSel;
-        }
-        set
-        {
-            _fixedSel = value;
-        }
+        get { return _fixedSel; }
+        set { _fixedSel = value; }
     }
 
     /// <summary>Start is inclusive.</summary>

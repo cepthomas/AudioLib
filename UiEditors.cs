@@ -9,7 +9,6 @@ using Ephemera.NBagOfTricks;
 using NAudio.CoreAudioApi;
 using System.Linq;
 
-
 namespace Ephemera.AudioLib;
 
 /// <summary>Select one from available output devices.</summary>

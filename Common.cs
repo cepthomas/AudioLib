@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
 
 #region Types

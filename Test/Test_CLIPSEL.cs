@@ -14,7 +14,7 @@ namespace Ephemera.AudioLib.Test
     {
         public override void RunSuite()
         {
-            ClipSelection sel = new(0);
+            ClipSelection sel = new();
             Assert(sel.Valid == false);
 
             sel = new(1000);

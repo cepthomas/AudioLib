@@ -5,7 +5,6 @@ using System.Drawing;
 using System.Windows.Forms;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
 
 /// <summary>The control.</summary>
@@ -170,15 +169,15 @@ public partial class TimeBar : UserControl
         // Show the selection.
         if (_sel.Valid)
         {
-            int xst = Internal.SampleToPixel(_sel.Start, Width, 0, _length);
-            int xend = Internal.SampleToPixel(_sel.End, Width, 0, _length);
+            int xst = SampleToPixel(_sel.Start, Width, 0, _length);
+            int xend = SampleToPixel(_sel.End, Width, 0, _length);
             pe.Graphics.DrawLine(_penMark, xst, 0, xst, Height);
             pe.Graphics.DrawLine(_penMark, xend, 0, xend, Height);
             //pe.Graphics.DrawRectangle(_penMark, xst, 0, xend, Height);
         }
 
         // Draw the progress.
-        int x = Internal.SampleToPixel(_current, Width, 0, _length);
+        int x = SampleToPixel(_current, Width, 0, _length);
         pe.Graphics.DrawLine(_penProgress, x, 0, x, Height);
         //int dstart = SampleToPixel(_start);
         //int dend = SampleToPixel(_current);
@@ -203,7 +202,7 @@ public partial class TimeBar : UserControl
     {
         if (e.X != _lastXPos)
         {
-            var sample = Internal.PixelToSample(e.X, Width, 0, _length);
+            var sample = PixelToSample(e.X, Width, 0, _length);
             sample = _translator.Snap(sample, _snap);
             toolTip.SetToolTip(this, _translator.Format(sample));
             _lastXPos = e.X;
@@ -217,10 +216,38 @@ public partial class TimeBar : UserControl
     /// </summary>
     protected override void OnMouseDown(MouseEventArgs e)
     {
-        var sample = Internal.PixelToSample(e.X, Width, 0, _length);
+        var sample = PixelToSample(e.X, Width, 0, _length);
         _current = _translator.Snap(sample, _snap);
         CurrentChanged?.Invoke(this, new EventArgs());
         base.OnMouseDown(e);
+    }
+    #endregion
+
+    #region Private functions
+    /// <summary>Convert X pos to sample index.</summary>
+    /// <param name="pixel">Control pixel X.</param>
+    /// <param name="width">Control width.</param>
+    /// <param name="sampleMin"></param>
+    /// <param name="sampleMax"></param>
+    /// <returns>Corresponding sample or -1 if not visible.</returns>
+    int PixelToSample(int pixel, int width, int sampleMin, int sampleMax)
+    {
+        return (pixel >= 0 && pixel < width && sampleMax > sampleMin) ?
+            MathUtils.Map(pixel, 0, width, sampleMin, sampleMax) :
+            -1;
+    }
+
+    /// <summary>Find sample visible location.</summary>
+    /// <param name="sample"></param>
+    /// <returns>The pixel or -1 if not visible.</returns>
+    /// <param name="width">Control width.</param>
+    /// <param name="sampleMin"></param>
+    /// <param name="sampleMax"></param>
+    int SampleToPixel(int sample, int width, int sampleMin, int sampleMax)
+    {
+        return (sample >= 0 && sampleMax > sampleMin) ?
+            MathUtils.Map(sample, sampleMin, sampleMax, 0, width) :
+            -1;
     }
     #endregion
 }
