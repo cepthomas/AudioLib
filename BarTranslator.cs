@@ -12,13 +12,16 @@ namespace Ephemera.AudioLib;
 internal class BarTranslator : ITranslator
 {
     #region Constants
-    // Arbitrary limit.
+    /// <summary>Arbitrary limit.</summary>
     const int MAX_BARS = 1000;
-    // Midi resolution. TODO1-harm with MidiLib? Option for 1-based?
+
+    /// <summary>Midi resolution. TODO1-harm with MidiLib? Option for 1-based?</summary>
     const int SUBBEATS_PER_BEAT = 8;
-    // Standard 4/4 time.
+
+    /// <summary>Standard 4/4 time.</summary>
     const int BEATS_PER_BAR = 4;
-    // Convenience.
+
+    /// <summary>Convenience.</summary>
     const int SUBBEATS_PER_BAR = SUBBEATS_PER_BEAT * BEATS_PER_BAR;
     #endregion
 
@@ -29,25 +32,9 @@ internal class BarTranslator : ITranslator
 
     #region Public functions
     /// <inheritdoc />
-    public int Snap(int sample, SnapType snap)
-    {
-        var res = SampleToBar(sample);
-
-        var subbeat = snap switch
-        {
-            SnapType.Coarse => MathUtils.Clamp(res.totalsub, AudioLibConfig.SnapBarCoarse, true),
-            SnapType.Fine => MathUtils.Clamp(res.totalsub, AudioLibConfig.SnapBarFine, true),
-            _ => res.totalsub, // subbeat
-        };
-
-        return SubbeatToSample(subbeat);
-    }
-
-    /// <inheritdoc />
     public int Parse(string input)
     {
         var parts = input.Split(".").ToList();
-        // while (parts.Count < 3) parts.Add(".0"); // pad
 
         int bar = 0;
         int beat = 0;
@@ -72,7 +59,7 @@ internal class BarTranslator : ITranslator
             // Bad parse.
         }
 
-        return (tsubbeat >= 0) ? SubbeatToSample(tsubbeat) : -1;
+        return tsubbeat >= 0  ? SubbeatToSample(tsubbeat) : -1;
     }
 
     /// <inheritdoc />
@@ -88,6 +75,21 @@ internal class BarTranslator : ITranslator
             return "Invalid sample";
         }
     }
+
+    /// <inheritdoc />
+    public int Snap(int sample, SnapType snap)
+    {
+        var res = SampleToBar(sample);
+
+        var subbeat = snap switch
+        {
+            SnapType.Coarse => MathUtils.Clamp(res.totalsub, AudioLibConfig.SnapBarCoarse, true),
+            SnapType.Fine => MathUtils.Clamp(res.totalsub, AudioLibConfig.SnapBarFine, true),
+            _ => res.totalsub,
+        };
+
+        return SubbeatToSample(subbeat);
+    }
     #endregion
 
     #region Private functions
@@ -100,7 +102,6 @@ internal class BarTranslator : ITranslator
     {
         if (subbeat >= 0)
         {
-            //double minPerBeat = 1.0 / BPM;
             double secPerBeat = 1.0 / BPM * 60;
             double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
             double smplPerSubbeat = smplPerBeat / SUBBEATS_PER_BEAT;

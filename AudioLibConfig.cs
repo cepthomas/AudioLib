@@ -35,25 +35,21 @@ public sealed class AudioLibConfig
     /// <summary>Max clip size in samples. Has a direct effect on memory usage. Readonly.</summary>
     public static int MaxSamples { get { return MaxClipMinutes * 60 * SampleRate; } }
 
+    /// <summary>Snap for time converter. 1.0 sec</summary>
+    public static int SnapTimeCoarse { get; set; } = 1000;
 
+    /// <summary>Snap for time converter. 0.1 sec</summary>
+    public static int SnapTimeFine { get; set; } = 100;
 
+    /// <summary>Snap for bar converter. BEATS_PER_BAR * SUBDIVS_PER_BEAT = 4 * 8.</summary>
+    public static int SnapBarCoarse { get; set; } = 32;
 
+    /// <summary>Snap for bar converter. SUBDIVS_PER_BEAT = 8.</summary>
+    public static int SnapBarFine { get; set; } = 8;
 
-    // msec
-    //const int MSEC_PER_SECOND = 1000;
-    //const int SEC_PER_MINUTE = 60;
-    public static int SnapTimeCoarse { get; set; } = 1000; // 1.0 sec
-    public static int SnapTimeFine { get; set; } = 100; // 0.1 sec
-
-    // subdivs
-    // const int SUBDIVS_PER_BEAT = 8;
-    // const int BEATS_PER_BAR = 4;
-    // const int SUBDIVS_PER_BAR = SUBDIVS_PER_BEAT * BEATS_PER_BAR;
-    public static int SnapBarCoarse { get; set; } = 32; // BEATS_PER_BAR * SUBDIVS_PER_BEAT
-    public static int SnapBarFine { get; set; } = 8; // SUBDIVS_PER_BEAT
-
-    // samples
+    /// <summary>Snap for sample converter. Number of samples.</summary>
     public static int SnapSampleCoarse { get; set; } = 10000;
-    public static int SnapSampleFine { get; set; } = 1000;
 
+    /// <summary>Snap for sample converter. Number of samples.</summary>
+    public static int SnapSampleFine { get; set; } = 1000;
 }

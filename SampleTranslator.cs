@@ -14,18 +14,6 @@ internal class SampleTranslator : ITranslator
 
     #region Public functions    
     /// <inheritdoc />
-    public int Snap(int sample, SnapType snap)
-    {
-        int snapped = snap switch
-        {
-            SnapType.Coarse => MathUtils.Clamp(sample, AudioLibConfig.SnapSampleCoarse, true), // num samples
-            SnapType.Fine => MathUtils.Clamp(sample, AudioLibConfig.SnapSampleFine, true), // num samples
-            _ => sample, // one sample
-        };
-        return snapped;
-    }
-
-    /// <inheritdoc />
     public int Parse(string val)
     {
         if (!int.TryParse(val, out int sample)) { sample = -1; }
@@ -36,6 +24,18 @@ internal class SampleTranslator : ITranslator
     public string Format(int sample)
     {
         return sample >= 0 ? $"{sample}" : "Invalid sample";
+    }
+
+    /// <inheritdoc />
+    public int Snap(int sample, SnapType snap)
+    {
+        int snapped = snap switch
+        {
+            SnapType.Coarse => MathUtils.Clamp(sample, AudioLibConfig.SnapSampleCoarse, true),
+            SnapType.Fine => MathUtils.Clamp(sample, AudioLibConfig.SnapSampleFine, true),
+            _ => sample, // one sample
+        };
+        return snapped;
     }
     #endregion
 }

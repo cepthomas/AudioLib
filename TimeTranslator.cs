@@ -11,9 +11,10 @@ namespace Ephemera.AudioLib;
 internal class TimeTranslator : ITranslator
 {
     #region Constants for readability
-    // Msec per second.
+    /// <summary>Msec per second.</summary>
     const int MPS = 1000;
-    // Seconds per minute.
+
+    /// <summary>Seconds per minute.</summary>
     const int SPM = 60;
     #endregion
 
@@ -23,20 +24,6 @@ internal class TimeTranslator : ITranslator
     #endregion
 
     #region Public functions
-    /// <inheritdoc />
-    public int Snap(int sample, SnapType snap)
-    {
-        var tmsec = SampleToMsec(sample);
-        tmsec = snap switch
-        {
-            SnapType.Coarse => MathUtils.Clamp(tmsec, AudioLibConfig.SnapTimeCoarse, true), // 1.0 second
-            SnapType.Fine => MathUtils.Clamp(tmsec, AudioLibConfig.SnapTimeFine, true), // 0.1 second
-            _ => tmsec, // msec
-        };
-
-        return MsecToSample(tmsec);
-    }
-
     /// <inheritdoc />
     public int Parse(string input)
     {
@@ -84,11 +71,25 @@ internal class TimeTranslator : ITranslator
         }
         return "Invalid sample";
     }
+
+    /// <inheritdoc />
+    public int Snap(int sample, SnapType snap)
+    {
+        var tmsec = SampleToMsec(sample);
+        tmsec = snap switch
+        {
+            SnapType.Coarse => MathUtils.Clamp(tmsec, AudioLibConfig.SnapTimeCoarse, true), // 1.0 second
+            SnapType.Fine => MathUtils.Clamp(tmsec, AudioLibConfig.SnapTimeFine, true), // 0.1 second
+            _ => tmsec, // msec
+        };
+
+        return MsecToSample(tmsec);
+    }
     #endregion
 
     #region Private functions
     /// <summary>
-    /// 
+    /// Convert.
     /// </summary>
     /// <param name="msec"></param>
     /// <returns></returns>
@@ -99,7 +100,7 @@ internal class TimeTranslator : ITranslator
     }
 
     /// <summary>
-    /// 
+    /// Convert.
     /// </summary>
     /// <param name="sample"></param>
     /// <returns></returns>

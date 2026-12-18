@@ -39,7 +39,7 @@ namespace Ephemera.AudioLib.Test
     {
         public override void RunSuite()
         {
-            // AudioTime <-> sample.
+            ///// AudioTime <-> sample.
             var conv = Translator.Create(WaveSelectionMode.Time);
 
             int sample1 = 25354545;
@@ -49,15 +49,14 @@ namespace Ephemera.AudioLib.Test
             AssertEqual(conv.Format(sample1), "09:34.933");
             int sout = conv.Parse("9.34.933");
             int err = Math.Abs(sample1 - sout);
-            //Debug.WriteLine($"AudioTime error:{err}");
             AssertLess(err, errmax);
 
             AssertEqual(conv.Format(sample2), "00:43.192");
             sout = conv.Parse("00.43.192");
             err = Math.Abs(sample2 - sout);
-            //Debug.WriteLine($"AudioTime error:{err}");
             Assert(err < errmax);
 
+            ///// Snap.
             sout = conv.Snap(sample1, SnapType.Fine); // round down
             AssertEqual(conv.Format(sout), "09:34.900");
 
@@ -70,7 +69,7 @@ namespace Ephemera.AudioLib.Test
             sout = conv.Snap(sample2, SnapType.Coarse); // round down
             AssertEqual(conv.Format(sout), "00:43.000");
 
-            // Parsing.
+            ///// Parsing.
             // Good ones.
             sout = conv.Parse("8:47.123");
             AssertEqual(sout, 23246124);
@@ -93,21 +92,19 @@ namespace Ephemera.AudioLib.Test
     {
         public override void RunSuite()
         {
-            // Bar <-> sample.
+            ///// Bar <-> sample.
             int sample1 = 80136934; //80126934 579.3.0
             int sample2 = 9055612;
-            int errmax = 3000; // Roundtrip conversion error max.
+            int errmax = 2200; // Roundtrip conversion error max - based on 1/2 oneSubbeat below.
 
             var conv = Translator.Create(WaveSelectionMode.Bar);
             conv.BPM = 76.58f;
-
             var oneSubbeat = conv.Parse("0.0.1");
             Info($"oneSubbeat samples ({conv.BPM}): {oneSubbeat}"); // max error: 4319
 
             AssertEqual(conv.Format(sample1), "579.3.2");
             int sout = conv.Parse("579.3.2");
             int err = Math.Abs(sample1 - sout);
-            //Debug.WriteLine($"Bar error:{err}");
             AssertLess(err, errmax);
 
             conv.BPM = 117.02f;
@@ -115,10 +112,11 @@ namespace Ephemera.AudioLib.Test
             AssertEqual(conv.Format(sample2), "100.0.3");
             sout = conv.Parse("100.0.3");
             err = Math.Abs(sample2 - sout);
-            //Debug.WriteLine($"Bar error:{err}");
             AssertLess(err, errmax);
 
-            sout = conv.Parse("421.2.5");
+            ///// Snap.
+            sout = conv.Parse("421.2.5"); // sample=38137154  subbeat=13493
+            var aaa = conv.Format(sout); //421.2.4
             sout = conv.Snap(sout, SnapType.Fine); // round beat down
             AssertEqual(conv.Format(sout), "421.2.0");
 
@@ -138,7 +136,7 @@ namespace Ephemera.AudioLib.Test
             sout = conv.Snap(sout, SnapType.Coarse); // round bar down
             AssertEqual(conv.Format(sout), "421.0.00");
 
-            // Parsing.
+            ///// Parsing.
             // Good one.
             sout = conv.Parse("32.2.7");
             AssertEqual(conv.Format(sout), "32.2.7");
@@ -155,6 +153,15 @@ namespace Ephemera.AudioLib.Test
 
             sout = conv.Parse("dsdsd");
             AssertEqual(sout, -1);
+
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:120) TRANSLATE_BAR.5 [421.1.7] should be [421.2.0]
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:124) TRANSLATE_BAR.6 [0.0.0] should be [421.3.00]
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:128) TRANSLATE_BAR.7 [421.3.7] should be [422.0.00]
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:132) TRANSLATE_BAR.8 [421.3.7] should be [422.0.00]
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:136) TRANSLATE_BAR.9 [420.3.7] should be [421.0.00]
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:141) TRANSLATE_BAR.10 [32.2.6] should be [32.2.7]
+            //! (C:\Dev\Libs\AudioLib\Test\Test_TRANSLATE.cs:148) TRANSLATE_BAR.12 [135669] should be [-1]
+
         }
     }
 }
