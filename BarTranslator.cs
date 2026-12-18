@@ -3,16 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using Ephemera.NBagOfTricks;
 
-
 namespace Ephemera.AudioLib;
+
+// Uses: Bar.Beat.Subdivision (e.g., 1.1.1 or 4.3.2).
+
 
 /// <summary>Translator for music time. 0-based - not traditional 1-based.</summary>
 internal class BarTranslator : ITranslator
 {
     #region Constants
-    const int SUBDIVS_PER_BEAT = 8;
+    // Arbitrary limit.
+    const int MAX_BARS = 1000;
+    // Midi resolution. TODO1-harm with MidiLib? Option for 1-based?
+    const int SUBBEATS_PER_BEAT = 8;
+    // Standard 4/4 time.
     const int BEATS_PER_BAR = 4;
-    const int SUBDIVS_PER_BAR = SUBDIVS_PER_BEAT * BEATS_PER_BAR;
+    // Convenience.
+    const int SUBBEATS_PER_BAR = SUBBEATS_PER_BEAT * BEATS_PER_BAR;
     #endregion
 
     #region Properties
@@ -20,48 +27,52 @@ internal class BarTranslator : ITranslator
     public double BPM { get; set; } = 90;
     #endregion
 
-    #region Types
-    /// <summary>Convenience container for internal use.</summary>
-    struct BarDesc
-    {
-        public int bar;
-        public int beat;
-        public int subdiv;
-        public BarDesc(int bar, int beat, int subdiv) { this.bar = bar; this.beat = beat; this.subdiv = subdiv; }
-        public BarDesc() { bar = -1; beat = -1; subdiv = -1; }
-        public readonly bool Valid() { return bar >= 0 && bar < 1000 && beat >= 0 && beat < BEATS_PER_BAR && subdiv >= 0 && subdiv < SUBDIVS_PER_BEAT; }
-    }
-    #endregion
-
     #region Public functions
     /// <inheritdoc />
     public int Snap(int sample, SnapType snap)
     {
-        var subdiv = SampleToSubdiv(sample);
+        var res = SampleToBar(sample);
 
-        subdiv = snap switch
+        var subbeat = snap switch
         {
-            SnapType.Coarse => MathUtils.Clamp(subdiv, BEATS_PER_BAR * SUBDIVS_PER_BEAT, true),
-            SnapType.Fine => MathUtils.Clamp(subdiv, SUBDIVS_PER_BEAT, true),
-            _ => subdiv, // none
+            SnapType.Coarse => MathUtils.Clamp(res.totalsub, AudioLibConfig.SnapBarCoarse, true),
+            SnapType.Fine => MathUtils.Clamp(res.totalsub, AudioLibConfig.SnapBarFine, true),
+            _ => res.totalsub, // subbeat
         };
 
-        return SubdivToSample(subdiv);
+        return SubbeatToSample(subbeat);
     }
 
     /// <inheritdoc />
     public int Parse(string input)
     {
-        int sample = -1;
+        var parts = input.Split(".").ToList();
+        // while (parts.Count < 3) parts.Add(".0"); // pad
 
-        var subdiv = TextToSubdiv(input);
+        int bar = 0;
+        int beat = 0;
+        int subbeat = 0;
 
-        if (subdiv >= 0)
+        int tsubbeat = -1;
+        try
         {
-            sample = SubdivToSample(subdiv);
+            if (parts.Count > 0) { bar = int.Parse(parts[0]); }
+            if (parts.Count > 1) { beat = int.Parse(parts[1]); }
+            if (parts.Count > 2) { subbeat = int.Parse(parts[2]); }
+
+            var valid =
+                bar >= 0 && bar < MAX_BARS &&
+                beat >= 0 && beat < BEATS_PER_BAR &&
+                subbeat >= 0 && subbeat < SUBBEATS_PER_BEAT;
+
+            tsubbeat = valid ? bar * SUBBEATS_PER_BAR + beat * SUBBEATS_PER_BEAT + subbeat : -1;
+        }
+        catch
+        {
+            // Bad parse.
         }
 
-        return sample;
+        return (tsubbeat >= 0) ? SubbeatToSample(tsubbeat) : -1;
     }
 
     /// <inheritdoc />
@@ -69,8 +80,8 @@ internal class BarTranslator : ITranslator
     {
         if (sample >= 0)
         {
-            var bb = SampleToBar(sample);
-            return $"{bb.bar}.{bb.beat:0}.{bb.subdiv:0}";
+            var (bar, beat, subbeat, _) = SampleToBar(sample);
+            return $"{bar}.{beat:0}.{subbeat:0}";
         }
         else
         {
@@ -83,39 +94,20 @@ internal class BarTranslator : ITranslator
     /// <summary>
     /// 
     /// </summary>
-    /// <param name="input"></param>
+    /// <param name="subbeat"></param>
     /// <returns></returns>
-    int TextToSubdiv(string input)
+    int SubbeatToSample(int subbeat)
     {
-        int subdiv = -1;
-
-        var bb = ParseBar(input);
-
-        if (bb.Valid())
+        if (subbeat >= 0)
         {
-            subdiv = bb.bar * SUBDIVS_PER_BAR + bb.beat * SUBDIVS_PER_BEAT + bb.subdiv;
-        }
-
-        return subdiv;
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="subdiv"></param>
-    /// <returns></returns>
-    int SubdivToSample(int subdiv)
-    {
-        int sample = -1;
-        if (subdiv >= 0)
-        {
-            double minPerBeat = 1.0 / BPM;
-            double secPerBeat = minPerBeat * 60;
+            //double minPerBeat = 1.0 / BPM;
+            double secPerBeat = 1.0 / BPM * 60;
             double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
-            double smplPerSubdiv = smplPerBeat / SUBDIVS_PER_BEAT;
-            sample = (int)(smplPerSubdiv * subdiv);
+            double smplPerSubbeat = smplPerBeat / SUBBEATS_PER_BEAT;
+
+            return (int)(smplPerSubbeat * subbeat);
         }
-        return sample;
+        return -1;
     }
 
     /// <summary>
@@ -123,56 +115,23 @@ internal class BarTranslator : ITranslator
     /// </summary>
     /// <param name="sample"></param>
     /// <returns></returns>
-    int SampleToSubdiv(int sample)
+    (int bar, int beat, int subbeat, int totalsub) SampleToBar(int sample)
     {
-        int subdiv = -1;
-        if (sample >= 0)
-        {
-            double minPerBeat = 1.0 / BPM;
-            double secPerBeat = minPerBeat * 60;
-            double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
-            double beats = sample / smplPerBeat;
-            subdiv = (int)Math.Round(beats * SUBDIVS_PER_BEAT);
-        }
-        return subdiv;
-    }
+        double secPerSample = 1.0 / AudioLibConfig.SampleRate;
+        double totalSec = secPerSample * sample;
 
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="sample"></param>
-    /// <returns></returns>
-    BarDesc SampleToBar(int sample)
-    {
-        var subdiv = SampleToSubdiv(sample);
+        double beatsPerSec = BPM / 60;
+        double subbeatsPerSec = SUBBEATS_PER_BEAT * beatsPerSec;
 
-        int bar = subdiv / SUBDIVS_PER_BAR;
-        int beat = (subdiv - (bar * SUBDIVS_PER_BAR)) / SUBDIVS_PER_BEAT;
-        int ssubdiv = subdiv % SUBDIVS_PER_BEAT;
+        int totalSubbeat = (int)(subbeatsPerSec * totalSec);
 
-        return new(bar, beat, ssubdiv);
-    }
+        int resSubbeat = totalSubbeat;
+        int bar = resSubbeat / SUBBEATS_PER_BAR;
+        resSubbeat -= bar * SUBBEATS_PER_BAR;
+        int beat = resSubbeat / SUBBEATS_PER_BEAT;
+        resSubbeat -= beat * SUBBEATS_PER_BEAT;
 
-    /// <summary>
-    /// Parser.
-    /// </summary>
-    /// <param name="input"></param>
-    /// <returns></returns>
-    BarDesc ParseBar(string input)
-    {
-        BarDesc bb = new();
-
-        var parts = input.Split(".").ToList();
-        while (parts.Count < 3) parts.Add(".0"); // pad
-
-        if (parts.Count == 3)
-        {
-            if (int.TryParse(parts[0], out int bar)) bb.bar = bar;
-            if (int.TryParse(parts[1], out int beat)) bb.beat = beat;
-            if (int.TryParse(parts[2], out int subdiv)) bb.subdiv = subdiv;
-        }
-
-        return bb;
+        return (bar, beat, resSubbeat, totalSubbeat);
     }
     #endregion
 }

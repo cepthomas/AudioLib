@@ -11,8 +11,8 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-/// <summary>Simple mono wave display.</summary>
-public partial class WaveViewer : UserControl //, ISampleProvider
+/// <summary>Simple mono wave display. </summary>
+public partial class WaveViewer : UserControl
 {
     #region Fields - logic
     /// <summary>For drawing text.</summary>
@@ -66,10 +66,20 @@ public partial class WaveViewer : UserControl //, ISampleProvider
     readonly Container components;
     #endregion
 
-    #region Properties
-    ///// <inheritdoc />
-    //public WaveFormat WaveFormat => WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, 1);
+    #region Constants
+    // TODO could be client configurable.
 
+    /// <summary>Y gain adjustment multiplier.</summary>
+    const float GAIN_INCREMENT = 0.05f;
+
+    /// <summary>X zoom adjustment multiplier. Pixel.</summary>
+    const int ZOOM_INCREMENT = 100;
+
+    /// <summary>Number of pixels to X pan. Pixel.</summary>
+    const int PAN_INCREMENT_PIXELS = 10;
+    #endregion
+
+    #region Properties
     /// <summary>How to select.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public WaveSelectionMode SelectionMode { set => _translator = Translator.Create(value); }
@@ -155,7 +165,7 @@ public partial class WaveViewer : UserControl //, ISampleProvider
     }
 
     /// <summary>
-    /// Read everything from data source.
+    /// Read everything from data source. TODO2 or do it on demand?
     ///   - Client must do this before setting selection.
     ///   - Leaves position at end so client must reset it.
     /// </summary>
@@ -166,7 +176,6 @@ public partial class WaveViewer : UserControl //, ISampleProvider
 
         _maxVal = _vals.Length > 0 ? _vals.Max() : 0;
         _minVal = _vals.Length > 0 ? _vals.Min() : 0;
-        //prov.Rewind();
 
         _sel = new(_vals.Length);
         _marker = -1;
@@ -237,13 +246,6 @@ public partial class WaveViewer : UserControl //, ISampleProvider
     {
         HandledMouseEventArgs hme = (HandledMouseEventArgs)e;
         hme.Handled = true; // prevent event from getting back to the parent.
-
-        // Y gain adjustment multiplier.
-        const float GAIN_INCREMENT = 0.05f;
-        // X zoom adjustment multiplier. Pixel.
-        const int ZOOM_INCREMENT = 100;
-        // Number of pixels to X pan. Pixel.
-        const int PAN_INCREMENT_PIXELS = 10;
 
         // Which way? Assume up => right, in.
         bool up = e.Delta > 0;
@@ -684,36 +686,6 @@ public partial class WaveViewer : UserControl //, ISampleProvider
 
         return bmp;
     }
-
-
-    // TODO1 keep?
-    // /// <summary>Where we are in the Read().</summary>
-    // int _sampleIndex = 0;
-    //
-    ///// <inheritdoc />
-    ///// <remarks>Reads the current selection, if valid.</remarks>
-    //public int Read(Span<float> buffer)
-    //{
-    //    ClipSelection csel = _sel.Valid ? new(_sel) : new(_vals.Length);
-    //    int numRead = 0;
-
-    //    // Read area of interest.
-    //    long numToRead = Math.Min(buffer.Length, csel.End - _sampleIndex);
-    //    for (int n = 0; n < numToRead; n++)
-    //    {
-    //        buffer[n] = _vals[_sampleIndex] * Gain;
-    //        numRead++;
-    //        _sampleIndex++;
-    //    }
-
-    //    if (numRead == 0)
-    //    {
-    //        // reset
-    //        _sampleIndex = 0;
-    //    }
-
-    //    return numRead;
-    //}
     #endregion
 
     #region Private functions

@@ -7,25 +7,20 @@ namespace Ephemera.AudioLib;
 /// <summary>Translator for samples.</summary>
 internal class SampleTranslator : ITranslator
 {
-    #region Constants
-    public const int SAMPLE_FINE_RESOLUTION = 1000;
-    public const int SAMPLE_COARSE_RESOLUTION = 10000;
-    #endregion
-
     #region Properties
     /// <inheritdoc />
     public double BPM { get; set; }
     #endregion
 
-    #region Public functions
+    #region Public functions    
     /// <inheritdoc />
     public int Snap(int sample, SnapType snap)
     {
         int snapped = snap switch
         {
-            SnapType.Coarse => MathUtils.Clamp(sample, SAMPLE_COARSE_RESOLUTION, true),
-            SnapType.Fine => MathUtils.Clamp(sample, SAMPLE_FINE_RESOLUTION, true),
-            _ => sample,
+            SnapType.Coarse => MathUtils.Clamp(sample, AudioLibConfig.SnapSampleCoarse, true), // num samples
+            SnapType.Fine => MathUtils.Clamp(sample, AudioLibConfig.SnapSampleFine, true), // num samples
+            _ => sample, // one sample
         };
         return snapped;
     }
@@ -33,24 +28,14 @@ internal class SampleTranslator : ITranslator
     /// <inheritdoc />
     public int Parse(string val)
     {
-        if (!int.TryParse(val, out int sample))
-        {
-            sample = -1;
-        }
+        if (!int.TryParse(val, out int sample)) { sample = -1; }
         return sample;
     }
 
     /// <inheritdoc />
     public string Format(int sample)
     {
-        if (sample >= 0)
-        {
-            return $"{sample}";
-        }
-        else
-        {
-            return "Invalid sample";
-        }
+        return sample >= 0 ? $"{sample}" : "Invalid sample";
     }
     #endregion
 }

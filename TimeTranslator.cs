@@ -5,12 +5,16 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
+// Uses: Minutes:Seconds.Milliseconds.
+
 /// <summary>Translator for audio time.</summary>
 internal class TimeTranslator : ITranslator
 {
-    #region Constants
-    internal const int MSEC_PER_SECOND = 1000;
-    internal const int SEC_PER_MINUTE = 60;
+    #region Constants for readability
+    // Msec per second.
+    const int MPS = 1000;
+    // Seconds per minute.
+    const int SPM = 60;
     #endregion
 
     #region Properties
@@ -18,32 +22,16 @@ internal class TimeTranslator : ITranslator
     public double BPM { get; set; }
     #endregion
 
-    #region Types
-    /// <summary>Convenience container for internal use.</summary>
-    struct TimeDesc
-    {
-        public int min;
-        public int sec;
-        public int msec;
-        public TimeDesc(int min, int sec, int msec) { this.min = min; this.sec = sec; this.msec = msec; }
-        public TimeDesc() { min = -1; sec = -1; msec = -1; }
-        public readonly bool Valid() { return min >= 0 && min < AudioLibConfig.MaxClipMinutes &&
-                sec >= 0 && sec < TimeTranslator.SEC_PER_MINUTE &&
-                msec >= 0 && msec < TimeTranslator.MSEC_PER_SECOND; }
-    }
-    #endregion
-
     #region Public functions
     /// <inheritdoc />
     public int Snap(int sample, SnapType snap)
     {
         var tmsec = SampleToMsec(sample);
-
         tmsec = snap switch
         {
-            SnapType.Coarse => MathUtils.Clamp(tmsec, MSEC_PER_SECOND, true), // second
-            SnapType.Fine => MathUtils.Clamp(tmsec, MSEC_PER_SECOND / 10, true), // tenth second
-            _ => tmsec, // none
+            SnapType.Coarse => MathUtils.Clamp(tmsec, AudioLibConfig.SnapTimeCoarse, true), // 1.0 second
+            SnapType.Fine => MathUtils.Clamp(tmsec, AudioLibConfig.SnapTimeFine, true), // 0.1 second
+            _ => tmsec, // msec
         };
 
         return MsecToSample(tmsec);
@@ -52,16 +40,34 @@ internal class TimeTranslator : ITranslator
     /// <inheritdoc />
     public int Parse(string input)
     {
-        int sample = -1;
+        // input is min:sec.msec => 1:2.3 or 1:2 or 1
+        var parts = input.SplitByTokens(":.").ToList();
+        //while (parts.Count < 3) parts.Add(":0"); // pad??
 
-        int msec = ParseMsec(input);
+        int min = 0;
+        int sec = 0;
+        int msec = 0;
 
-        if (msec >= 0)
+        int tmsec = -1;
+        try
         {
-            sample = MsecToSample(msec);
+            if (parts.Count > 0) { min = int.Parse(parts[0]); }
+            if (parts.Count > 1) { sec = int.Parse(parts[1]); }
+            if (parts.Count > 2) { msec = int.Parse(parts[2]); }
+
+            var valid = 
+                min >= 0 && min < AudioLibConfig.MaxClipMinutes &&
+                sec >= 0 && sec < SPM &&
+                msec >= 0 && msec < MPS;
+
+            tmsec = valid ? min * SPM * MPS + sec * MPS + msec : -1;
+        }
+        catch
+        {
+            // Bad parse.
         }
 
-        return sample;
+        return tmsec >= 0 ? MsecToSample(tmsec) : -1;
     }
 
     /// <inheritdoc />
@@ -69,23 +75,26 @@ internal class TimeTranslator : ITranslator
     {
         if (sample >= 0)
         {
-            var tm = SampleToTime(sample);
-            return $"{tm.min:00}.{tm.sec:00}.{tm.msec:000}";
-        }
-        else
-        {
-            return "Invalid sample";
-        }
-    }
+            var tmsec = SampleToMsec(sample);
+            int min = tmsec / (SPM * MPS) % SPM;
+            int sec = tmsec / MPS % SPM;
+            int msec = tmsec % MPS;
 
+            return $"{min:00}:{sec:00}.{msec:000}";
+        }
+        return "Invalid sample";
+    }
+    #endregion
+
+    #region Private functions
     /// <summary>
     /// 
     /// </summary>
     /// <param name="msec"></param>
     /// <returns></returns>
-    public int MsecToSample(double msec)
+    int MsecToSample(double msec)
     {
-        double sample = (double)AudioLibConfig.SampleRate * msec / MSEC_PER_SECOND;
+        double sample = AudioLibConfig.SampleRate * msec / MPS;
         return (int)sample;
     }
 
@@ -94,64 +103,10 @@ internal class TimeTranslator : ITranslator
     /// </summary>
     /// <param name="sample"></param>
     /// <returns></returns>
-    public int SampleToMsec(int sample)
+    int SampleToMsec(int sample)
     {
-        double msec = (double)MSEC_PER_SECOND * sample / AudioLibConfig.SampleRate;
+        double msec = (double)MPS * sample / AudioLibConfig.SampleRate;
         return (int)Math.Round(msec);
-    }
-    #endregion
-
-    #region Private functions
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="sample"></param>
-    /// <returns></returns>
-    TimeDesc SampleToTime(int sample)
-    {
-        var tmsec = SampleToMsec(sample);
-        return new(tmsec / (SEC_PER_MINUTE * MSEC_PER_SECOND) % SEC_PER_MINUTE, tmsec / MSEC_PER_SECOND % SEC_PER_MINUTE, tmsec % MSEC_PER_SECOND);
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    /// <param name="input"></param>
-    /// <returns></returns>
-    int ParseMsec(string input)
-    {
-        int tmsec = -1;
-
-        var tm = ParseTime(input);
-
-        if (tm.Valid())
-        {
-            tmsec = tm.min * SEC_PER_MINUTE * MSEC_PER_SECOND + tm.sec * MSEC_PER_SECOND + tm.msec;
-        }
-
-        return tmsec;
-    }
-
-    /// <summary>
-    /// Parser.
-    /// </summary>
-    /// <param name="input"></param>
-    /// <returns></returns>
-    TimeDesc ParseTime(string input)
-    {
-        TimeDesc tm = new();
-
-        var parts = input.Split(".").ToList();
-        while (parts.Count < 3) parts.Add(".0"); // pad
-
-        if (parts.Count == 3)
-        {
-            if (int.TryParse(parts[0], out int min)) tm.min = min;
-            if (int.TryParse(parts[1], out int sec)) tm.sec = sec;
-            if (int.TryParse(parts[2], out int msec)) tm.msec = msec;
-        }
-
-        return tm;
     }
     #endregion
 }

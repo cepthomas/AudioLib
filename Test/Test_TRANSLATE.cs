@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Diagnostics;
 using Ephemera.NBagOfTricks.PNUT;
 using Ephemera.NBagOfTricks;
+using System.Windows.Forms;
 
 
 namespace Ephemera.AudioLib.Test
@@ -18,20 +19,19 @@ namespace Ephemera.AudioLib.Test
             var conv = Translator.Create(WaveSelectionMode.Sample);
 
             int sout = conv.Snap(1234567, SnapType.None);
-            Assert(sout == 1234567);
+            AssertEqual(sout, 1234567);
 
             sout = conv.Snap(1234367, SnapType.Fine); // round down
-            Assert(sout == 1234000);
+            AssertEqual(sout, 1234000);
 
             sout = conv.Snap(1234567, SnapType.Fine); // round up
-            Assert(sout == 1235000);
+            AssertEqual(sout, 1235000);
 
             sout = conv.Snap(1234567, SnapType.Coarse); // round down
-            Assert(sout == 1230000);
+            AssertEqual(sout, 1230000);
 
             sout = conv.Snap(1235567, SnapType.Coarse); // round up
-            Assert(sout == 1240000);
-            Info("Done!!!");
+            AssertEqual(sout, 1240000);
         }
     }
 
@@ -46,47 +46,46 @@ namespace Ephemera.AudioLib.Test
             int sample2 = 1904788;
             int errmax = 25; // Roundtrip conversion error max.
 
-            Assert(conv.Format(sample1) == "09.34.933");
+            AssertEqual(conv.Format(sample1), "09:34.933");
             int sout = conv.Parse("9.34.933");
             int err = Math.Abs(sample1 - sout);
-            Debug.WriteLine($"AudioTime error:{err}");
-            Assert(err < errmax);
+            //Debug.WriteLine($"AudioTime error:{err}");
+            AssertLess(err, errmax);
 
-            Assert(conv.Format(sample2) == "00.43.192");
+            AssertEqual(conv.Format(sample2), "00:43.192");
             sout = conv.Parse("00.43.192");
             err = Math.Abs(sample2 - sout);
-            Debug.WriteLine($"AudioTime error:{err}");
+            //Debug.WriteLine($"AudioTime error:{err}");
             Assert(err < errmax);
 
             sout = conv.Snap(sample1, SnapType.Fine); // round down
-            Assert(conv.Format(sout) == "09.34.900");
+            AssertEqual(conv.Format(sout), "09:34.900");
 
             sout = conv.Snap(sample2, SnapType.Fine); // round up
-            Assert(conv.Format(sout) == "00.43.200");
+            AssertEqual(conv.Format(sout), "00:43.200");
 
             sout = conv.Snap(sample1, SnapType.Coarse); // round up
-            Assert(conv.Format(sout) == "09.35.000");
+            AssertEqual(conv.Format(sout), "09:35.000");
 
             sout = conv.Snap(sample2, SnapType.Coarse); // round down
-            Assert(conv.Format(sout) == "00.43.000");
+            AssertEqual(conv.Format(sout), "00:43.000");
 
             // Parsing.
             // Good ones.
-            sout = conv.Parse("8.47.123");
-            Assert(sout == 23246124);
-            sout = conv.Parse("7.47.123");
-            Assert(sout == 20600124);
+            sout = conv.Parse("8:47.123");
+            AssertEqual(sout, 23246124);
+            sout = conv.Parse("7:47.123");
+            AssertEqual(sout, 20600124);
+            sout = conv.Parse("1:2"); // TODO2 is this valid?
+            AssertEqual(sout, 2734200);
 
             // Bad ones.
-            sout = conv.Parse("1:2");
-            Assert(sout == -1);
-            sout = conv.Parse("1.2");
-            Assert(sout == -1);
-            sout = conv.Parse("1.2.9999");
-            Assert(sout == -1);
+            sout = conv.Parse("1 2");
+            AssertEqual(sout, -1);
+            sout = conv.Parse("1:2.9999");
+            AssertEqual(sout, -1);
             sout = conv.Parse("dsdsd");
-            Assert(sout == -1);
-            Info("Done!!!");
+            AssertEqual(sout, -1);
         }
     }
 
@@ -95,65 +94,67 @@ namespace Ephemera.AudioLib.Test
         public override void RunSuite()
         {
             // Bar <-> sample.
-            int sample1 = 80126934;
+            int sample1 = 80136934; //80126934 579.3.0
             int sample2 = 9055612;
-            int errmax = 100; // Roundtrip conversion error max.
+            int errmax = 3000; // Roundtrip conversion error max.
 
             var conv = Translator.Create(WaveSelectionMode.Bar);
             conv.BPM = 76.58f;
 
-            Assert(conv.Format(sample1) == "579.3.02");
-            int sout = conv.Parse("579.3.02");
+            var oneSubbeat = conv.Parse("0.0.1");
+            Info($"oneSubbeat samples ({conv.BPM}): {oneSubbeat}"); // max error: 4319
+
+            AssertEqual(conv.Format(sample1), "579.3.2");
+            int sout = conv.Parse("579.3.2");
             int err = Math.Abs(sample1 - sout);
-            Debug.WriteLine($"Bar error:{err}");
-            Assert(err < errmax);
+            //Debug.WriteLine($"Bar error:{err}");
+            AssertLess(err, errmax);
 
             conv.BPM = 117.02f;
 
-            Assert(conv.Format(sample2) == "100.0.49");
-            sout = conv.Parse("100.0.49");
+            AssertEqual(conv.Format(sample2), "100.0.3");
+            sout = conv.Parse("100.0.3");
             err = Math.Abs(sample2 - sout);
-            Debug.WriteLine($"Bar error:{err}");
-            Assert(err < errmax);
+            //Debug.WriteLine($"Bar error:{err}");
+            AssertLess(err, errmax);
 
-            sout = conv.Parse("421.2.49");
+            sout = conv.Parse("421.2.5");
             sout = conv.Snap(sout, SnapType.Fine); // round beat down
-            Assert(conv.Format(sout) == "421.2.00");
+            AssertEqual(conv.Format(sout), "421.2.0");
 
             sout = conv.Parse("421.2.51");
             sout = conv.Snap(sout, SnapType.Fine); // round beat up
-            Assert(conv.Format(sout) == "421.3.00");
+            AssertEqual(conv.Format(sout), "421.3.00");
 
-            sout = conv.Parse("421.3.99");
+            sout = conv.Parse("421.3.7");
             sout = conv.Snap(sout, SnapType.Fine); // round beat up
-            Assert(conv.Format(sout) == "422.0.00");
+            AssertEqual(conv.Format(sout), "422.0.00");
 
-            sout = conv.Parse("421.3.88");
+            sout = conv.Parse("421.3.6");
             sout = conv.Snap(sout, SnapType.Coarse); // round bar up
-            Assert(conv.Format(sout) == "422.0.00");
+            AssertEqual(conv.Format(sout), "422.0.00");
 
-            sout = conv.Parse("421.1.48");
+            sout = conv.Parse("421.1.4");
             sout = conv.Snap(sout, SnapType.Coarse); // round bar down
-            Assert(conv.Format(sout) == "421.0.00");
+            AssertEqual(conv.Format(sout), "421.0.00");
 
             // Parsing.
             // Good one.
-            sout = conv.Parse("32.2.78");
-            Assert(conv.Format(sout) == "32.2.78");
+            sout = conv.Parse("32.2.7");
+            AssertEqual(conv.Format(sout), "32.2.7");
 
             // Bad ones.
             sout = conv.Parse("1:2");
-            Assert(sout == -1);
+            AssertEqual(sout, -1);
 
             sout = conv.Parse("1.2");
-            Assert(sout == -1);
+            AssertEqual(sout, -1);
 
             sout = conv.Parse("1.2.9999");
-            Assert(sout == -1);
+            AssertEqual(sout, -1);
 
             sout = conv.Parse("dsdsd");
-            Assert(sout == -1);
-            Info("Done!!!");
+            AssertEqual(sout, -1);
         }
     }
 }

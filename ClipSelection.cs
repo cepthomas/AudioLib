@@ -9,14 +9,13 @@ namespace Ephemera.AudioLib;
 public class ClipSelection
 {
     #region Backing fields
-    // default means not set/invalid.
     int _start = -1;
     int _end = -1;
     readonly int _maxLen = 0;
     bool _fixedSel = false;
     #endregion
 
-    // arbitrary visible gap
+    /// <summary>Arbitrary visible gap.</summary>
     public static int MIN_SEL = 10;
 
     /// <summary>Normal constructor.</summary>

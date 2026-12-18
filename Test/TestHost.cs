@@ -17,6 +17,9 @@ namespace Ephemera.AudioLib.Test
     public partial class TestHost : Form
     {
         #region Fields
+        /// <summary>Master configurations are.</summary>
+        readonly AudioLibConfig _config = new();
+
         /// <summary>Where the files are.</summary>
         readonly string _filesDir = "???";
 

@@ -69,21 +69,6 @@ public class SwappableSampleProvider : ISampleProvider
         }
 
         return numRead;
-
-        // TODO1? // If no source is assigned, output silence to keep the audio device alive
-        // if (source == null)
-        // {
-        //     Array.Clear(buffer, offset, count);
-        //     return count;
-        // }
-        //
-        // int samplesRead = source.Read(buffer, offset, count);
-        //
-        // // If the source ends early, pad the rest with silence so playback doesn't stop
-        // if (samplesRead < count)
-        // {
-        //     Array.Clear(buffer, offset + samplesRead, count - samplesRead);
-        // }
     }
 }
 #endregion
