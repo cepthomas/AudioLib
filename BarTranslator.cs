@@ -5,12 +5,17 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-// Uses: Bar.Beat.Subdivision (e.g., 1.1.1 or 4.3.2).
-
-
-/// <summary>Translator for music time. 0-based - not traditional 1-based.</summary>
+/// <summary>
+/// Translator for music time. 0-based - not traditional 1-based.
+/// Format is bar.beat.subbeat - e.g., 1.1.1 or 4.3.2.
+/// </summary>
 internal class BarTranslator : ITranslator
 {
+    #region Fields
+    /// <summary>Determined by BPM.</summary>
+    double _samplesPerSubbeat = 0;
+    #endregion
+
     #region Constants
     /// <summary>Arbitrary limit.</summary>
     const int MAX_BARS = 1000;
@@ -27,22 +32,26 @@ internal class BarTranslator : ITranslator
 
     #region Properties
     /// <inheritdoc />
-    public double BPM { get; set; } = 90;
+    public double BPM
+    {
+        set
+        {
+            double secPerBeat = 1.0 / value * 60;
+            double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
+            _samplesPerSubbeat = smplPerBeat / SUBBEATS_PER_BEAT;
+        }
+    }
     #endregion
 
     #region Public functions
     /// <inheritdoc />
     public int Parse(string input)
     {
-        var parts = input.Split(".").ToList();
-
-        int bar = 0;
-        int beat = 0;
-        int subbeat = 0;
-
-        int tsubbeat = -1;
+        int sample = -1; 
         try
         {
+            int bar = 0, beat = 0, subbeat = 0;
+            var parts = input.SplitByToken(".");
             if (parts.Count > 0) { bar = int.Parse(parts[0]); }
             if (parts.Count > 1) { beat = int.Parse(parts[1]); }
             if (parts.Count > 2) { subbeat = int.Parse(parts[2]); }
@@ -52,14 +61,14 @@ internal class BarTranslator : ITranslator
                 beat >= 0 && beat < BEATS_PER_BAR &&
                 subbeat >= 0 && subbeat < SUBBEATS_PER_BEAT;
 
-            tsubbeat = valid ? bar * SUBBEATS_PER_BAR + beat * SUBBEATS_PER_BEAT + subbeat : -1;
-        }
-        catch
-        {
-            // Bad parse.
-        }
+            if (!valid) throw new ArgumentException($"Invalid input [{input}]");
 
-        return tsubbeat >= 0  ? SubbeatToSample(tsubbeat) : -1;
+            int tsubbeat = bar * SUBBEATS_PER_BAR + beat * SUBBEATS_PER_BEAT + subbeat;
+            sample = (int)(_samplesPerSubbeat * tsubbeat);
+        }
+        catch { } // Bad input.
+
+        return sample;
     }
 
     /// <inheritdoc />
@@ -67,7 +76,7 @@ internal class BarTranslator : ITranslator
     {
         if (sample >= 0)
         {
-            var (bar, beat, subbeat, _) = SampleToBar(sample);
+            var (bar, beat, subbeat, totalsub) = SampleToBar(sample);
             return $"{bar}.{beat:0}.{subbeat:0}";
         }
         else
@@ -88,7 +97,9 @@ internal class BarTranslator : ITranslator
             _ => res.totalsub,
         };
 
-        return SubbeatToSample(subbeat);
+        sample = (int)(_samplesPerSubbeat * subbeat);
+
+        return sample;
     }
     #endregion
 
@@ -96,43 +107,19 @@ internal class BarTranslator : ITranslator
     /// <summary>
     /// 
     /// </summary>
-    /// <param name="subbeat"></param>
-    /// <returns></returns>
-    int SubbeatToSample(int subbeat)
-    {
-        if (subbeat >= 0)
-        {
-            double secPerBeat = 1.0 / BPM * 60;
-            double smplPerBeat = AudioLibConfig.SampleRate * secPerBeat;
-            double smplPerSubbeat = smplPerBeat / SUBBEATS_PER_BEAT;
-
-            return (int)(smplPerSubbeat * subbeat);
-        }
-        return -1;
-    }
-
-    /// <summary>
-    /// 
-    /// </summary>
     /// <param name="sample"></param>
     /// <returns></returns>
     (int bar, int beat, int subbeat, int totalsub) SampleToBar(int sample)
     {
-        double secPerSample = 1.0 / AudioLibConfig.SampleRate;
-        double totalSec = secPerSample * sample;
+        int totalSubbeat = (int)Math.Round(sample / _samplesPerSubbeat, 0);
 
-        double beatsPerSec = BPM / 60;
-        double subbeatsPerSec = SUBBEATS_PER_BEAT * beatsPerSec;
+        int res = totalSubbeat;
+        int bar = res / SUBBEATS_PER_BAR;
+        res -= bar * SUBBEATS_PER_BAR;
+        int beat = res / SUBBEATS_PER_BEAT;
+        res -= beat * SUBBEATS_PER_BEAT;
 
-        int totalSubbeat = (int)(subbeatsPerSec * totalSec);
-
-        int resSubbeat = totalSubbeat;
-        int bar = resSubbeat / SUBBEATS_PER_BAR;
-        resSubbeat -= bar * SUBBEATS_PER_BAR;
-        int beat = resSubbeat / SUBBEATS_PER_BEAT;
-        resSubbeat -= beat * SUBBEATS_PER_BEAT;
-
-        return (bar, beat, resSubbeat, totalSubbeat);
+        return (bar, beat, res, totalSubbeat);
     }
     #endregion
 }

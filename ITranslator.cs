@@ -8,14 +8,14 @@ namespace Ephemera.AudioLib;
 /// <summary>Abstraction based on selection mode. Does text parsing, formatting, snap.</summary>
 public interface ITranslator
 {
-    /// <summary>Parse text.</summary>
+    /// <summary>Parse formatted text.</summary>
     /// <param name="input">The text.</param>
-    /// <returns>Corresponding sample.</returns>
+    /// <returns>Corresponding sample or -1 if invalid.</returns>
     int Parse(string input);
 
     /// <summary>Make a readable string.</summary>
     /// <param name="sample">Which sample.</param>
-    /// <returns>The string.</returns>
+    /// <returns>The string or error string if invalid.</returns>
     string Format(int sample);
 
     /// <summary>Snap to neighbor.</summary>
@@ -24,24 +24,6 @@ public interface ITranslator
     /// <returns>Snapped sample.</returns>
     int Snap(int sample, SnapType snap);
 
-    /// <summary>Set tempo. Only used for Bar mode.</summary>
-    double BPM { get; set; }
-}
-
-/// <summary>Helper.</summary>
-public static class Translator
-{
-    /// <summary>Make me a translator.</summary>
-    /// <param name="mode">Which flavor.</param>
-    /// <returns>New translator.</returns>
-    public static ITranslator Create(WaveSelectionMode mode)
-    {
-        return mode switch
-        {
-            WaveSelectionMode.Time => new TimeTranslator(),
-            WaveSelectionMode.Bar => new BarTranslator(),
-            WaveSelectionMode.Sample => new SampleTranslator(),
-            _ => throw new NotImplementedException(),
-        };
-    }
+    /// <summary>Set tempo. TODO1 Only used for Bar mode - abstract model?</summary>
+    double BPM { set; }
 }

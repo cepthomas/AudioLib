@@ -5,9 +5,10 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-// Uses: Minutes:Seconds.Milliseconds.
-
-/// <summary>Translator for audio time.</summary>
+/// <summary>
+/// Translator for audio time.
+/// Format is minutes:seconds.milliseconds. Colon may also be a period.
+/// </summary>
 internal class TimeTranslator : ITranslator
 {
     #region Constants for readability
@@ -27,17 +28,11 @@ internal class TimeTranslator : ITranslator
     /// <inheritdoc />
     public int Parse(string input)
     {
-        // input is min:sec.msec => 1:2.3 or 1:2 or 1
-        var parts = input.SplitByTokens(":.").ToList();
-        //while (parts.Count < 3) parts.Add(":0"); // pad??
-
-        int min = 0;
-        int sec = 0;
-        int msec = 0;
-
-        int tmsec = -1;
+        int sample = -1;
         try
         {
+            int min = 0, sec = 0, msec = 0;
+            var parts = input.SplitByTokens(":.");
             if (parts.Count > 0) { min = int.Parse(parts[0]); }
             if (parts.Count > 1) { sec = int.Parse(parts[1]); }
             if (parts.Count > 2) { msec = int.Parse(parts[2]); }
@@ -47,14 +42,14 @@ internal class TimeTranslator : ITranslator
                 sec >= 0 && sec < SPM &&
                 msec >= 0 && msec < MPS;
 
-            tmsec = valid ? min * SPM * MPS + sec * MPS + msec : -1;
-        }
-        catch
-        {
-            // Bad parse.
-        }
+            if (!valid) throw new ArgumentException($"Invalid input [{input}]");
 
-        return tmsec >= 0 ? MsecToSample(tmsec) : -1;
+            int tmsec = valid ? min * SPM * MPS + sec * MPS + msec : -1;
+            sample = MsecToSample(tmsec);
+        }
+        catch { } // Bad input.
+
+        return sample;
     }
 
     /// <inheritdoc />
