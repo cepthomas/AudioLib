@@ -24,9 +24,9 @@ namespace Ephemera.AudioLib.Test
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public SnapType DefaultSnap { get; set; } = SnapType.None;
 
-        [DisplayName("Default BPM")]
+        [DisplayName("Default Tempo")]
         [Browsable(true)]
-        public double DefaultBPM { get; set; } = 100.0;
+        public double DefaultTempo { get; set; } = 100.0;
 
         [DisplayName("Wave Output Device")]
         [Description("How to play the audio files.")]

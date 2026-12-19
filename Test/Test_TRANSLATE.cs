@@ -98,7 +98,7 @@ namespace Ephemera.AudioLib.Test
             int errmax = 3000; // Roundtrip conversion error max - based on 1/2 oneSubbeat below.
 
             var conv = Translator.Create(WaveSelectionMode.Bar);
-            conv.BPM = 76.58f;
+            conv.Tempo = 76.58f;
             var oneSubbeat = conv.Parse("0.0.1");
             Info($"oneSubbeat samples: {oneSubbeat}"); // max error: 4319
 
@@ -107,7 +107,7 @@ namespace Ephemera.AudioLib.Test
             int err = Math.Abs(sample1 - sout);
             AssertLess(err, errmax);
 
-            conv.BPM = 117.02f;
+            conv.Tempo = 117.02f;
 
             AssertEqual(conv.Format(sample2), "100.0.4"); //100.0.4
             sout = conv.Parse("100.0.4");

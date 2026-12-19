@@ -12,7 +12,7 @@ namespace Ephemera.AudioLib;
 internal class BarTranslator : ITranslator
 {
     #region Fields
-    /// <summary>Determined by BPM.</summary>
+    /// <summary>Determined by Tempo.</summary>
     double _samplesPerSubbeat = 0;
     #endregion
 
@@ -32,7 +32,7 @@ internal class BarTranslator : ITranslator
 
     #region Properties
     /// <inheritdoc />
-    public double BPM
+    public double Tempo
     {
         set
         {

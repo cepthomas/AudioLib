@@ -9,7 +9,7 @@ internal class SampleTranslator : ITranslator
 {
     #region Properties
     /// <inheritdoc />
-    public double BPM { get; set; }
+    public double Tempo { get; set; }
     #endregion
 
     #region Public functions    
