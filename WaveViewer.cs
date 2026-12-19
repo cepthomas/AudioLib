@@ -165,7 +165,7 @@ public partial class WaveViewer : UserControl
     }
 
     /// <summary>
-    /// Read everything from data source. TODO2 or do it on demand?
+    /// Read everything from data source. TODO or do it on demand - ISampleProvider?
     ///   - Client must do this before setting selection.
     ///   - Leaves position at end so client must reset it.
     /// </summary>

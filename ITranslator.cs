@@ -24,6 +24,6 @@ public interface ITranslator
     /// <returns>Snapped sample.</returns>
     int Snap(int sample, SnapType snap);
 
-    /// <summary>Set tempo in BPM. TODO1 Only used for Bar mode - abstract model?</summary>
+    /// <summary>Set tempo in BPM. TODO1 Fix this clunk.</summary>
     double Tempo { set; }
 }

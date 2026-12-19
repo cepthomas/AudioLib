@@ -51,6 +51,7 @@ public class AudioUtils
 
     /// <summary>
     /// Get wave peak values for UI display. Borrowed from NAudio's IPeakProvider.
+    /// This looks like "standard" from https://github.com/naudio/NAudio.WaveFormRenderer/tree/master.
     /// </summary>
     /// <param name="vals">Generate peaks from this.</param>
     /// <param name="startIndex">Where to start in source.</param>
@@ -60,9 +61,6 @@ public class AudioUtils
     public static List<(float max, float min)> GetPeaks(float[] vals, int startIndex, int samplesPerPixel, int totalPixels)
     {
         if (samplesPerPixel == 0) { throw new ArgumentException($"samplesPerPixel must be > 0"); }
-
-        // TODO1 also/opt average, rms, max/min => https://github.com/naudio/NAudio.WaveFormRenderer/tree/master
-
 
         List<(float max, float min)> scaledVals = [];
         int pixelCount = 0;

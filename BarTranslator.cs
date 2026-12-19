@@ -6,7 +6,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>
-/// Translator for music time. 0-based - not traditional 1-based.
+/// Translator for music time. 0-based - not traditional 1-based (TODOharm support?).
 /// Format is bar.beat.subbeat - e.g., 1.1.1 or 4.3.2.
 /// </summary>
 internal class BarTranslator : ITranslator
@@ -20,7 +20,7 @@ internal class BarTranslator : ITranslator
     /// <summary>Arbitrary limit.</summary>
     const int MAX_BARS = 1000;
 
-    /// <summary>Midi resolution. TODO1-harm with MidiLib? Option for 1-based?</summary>
+    /// <summary>Midi resolution. Oddly, this matches MidiLib.</summary>
     const int SUBBEATS_PER_BEAT = 8;
 
     /// <summary>Standard 4/4 time.</summary>

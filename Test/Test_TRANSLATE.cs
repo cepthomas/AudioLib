@@ -75,7 +75,7 @@ namespace Ephemera.AudioLib.Test
             AssertEqual(sout, 23246124);
             sout = conv.Parse("7:47.123");
             AssertEqual(sout, 20600124);
-            sout = conv.Parse("1:2"); // TODO2 is this valid?
+            sout = conv.Parse("1:2"); // TODO is this valid?
             AssertEqual(sout, 2734200);
 
             // Bad ones.
@@ -145,7 +145,7 @@ namespace Ephemera.AudioLib.Test
             sout = conv.Parse("1:2");
             AssertEqual(sout, -1);
 
-            sout = conv.Parse("1.2"); // TODO2 is this valid?
+            sout = conv.Parse("1.2"); // TODO is this valid?
             AssertEqual(sout, -1); //135669
 
             sout = conv.Parse("1.2.9999");

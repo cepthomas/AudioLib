@@ -163,12 +163,12 @@ namespace Ephemera.AudioLib.Test
                 cc2.SelectChange += Cc_SelectChange;
                 _channelControls.Add(cc2);
 
-                // Create player with swappable input.
+                // Create player with swappable input. This throws for invalid device.
                 _dev = AudioUtils.OpenDevice(_settings.WavOutDevice);
 
                 // Good to go. Init wasapi. https://naudio.github.io/NAudio/docs/WasapiPlayer.html
                 _player = new WasapiPlayerBuilder()
-                    .WithDevice(_dev)               // default: system default render device
+                    .WithDevice(_dev!)               // default: system default render device
                     .WithLatency(_settings.Latency)  // default: 200ms
                     .WithRawMode()                  // bypass system audio enhancements
                     .Build();
@@ -314,7 +314,7 @@ namespace Ephemera.AudioLib.Test
                     //_afr.Position = 0; // rewind
 
                     // Create reader type.
-                    _provClip = new ClipSampleProvider(fn, StereoCoercion.None);
+                    _provClip = new ClipSampleProvider(fn, StereoCoercion.Mono);
                     _provClip.Rewind();
                 }
                 else
@@ -322,34 +322,44 @@ namespace Ephemera.AudioLib.Test
                     throw new AudioLibException($"Unsupported file type [{fn}]");
                 }
 
-                //_provSwap.SetInput(_provClip);
 
                 Tell($"OpenFile {_provClip}");
-                // Split it.
-                var provL = new StereoToMonoSampleProvider(_provClip)
-                {
-                    LeftVolume = 1.0f,
-                    RightVolume = 0.0f
-                };
 
-                var provR = new StereoToMonoSampleProvider(_provClip)
-                {
-                    LeftVolume = 0.0f,
-                    RightVolume = 1.0f
-                };
-
-                // Configure UI components.
-                _provSwap.SetInput(provL);
+                _provSwap.SetInput(_provClip);
                 wv1.Init(_provSwap);
-                wv2.Init(provR);
                 // Note WaveViewer.Init() leaves position at end so reset it.
-                _provClip.Rewind();
                 _provClip.Rewind();
 
                 // Init timebar.
                 timeBar.Reset();
                 timeBar.Length = _provClip.Length;
                 timeBar.Thumbnail = wv1.RenderThumbnail(timeBar.Width, timeBar.Height, Color.Blue, Color.Pink, true);
+
+
+                //// Split it.
+                //var provL = new StereoToMonoSampleProvider(_provClip)
+                //{
+                //    LeftVolume = 1.0f,
+                //    RightVolume = 0.0f
+                //};
+
+                //var provR = new StereoToMonoSampleProvider(_provClip)
+                //{
+                //    LeftVolume = 0.0f,
+                //    RightVolume = 1.0f
+                //};
+
+                //// Configure UI components.
+                //_provSwap.SetInput(provL);
+                //wv1.Init(_provSwap);
+                //wv2.Init(provR);
+                //// Note WaveViewer.Init() leaves position at end so reset it.
+                //_provClip.Rewind();
+
+                //// Init timebar.
+                //timeBar.Reset();
+                //timeBar.Length = _provClip.Length;
+                //timeBar.Thumbnail = wv1.RenderThumbnail(timeBar.Width, timeBar.Height, Color.Blue, Color.Pink, true);
             }
             catch (Exception e)
             {
