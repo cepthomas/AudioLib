@@ -67,9 +67,11 @@ public class AudioFileInfo
                 $"Length:{mfr.Length}",
             ];
 
-            // verbose?
-            //$"AverageBytesPerSecond:{wf.AverageBytesPerSecond}"
-            //$"TotalTime:{mfr.TotalTime}"
+            if (verbose)
+            {
+                //$"AverageBytesPerSecond:{wf.AverageBytesPerSecond}"
+                //$"TotalTime:{mfr.TotalTime}"
+            }
         }
         catch (Exception ex)
         {
@@ -106,7 +108,9 @@ public class AudioFileInfo
                 $"Events:{mfile.Events.ToList().Count}",
             ];
 
-            // verbose?
+            if (verbose)
+            {
+            }
         }
         catch (Exception ex)
         {
@@ -136,8 +140,7 @@ public class AudioFileInfo
             SoundFont sf = new(fileName);
             var fi = sf.FileInfo;
             // SoundFont,C:\Dev\Misc\TestAudioFiles\4XW6-Perc.sf2,
-            //
-            // //Bank Name:User Bank,Sound Engine:E-mu 10K1,SoundFont Version:NAudio.SoundFont.SFVersion
+            // BankName:User Bank, SoundEngine:E-mu 10K1, SoundFontVersion:NAudio.SoundFont.SFVersion
 
             ls =
             [
@@ -148,39 +151,38 @@ public class AudioFileInfo
                 $"Version:{fi.SoundFontVersion}",
             ];
 
-            // verbose?
-            // public SFVersion ROMVersion { get; set; }
-            // public string Author { get; set; }
-            // public string Comments { get; set; }
-            // public string Copyright { get; set; }
-            // public string CreationDate { get; set; }
-            // public string DataROM { get; set; }
-            // public string TargetProduct { get; set; }
-            // public string Tools { get; set; }
-
             if (verbose)
             {
                 List<string> lsv = [];
 
+                // public SFVersion ROMVersion { get; set; }
+                // public string Author { get; set; }
+                // public string Comments { get; set; }
+                // public string Copyright { get; set; }
+                // public string CreationDate { get; set; }
+                // public string DataROM { get; set; }
+                // public string TargetProduct { get; set; }
+                // public string Tools { get; set; }
+
                 foreach (Preset p in sf.Presets)
                 {
                     lsv.Add($"Preset:{p}");
-                    p.Zones.ForEach(z =>
+                    p.Zones?.ForEach(z =>
                     {
                         lsv.Add($"  Zone:{z}");
-                        z.Generators.ForEach(g => lsv.Add($"    Generator:{g}"));
-                        z.Modulators.ForEach(m => lsv.Add($"    Modulator:{m}"));
+                        z.Generators?.ForEach(g => lsv.Add($"    Generator:{g}"));
+                        z.Modulators?.ForEach(m => lsv.Add($"    Modulator:{m}"));
                     });
                 }
 
                 foreach (Instrument i in sf.Instruments)
                 {
                     lsv.Add($"Instrument:{i}");
-                    i.Zones.ForEach(z =>
+                    i.Zones?.ForEach(z =>
                     {
                         lsv.Add($"  Zone:{z}");
-                        z.Generators.ForEach(g => lsv.Add($"    Generator:{g}"));
-                        z.Modulators.ForEach(m => lsv.Add($"    Modulator:{m}"));
+                        z.Generators?.ForEach(g => lsv.Add($"    Generator:{g}"));
+                        z.Modulators?.ForEach(m => lsv.Add($"    Modulator:{m}"));
                     });
                 }
             }
@@ -206,6 +208,16 @@ public class AudioFileInfo
     /// <returns></returns>
     static string GetInfoOther(string fileName, bool verbose)
     {
-        return $"Other{DELIM}{fileName}";
+        List<string> ls =
+        [
+            $"Other{DELIM}{fileName}"
+        ];
+
+        if (verbose)
+        {
+
+        }
+
+        return string.Join(DELIM, ls);
     }
 }
