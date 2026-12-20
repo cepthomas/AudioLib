@@ -35,13 +35,13 @@ partial class ChannelControl
         components = new System.ComponentModel.Container();
         lblInfo = new Label();
         toolTip = new ToolTip(components);
-        sldVolume = new Ephemera.NBagOfUis.Slider();
+        sldVolume = new Ephemera.NBagOfUis.VolumeControl();
         panChannel = new Ephemera.NBagOfUis.Pan();
         lblSolo = new Label();
         lblMute = new Label();
         btnFx = new Button();
-        meter1 = new Ephemera.NBagOfUis.Meter();
-        meter2 = new Ephemera.NBagOfUis.Meter();
+        meter1 = new Ephemera.NBagOfUis.VuMeter();
+        meter2 = new Ephemera.NBagOfUis.VuMeter();
         SuspendLayout();
         // 
         // lblInfo
@@ -134,11 +134,11 @@ partial class ChannelControl
 
     private System.Windows.Forms.Label lblInfo;
     private System.Windows.Forms.ToolTip toolTip;
-    private NBagOfUis.Slider sldVolume;
+    private NBagOfUis.VolumeControl sldVolume;
     private NBagOfUis.Pan panChannel;
     private System.Windows.Forms.Label lblSolo;
     private System.Windows.Forms.Label lblMute;
     private Button btnFx;
-    private NBagOfUis.Meter meter1;
-    private NBagOfUis.Meter meter2;
+    private NBagOfUis.VuMeter meter1;
+    private NBagOfUis.VuMeter meter2;
 }
