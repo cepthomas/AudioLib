@@ -16,7 +16,7 @@ class Program
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         //Application.Run(new TestHost());
-        Application.Run(new Gui());
+        Application.Run(new TestControls());
 
         //// Run tests from cli.
         //TestRunner runner = new(OutputFormat.Readable);

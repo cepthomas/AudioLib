@@ -21,7 +21,6 @@ public partial class ChannelControl : UserControl
 {
     #region Fields
     readonly Color _bgo = DefaultBackColor;
-
     #endregion
 
     #region Properties - functional
@@ -46,8 +45,8 @@ public partial class ChannelControl : UserControl
     [Browsable(false)]
     public double Volume
     {
-        get { return sldVolume.Value; }
-        set { sldVolume.Value = value; }
+        get { return ctrlVol.Value; }
+        set { ctrlVol.Value = value; }
     }
 
     /// <summary>Current pan.</summary>
@@ -88,14 +87,14 @@ public partial class ChannelControl : UserControl
     {
         set
         {
-            sldVolume.DrawColor = value;
+            ctrlVol.DrawColor = value;
             panChannel.DrawColor = value;
-            meter1.DrawColor = value;
-            meter2.DrawColor = value;
+            ctrlMeter1.DrawColor = value;
+            ctrlMeter2.DrawColor = value;
         }
         get
         {
-            return sldVolume.DrawColor;
+            return ctrlVol.DrawColor;
         }
     }
 
@@ -132,12 +131,12 @@ public partial class ChannelControl : UserControl
         //lblInfo, sldVolume, panChannel, lblSolo, lblMute,  btnFx, meter1, meter2, 
 
         // Volume slider.
-        sldVolume.Minimum = 0.0;
-        sldVolume.Maximum = AudioLibConfig.MaxVolume;
-        sldVolume.Resolution = AudioLibConfig.VolumeResolution;
-        sldVolume.Label = "volume";
+        ctrlVol.Minimum = 0.0;
+        ctrlVol.Maximum = AudioLibConfig.MaxVolume;
+        ctrlVol.Resolution = AudioLibConfig.VolumeResolution;
+        ctrlVol.Label = "volume";
         //sldVolume.ValueChanged += Volume_ValueChanged;
-        sldVolume.BackColor = _bgo;
+        ctrlVol.BackColor = _bgo;
 
         // Pan
         panChannel.Value = 0;
@@ -161,8 +160,8 @@ public partial class ChannelControl : UserControl
         lblInfo.BackColor = _bgo;
 
         // Meters
-        meter1.BackColor = _bgo;
-        meter2.BackColor = _bgo;
+        ctrlMeter1.BackColor = _bgo;
+        ctrlMeter2.BackColor = _bgo;
 
         // Finalize the control.
         toolTip.InitialDelay = 100;

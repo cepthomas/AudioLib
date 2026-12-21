@@ -1,4 +1,5 @@
-﻿using System.Windows.Forms;
+﻿using System.Drawing;
+using System.Windows.Forms;
 using Ephemera.NBagOfUis;
 
 
@@ -35,13 +36,13 @@ partial class ChannelControl
         components = new System.ComponentModel.Container();
         lblInfo = new Label();
         toolTip = new ToolTip(components);
-        sldVolume = new Ephemera.NBagOfUis.VolumeControl();
-        panChannel = new Ephemera.NBagOfUis.Pan();
+        ctrlVol = new VolumeControl();
+        panChannel = new Panner();
         lblSolo = new Label();
         lblMute = new Label();
         btnFx = new Button();
-        meter1 = new Ephemera.NBagOfUis.VuMeter();
-        meter2 = new Ephemera.NBagOfUis.VuMeter();
+        ctrlMeter1 = new VolumeMeter();
+        ctrlMeter2 = new VolumeMeter();
         SuspendLayout();
         // 
         // lblInfo
@@ -53,13 +54,13 @@ partial class ChannelControl
         lblInfo.TabIndex = 1;
         lblInfo.Text = "info";
         // 
-        // sldVolume
+        // ctrlVol
         // 
-        sldVolume.BorderStyle = BorderStyle.FixedSingle;
-        sldVolume.Location = new System.Drawing.Point(75, 27);
-        sldVolume.Name = "sldVolume";
-        sldVolume.Size = new System.Drawing.Size(78, 34);
-        sldVolume.TabIndex = 2;
+        ctrlVol.BorderStyle = BorderStyle.FixedSingle;
+        ctrlVol.Location = new System.Drawing.Point(75, 27);
+        ctrlVol.Name = "ctrlVol";
+        ctrlVol.Size = new System.Drawing.Size(78, 34);
+        ctrlVol.TabIndex = 2;
         // 
         // panChannel
         // 
@@ -97,33 +98,33 @@ partial class ChannelControl
         btnFx.Text = "FX";
         btnFx.UseVisualStyleBackColor = true;
         // 
-        // meter1
+        // ctrlMeter1
         // 
-        meter1.BorderStyle = BorderStyle.FixedSingle;
-        meter1.Location = new System.Drawing.Point(233, 0);
-        meter1.Name = "meter1";
-        meter1.Size = new System.Drawing.Size(20, 61);
-        meter1.TabIndex = 7;
+        ctrlMeter1.BorderStyle = BorderStyle.FixedSingle;
+        ctrlMeter1.Location = new System.Drawing.Point(233, 0);
+        ctrlMeter1.Name = "ctrlMeter1";
+        ctrlMeter1.Size = new System.Drawing.Size(20, 61);
+        ctrlMeter1.TabIndex = 7;
         // 
-        // meter2
+        // ctrlMeter2
         // 
-        meter2.BorderStyle = BorderStyle.FixedSingle;
-        meter2.Location = new System.Drawing.Point(259, 0);
-        meter2.Name = "meter2";
-        meter2.Size = new System.Drawing.Size(20, 61);
-        meter2.TabIndex = 8;
+        ctrlMeter2.BorderStyle = BorderStyle.FixedSingle;
+        ctrlMeter2.Location = new System.Drawing.Point(259, 0);
+        ctrlMeter2.Name = "ctrlMeter2";
+        ctrlMeter2.Size = new System.Drawing.Size(20, 61);
+        ctrlMeter2.TabIndex = 8;
         // 
         // ChannelControl
         // 
         AutoScaleDimensions = new System.Drawing.SizeF(8F, 19F);
         AutoScaleMode = AutoScaleMode.Font;
-        Controls.Add(meter2);
-        Controls.Add(meter1);
+        Controls.Add(ctrlMeter2);
+        Controls.Add(ctrlMeter1);
         Controls.Add(btnFx);
         Controls.Add(lblMute);
         Controls.Add(lblSolo);
         Controls.Add(panChannel);
-        Controls.Add(sldVolume);
+        Controls.Add(ctrlVol);
         Controls.Add(lblInfo);
         Name = "ChannelControl";
         Size = new System.Drawing.Size(284, 65);
@@ -134,11 +135,11 @@ partial class ChannelControl
 
     private System.Windows.Forms.Label lblInfo;
     private System.Windows.Forms.ToolTip toolTip;
-    private NBagOfUis.VolumeControl sldVolume;
-    private NBagOfUis.Pan panChannel;
+    private VolumeControl ctrlVol;
+    private Panner panChannel;
     private System.Windows.Forms.Label lblSolo;
     private System.Windows.Forms.Label lblMute;
     private Button btnFx;
-    private NBagOfUis.VuMeter meter1;
-    private NBagOfUis.VuMeter meter2;
+    private VolumeMeter ctrlMeter1;
+    private VolumeMeter ctrlMeter2;
 }

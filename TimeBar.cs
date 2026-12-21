@@ -8,7 +8,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>The control.</summary>
-public partial class TimeBar : UserControl
+public class TimeBar : UserControl
 {
     #region Fields
     /// <summary>For tracking mouse moves.</summary>

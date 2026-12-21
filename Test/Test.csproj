@@ -41,4 +41,10 @@
         </Reference>
     </ItemGroup>
 
+    <ItemGroup>
+      <None Update="pic1.png">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
 </Project>

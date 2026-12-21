@@ -12,7 +12,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>Simple mono wave display. </summary>
-public partial class WaveViewer : UserControl
+public class WaveViewer : UserControl
 {
     #region Fields - logic
     /// <summary>For drawing text.</summary>
