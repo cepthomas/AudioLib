@@ -26,10 +26,16 @@
     <ItemGroup>
         <Compile Remove="lib\**" />
         <Compile Remove="Test\**" />
+        <Compile Remove="_stuff\**" />
+        <Compile Remove="_volume\**" />
         <EmbeddedResource Remove="lib\**" />
         <EmbeddedResource Remove="Test\**" />
+        <EmbeddedResource Remove="_stuff\**" />
+        <EmbeddedResource Remove="_volume\**" />
         <None Remove="lib\**" />
         <None Remove="Test\**" />
+        <None Remove="_stuff\**" />
+        <None Remove="_volume\**" />
     </ItemGroup>
 
     <ItemGroup>

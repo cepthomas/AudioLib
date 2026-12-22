@@ -133,7 +133,7 @@ public partial class ChannelControl : UserControl
         // Volume slider.
         ctrlVol.Minimum = 0.0;
         ctrlVol.Maximum = AudioLibConfig.MaxVolume;
-        ctrlVol.Resolution = AudioLibConfig.VolumeResolution;
+//        ctrlVol.Resolution = AudioLibConfig.VolumeResolution;
         ctrlVol.Label = "volume";
         //sldVolume.ValueChanged += Volume_ValueChanged;
         ctrlVol.BackColor = _bgo;

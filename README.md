@@ -18,6 +18,8 @@ UI:
 - ChannelControl: For controlling the channel. TBD.
 - TimeBar: Elapsed time control. Optional full wave display.
 - WaveViewer: Display and navigate a wave. Adjust gain, extract selection.
+- VolumeControl: Log/linear control. Also version for ToolStrip.
+- VolumeMeter: Describe. Also version for ToolStrip.
 - UiEditors: For audio settings.
 
 Utility:

@@ -84,7 +84,6 @@ partial class TestControls
         tsvol1.Maximum = 10D;
         tsvol1.Minimum = 0D;
         tsvol1.Name = "tsvol1";
-        tsvol1.Resolution = 0.1D;
         tsvol1.Size = new System.Drawing.Size(150, 40);
         tsvol1.Text = "toolStripVolumeControl1";
         // 
@@ -182,8 +181,6 @@ partial class TestControls
         vol1.Minimum = 0D;
         vol1.Name = "vol1";
         vol1.Orientation = System.Windows.Forms.Orientation.Horizontal;
-        vol1.Resolution = 0.1D;
-        vol1.Response = VolumeControl.Taper.Linear;
         vol1.Size = new System.Drawing.Size(188, 38);
         vol1.TabIndex = 41;
         // 
@@ -197,8 +194,6 @@ partial class TestControls
         vol2.Minimum = 0D;
         vol2.Name = "vol2";
         vol2.Orientation = System.Windows.Forms.Orientation.Vertical;
-        vol2.Resolution = 0.1D;
-        vol2.Response = VolumeControl.Taper.Linear;
         vol2.Size = new System.Drawing.Size(45, 149);
         vol2.TabIndex = 42;
         // 

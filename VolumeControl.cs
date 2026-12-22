@@ -11,8 +11,10 @@ namespace Ephemera.AudioLib;
 /// <summary>Volume control.</summary>
 public class VolumeControl : UserControl
 {
+    #region Types
     /// <summary>Transfer curve.</summary>
     public enum Taper { Linear, Log }
+    #endregion
 
     #region Fields
     /// <summary>If user resets. This is the first value assigned to Value.</summary>
@@ -25,12 +27,61 @@ public class VolumeControl : UserControl
     readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
     #endregion
 
-    #region Backing fields
-    double _resolution = 0.1;
-    double _minimum = 0.0;
-    double _maximum = 10.0;
-    double _value = 5.0;
+    double _minDb = -60;
+    double _maxDb = +12;
+    double _gain = 1.0;
+
+
+    #region Properties
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public double MinDb { get { return _minDb; } set { _minDb = value; } }
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    public double MaxDb { get { return _maxDb; } set { _maxDb = value; } }
+
+
     #endregion
+
+
+    ///////////////////// from VolumeControl.cs //////////////////////////
+
+
+
+    void SetVolumeFromMouse(int x) ///// new
+    {
+        // linear Volume = (float)x / Width;
+
+        double dbVolume = (1 - (double)x / Width) * _minDb;
+
+        if (x <= 0)
+            Gain = 0;
+        else
+            Gain = Math.Pow(10, dbVolume / 20);
+    }
+
+    /// <summary>
+    /// The gain for this control. 
+    /// </summary>
+    [DefaultValue(1.0f)] // unity
+    public double Gain ///// new
+    {
+        get
+        {
+            return _gain;
+        }
+        set
+        {
+            if (value < 0.0f)     value = 0.0f;
+            if (value > 1.0f)     value = 1.0f;
+
+            if (_gain != value)
+            {
+                _gain = value;
+                VolumeChanged?.Invoke(this, EventArgs.Empty);
+                Invalidate();
+            }
+        }
+    }
 
     #region Properties
     /// <summary>How the meter responds.</summary>
@@ -49,28 +100,23 @@ public class VolumeControl : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Orientation Orientation { get; set; } = Orientation.Horizontal;
 
-    /// <summary>Per step resolution of this slider.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public double Resolution
-    {
-        get { return _resolution; }
-        set { _resolution = value; Rescale(); }
-    }
+    // /// <summary>Per step resolution of this slider.</summary>
+    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    // public double Resolution
+    // {
+    //     get { return _resolution; }
+    //     set { _resolution = value; Rescale(); }
+    // }
+    double _resolution = 0.1;
 
     /// <summary>Minimum Value of the slider.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public double Minimum
     {
         get { return _minimum; }
-        //  TODO1 log/db for volume use like meter.
-        // // linear Volume = (float) x / this.Width;
-        // float dbVolume = (1 - (float)x / this.Width) * MinDb;
-        // if (x <= 0)
-        //     Volume = 0;
-        // else
-        //     Volume = (float)Math.Pow(10, dbVolume / 20);
         set { _minimum = value; Rescale(); }
     }
+    double _minimum = 0.0;
 
     /// <summary>Maximum Value of the slider.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -79,17 +125,30 @@ public class VolumeControl : UserControl
         get { return _maximum; }
         set { _maximum = value; Rescale(); }
     }
+    double _maximum = 10.0;
 
-    /// <summary>The current value of the slider.</summary>
+    /// <summary>The current value of the slider. May be gain or db depending on Response.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double Value
     {
         get { return _value; }
-        set { _value = MathUtils.Constrain(value, _minimum, _maximum, _resolution); if (double.IsNaN(_resetVal)) _resetVal = value; Invalidate(); }
+        set
+        {
+            _value = MathUtils.Constrain(value, _minimum, _maximum, _resolution);
+            if (double.IsNaN(_resetVal))
+            {
+                _resetVal = value;
+            }
+            Invalidate();
+        }
     }
+    double _value = 1.0;
     #endregion
 
     #region Events
+    /// <summary>Volume changed event.</summary>
+    public event EventHandler? VolumeChanged; ///// new
+
     /// <summary>VolumeControl value changed event.</summary>
     public event EventHandler? ValueChanged;
     #endregion
@@ -123,9 +182,6 @@ public class VolumeControl : UserControl
     private void InitializeComponent()
     {
         this.SuspendLayout();
-        // 
-        // VolumeControl
-        // 
         this.Name = "VolumeControl";
         this.Size = new System.Drawing.Size(150, 30);
         this.ResumeLayout(false);
@@ -181,7 +237,31 @@ public class VolumeControl : UserControl
             pe.Graphics.DrawString(sval, Font, Brushes.Black, ClientRectangle, _format);
         }
     }
+    //protected override void OnPaint(PaintEventArgs pe) ///// new
+    //{
+    //    StringFormat format = new StringFormat();
+    //    format.LineAlignment = StringAlignment.Center;
+    //    format.Alignment = StringAlignment.Center;
+
+    //    pe.Graphics.DrawRectangle(Pens.Black, 0, 0, this.Width - 1, this.Height - 1);
+    //    double db = 20 * Math.Log10(Volume);
+    //    double percent = 1 - (db / MinDb);
+
+    //    pe.Graphics.FillRectangle(Brushes.LightGreen, 1, 1, (int)((this.Width - 2) * percent), this.Height - 2);
+    //    string dbValue = $"{db:F2} dB";
+    //    // if(Double.IsNegativeInfinity(db))
+    //    // {
+    //    //     dbValue = "-\x221e db"; // -8 dB
+    //    // }
+
+    //    pe.Graphics.DrawString(dbValue, this.Font,
+    //        Brushes.Black, this.ClientRectangle, format);
+    //    // Calling the base class OnPaint
+    //    //base.OnPaint(pe);
+    //}
     #endregion
+
+
 
     #region Mouse events
     /// <summary>
@@ -196,6 +276,15 @@ public class VolumeControl : UserControl
 
         base.OnMouseMove(e);
     }
+    //protected override void OnMouseMove(MouseEventArgs e) ///// new
+    //{
+    //    if (e.Button == MouseButtons.Left)
+    //    {
+    //        SetVolumeFromMouse(e.X);
+    //    }
+
+    //    base.OnMouseMove(e);
+    //}
 
     /// <summary>
     /// Handle dragging.
@@ -215,6 +304,12 @@ public class VolumeControl : UserControl
 
         base.OnMouseDown(e);
     }
+    //protected override void OnMouseDown(MouseEventArgs e) ///// new
+    //{
+    //    SetVolumeFromMouse(e.X);
+
+    //    base.OnMouseDown(e);
+    //}
 
     /// <summary>
     /// ommon updater.
@@ -280,9 +375,9 @@ public class ToolStripVolumeControl : ToolStripControlHost
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color DrawColor { get { return _slider.DrawColor; } set { _slider.DrawColor = value; } }
 
-    /// <summary>Per step resolution of this slider.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public double Resolution { get { return _slider.Resolution; } set { _slider.Resolution = value; } }
+    ///// <summary>Per step resolution of this slider.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    //public double Resolution { get { return _slider.Resolution; } set { _slider.Resolution = value; } }
 
     /// <summary>Minimum Value of the slider.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
