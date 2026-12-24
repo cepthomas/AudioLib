@@ -82,12 +82,12 @@ partial class TestControls
         tsfad1.AutoSize = false;
         tsfad1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         tsfad1.DrawColor = System.Drawing.Color.White;
-        tsfad1.Label = "tsfad1";
-        tsfad1.MaxValue = 10D;
-        tsfad1.MinValue = 0D;
+        tsfad1.Text = "tsfad1";
+        // tsfad1.MaxValue = 10D;
+        // tsfad1.MinValue = 0D;
         tsfad1.Name = "tsfad1";
         tsfad1.Size = new System.Drawing.Size(150, 40);
-        tsfad1.Text = "toolStripFader1";
+        // tsfad1.Text = "toolStripFader1";
         tsfad1.ToolTipText = "TT on tsfad1";
         // 
         // toolStripSeparator4
@@ -114,13 +114,13 @@ partial class TestControls
         tsmet1.AutoSize = false;
         tsmet1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         tsmet1.DrawColor = System.Drawing.Color.White;
-        tsmet1.Label = "tsmet1";
-        tsmet1.Maximum = 100D;
-        tsmet1.Minimum = 0D;
+        tsmet1.Text = "tsmet1";
+        // tsmet1.Maximum = 100D;
+        // tsmet1.Minimum = 0D;
         tsmet1.Name = "tsmet1";
         tsmet1.Response = Meter.Ballistic.Linear;
         tsmet1.Size = new System.Drawing.Size(150, 40);
-        tsmet1.Text = "toolStripVuMeter1";
+        // tsmet1.Text = "toolStripVuMeter1";
         tsmet1.ToolTipText = "TT on tsmet1";
         // 
         // toolStripSeparator5
@@ -132,10 +132,10 @@ partial class TestControls
         // 
         met1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         met1.DrawColor = System.Drawing.Color.LightGreen;
-        met1.Label = "met1";
+        met1.Text = "met1";
         met1.Location = new System.Drawing.Point(91, 81);
-        met1.Maximum = 100D;
-        met1.Minimum = 0D;
+        // met1.Maximum = 100D;
+        // met1.Minimum = 0D;
         met1.Name = "met1";
         met1.Orientation = System.Windows.Forms.Orientation.Vertical;
         met1.Response = Meter.Ballistic.Log;
@@ -167,10 +167,10 @@ partial class TestControls
         // 
         met2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         met2.DrawColor = System.Drawing.Color.LimeGreen;
-        met2.Label = "met2";
+        met2.Text = "met2";
         met2.Location = new System.Drawing.Point(188, 146);
-        met2.Maximum = 100D;
-        met2.Minimum = 0D;
+        // met2.Maximum = 100D;
+        // met2.Minimum = 0D;
         met2.Name = "met2";
         met2.Orientation = System.Windows.Forms.Orientation.Horizontal;
         met2.Response = Meter.Ballistic.Linear;
@@ -182,29 +182,27 @@ partial class TestControls
         // 
         fad2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         fad2.DrawColor = System.Drawing.Color.LightSteelBlue;
-        fad2.Label = "fad2";
+        fad2.Text = "fad2";
         fad2.Location = new System.Drawing.Point(188, 81);
-        fad2.MaxValue = 1D;
-        fad2.MinValue = 0D;
+        // fad2.MaxValue = 1D;
+        // fad2.MinValue = 0D;
         fad2.Name = "fad2";
         fad2.Orientation = System.Windows.Forms.Orientation.Horizontal;
         fad2.Size = new System.Drawing.Size(274, 46);
         fad2.TabIndex = 41;
-        fad2.Taper = Taper.Linear;
         // 
         // fad1
         // 
         fad1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         fad1.DrawColor = System.Drawing.Color.Thistle;
-        fad1.Label = "fad1";
+        fad1.Text = "fad1";
         fad1.Location = new System.Drawing.Point(13, 81);
-        fad1.MaxValue = 10D;
-        fad1.MinValue = -60D;
+        // fad1.MaxValue = 10D;
+        // fad1.MinValue = -60D;
         fad1.Name = "fad1";
         fad1.Orientation = System.Windows.Forms.Orientation.Vertical;
         fad1.Size = new System.Drawing.Size(62, 279);
         fad1.TabIndex = 42;
-        fad1.Taper = Taper.Log;
         // 
         // label1
         // 

@@ -38,19 +38,19 @@ public class Meter : UserControl
 
     /// <summary>Optional label.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Label { get; set; } = "";
+    public string Text { get; set; } = "";
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color DrawColor { get { return _brush.Color; } set { _brush.Color = value; } }
 
-    /// <summary>Minimum value. If Log type, this is in db - usually -60;</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public double Minimum { get; set; } = 0;
+    // /// <summary>Minimum value. If Log type, this is in db - usually -60;</summary>
+    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    // public double Minimum { get; set; } = 0;
 
-    /// <summary>Maximum value. If Log type, this is in db - usually +18.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public double Maximum { get; set; } = 100;
+    // /// <summary>Maximum value. If Log type, this is in db - usually +18.</summary>
+    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    // public double Maximum { get; set; } = 100;
 
     /// <summary>Meter orientation.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -156,10 +156,10 @@ public class Meter : UserControl
             pe.Graphics.FillRectangle(_brush, 0, Height - h, w, h);
         }
 
-        if (Label.Length > 0)
+        if (Text.Length > 0)
         {
             Rectangle r = new(ClientRectangle.X, ClientRectangle.Y, ClientRectangle.Width, ClientRectangle.Height / 2);
-            pe.Graphics.DrawString(Label, Font, Brushes.Black, r, _format);
+            pe.Graphics.DrawString(Text, Font, Brushes.Black, r, _format);
         }
     }
     #endregion
@@ -178,7 +178,7 @@ public class ToolStripMeter : ToolStripControlHost
     #region Properties mapped to contained control
     /// <summary>Optional label.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Label { get { return _meter.Label; } set { _meter.Label = value; } }
+    public string Text { get { return _meter.Text; } set { _meter.Text = value; } }
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -188,13 +188,13 @@ public class ToolStripMeter : ToolStripControlHost
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Response Response { get { return _meter.Response; } set { _meter.Response = value; } }
 
-    /// <summary>Minimum Value of the slider.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public double Minimum { get { return _meter.Minimum; } set { _meter.Minimum = value; } }
+    // /// <summary>Minimum Value of the slider.</summary>
+    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    // public double Minimum { get { return _meter.Minimum; } set { _meter.Minimum = value; } }
 
-    /// <summary>Maximum Value of the slider.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public double Maximum { get { return _meter.Maximum; } set { _meter.Maximum = value; } }
+    // /// <summary>Maximum Value of the slider.</summary>
+    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    // public double Maximum { get { return _meter.Maximum; } set { _meter.Maximum = value; } }
 
     /// <summary>Optional border.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
