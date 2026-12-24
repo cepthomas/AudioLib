@@ -39,6 +39,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Remove="Fader_0.cs" />
+      <Compile Remove="Fader_1.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="NAudio" Version="3.3.0" />
     </ItemGroup>
 
@@ -50,5 +55,11 @@
           <HintPath>lib\Ephemera.NBagOfUis.dll</HintPath>
         </Reference>
     </ItemGroup>
-
+<!-- 
+    <ItemGroup>
+        <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+            <_Parameter1>YourApp.UnitTests</_Parameter1>
+        </AssemblyAttribute>
+    </ItemGroup>
+ -->
 </Project>

@@ -6,7 +6,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>Abstraction based on selection mode. Does text parsing, formatting, snap.</summary>
-public interface ITranslator
+internal interface ITranslator
 {
     /// <summary>Parse formatted text.</summary>
     /// <param name="input">The text.</param>

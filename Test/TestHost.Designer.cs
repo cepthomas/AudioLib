@@ -94,7 +94,7 @@
             toolStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { btnOpen, toolStripSeparator2, btnSettings, toolStripSeparator8, toolStripLabel1, cmbSelMode, toolStripSeparator4, toolStripLabel2, cmbSnap, toolStripSeparator5, btnTest, toolStripSeparator3 });
             toolStrip1.Location = new System.Drawing.Point(0, 0);
             toolStrip1.Name = "toolStrip1";
-            toolStrip1.Size = new System.Drawing.Size(856, 28);
+            toolStrip1.Size = new System.Drawing.Size(856, 153);
             toolStrip1.TabIndex = 31;
             toolStrip1.Text = "toolStrip1";
             // 
@@ -103,13 +103,13 @@
             btnOpen.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             btnOpen.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnOpen.Name = "btnOpen";
-            btnOpen.Size = new System.Drawing.Size(57, 25);
+            btnOpen.Size = new System.Drawing.Size(57, 150);
             btnOpen.Text = "open";
             // 
             // toolStripSeparator2
             // 
             toolStripSeparator2.Name = "toolStripSeparator2";
-            toolStripSeparator2.Size = new System.Drawing.Size(6, 28);
+            toolStripSeparator2.Size = new System.Drawing.Size(6, 153);
             // 
             // btnSettings
             // 
@@ -117,18 +117,18 @@
             btnSettings.Image = (System.Drawing.Image)resources.GetObject("btnSettings.Image");
             btnSettings.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnSettings.Name = "btnSettings";
-            btnSettings.Size = new System.Drawing.Size(64, 25);
+            btnSettings.Size = new System.Drawing.Size(64, 150);
             btnSettings.Text = "settings";
             // 
             // toolStripSeparator8
             // 
             toolStripSeparator8.Name = "toolStripSeparator8";
-            toolStripSeparator8.Size = new System.Drawing.Size(6, 28);
+            toolStripSeparator8.Size = new System.Drawing.Size(6, 153);
             // 
             // toolStripLabel1
             // 
             toolStripLabel1.Name = "toolStripLabel1";
-            toolStripLabel1.Size = new System.Drawing.Size(73, 25);
+            toolStripLabel1.Size = new System.Drawing.Size(73, 150);
             toolStripLabel1.Text = "sel mode:";
             // 
             // cmbSelMode
@@ -142,36 +142,36 @@
             // toolStripSeparator4
             // 
             toolStripSeparator4.Name = "toolStripSeparator4";
-            toolStripSeparator4.Size = new System.Drawing.Size(6, 28);
+            toolStripSeparator4.Size = new System.Drawing.Size(6, 153);
             // 
             // toolStripLabel2
             // 
             toolStripLabel2.Name = "toolStripLabel2";
-            toolStripLabel2.Size = new System.Drawing.Size(43, 25);
+            toolStripLabel2.Size = new System.Drawing.Size(43, 150);
             toolStripLabel2.Text = "snap:";
             // 
             // cmbSnap
             // 
             cmbSnap.Name = "cmbSnap";
-            cmbSnap.Size = new System.Drawing.Size(75, 28);
+            cmbSnap.Size = new System.Drawing.Size(75, 153);
             // 
             // toolStripSeparator5
             // 
             toolStripSeparator5.Name = "toolStripSeparator5";
-            toolStripSeparator5.Size = new System.Drawing.Size(6, 28);
+            toolStripSeparator5.Size = new System.Drawing.Size(6, 153);
             // 
             // btnTest
             // 
             btnTest.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             btnTest.ImageTransparentColor = System.Drawing.Color.Magenta;
             btnTest.Name = "btnTest";
-            btnTest.Size = new System.Drawing.Size(53, 25);
+            btnTest.Size = new System.Drawing.Size(53, 150);
             btnTest.Text = "TODO";
             // 
             // toolStripSeparator3
             // 
             toolStripSeparator3.Name = "toolStripSeparator3";
-            toolStripSeparator3.Size = new System.Drawing.Size(6, 28);
+            toolStripSeparator3.Size = new System.Drawing.Size(6, 153);
             // 
             // btnCaps
             // 

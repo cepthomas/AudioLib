@@ -56,8 +56,20 @@ public partial class TestControls : Form
     {
         Test1();
 
+
+        fad2.VolumeChanged += (object? sender, EventArgs e) =>
+        {
+            met2.AddValue((double)fad2.Volume);
+        };
+
+        fad1.VolumeChanged += (object? sender, EventArgs e) =>
+        {
+            met1.AddValue((double)fad1.Volume);
+        };
+
         base.OnLoad(e);
     }
+
 
     readonly double MinDb = -60;
     readonly double MaxDb = +12;
@@ -81,11 +93,28 @@ public partial class TestControls : Form
         // vis range     0.0 -> 2.0     -60 -> +12  0.0 is mid
 
 
-        for (int i = (int)MinDb; i <= (int)MaxDb; i += 3)
+        for (int i = -60; i <= 10; i += 5)
         {
             var gain = DbToGain(i);
             Tell($"db:{i} -> gain:{gain}");
         }
+        //db:-60 -> gain:0.001
+        //db:-55 -> gain:0.0017782794100389228
+        //db:-50 -> gain:0.0031622776601683794
+        //db:-45 -> gain:0.005623413251903491
+        //db:-40 -> gain:0.01
+        //db:-35 -> gain:0.01778279410038923
+        //db:-30 -> gain:0.03162277660168379
+        //db:-25 -> gain:0.05623413251903491
+        //db:-20 -> gain:0.1
+        //db:-15 -> gain:0.1778279410038923
+        //db:-10 -> gain:0.31622776601683794
+        //db:-5  -> gain:0.5623413251903491
+        //db:0   -> gain:1
+        //db:5   -> gain:1.7782794100389228
+        //db:10  -> gain:3.1622776601683795
+
+        // by 3:
         //db:-60 -> gain:0.0010000000474974513
         //db:-57 -> gain:0.0014125375309959054
         //db:-54 -> gain:0.00199526222422719
@@ -112,12 +141,12 @@ public partial class TestControls : Form
         //db:9   -> gain:2.818382978439331
         //db:12  -> gain:3.981071710586548
 
-        double[] gains = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
-        foreach(var gain in gains)
-        {
-            var db = GainToDb(gain);
-            Tell($"gain:{gain} -> db:{db}");
-        }
+        //double[] gains = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
+        //foreach(var gain in gains)
+        //{
+        //    var db = GainToDb(gain);
+        //    Tell($"gain:{gain} -> db:{db}");
+        //}
         //gain:0.01 -> db:-40
         //gain:0.05 -> db:-26.020599913279625
         //gain:0.1 -> db:-20

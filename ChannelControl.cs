@@ -45,8 +45,8 @@ public partial class ChannelControl : UserControl
     [Browsable(false)]
     public double Volume
     {
-        get { return ctrlVol.Value; }
-        set { ctrlVol.Value = value; }
+        get { return fader.Volume; }
+        set { fader.Volume = value; }
     }
 
     /// <summary>Current pan.</summary>
@@ -87,14 +87,14 @@ public partial class ChannelControl : UserControl
     {
         set
         {
-            ctrlVol.DrawColor = value;
+            fader.DrawColor = value;
             panChannel.DrawColor = value;
-            ctrlMeter1.DrawColor = value;
-            ctrlMeter2.DrawColor = value;
+            meter1.DrawColor = value;
+            meter2.DrawColor = value;
         }
         get
         {
-            return ctrlVol.DrawColor;
+            return fader.DrawColor;
         }
     }
 
@@ -131,12 +131,12 @@ public partial class ChannelControl : UserControl
         //lblInfo, sldVolume, panChannel, lblSolo, lblMute,  btnFx, meter1, meter2, 
 
         // Volume slider.
-        ctrlVol.Minimum = 0.0;
-        ctrlVol.Maximum = AudioLibConfig.MaxVolume;
+//        fader.MinValue = 0.0;
+//        fader.MaxValue = AudioLibConfig.MaxVolume;
 //        ctrlVol.Resolution = AudioLibConfig.VolumeResolution;
-        ctrlVol.Label = "volume";
+        fader.Label = "volume";
         //sldVolume.ValueChanged += Volume_ValueChanged;
-        ctrlVol.BackColor = _bgo;
+        fader.BackColor = _bgo;
 
         // Pan
         panChannel.Value = 0;
@@ -160,8 +160,8 @@ public partial class ChannelControl : UserControl
         lblInfo.BackColor = _bgo;
 
         // Meters
-        ctrlMeter1.BackColor = _bgo;
-        ctrlMeter2.BackColor = _bgo;
+        meter1.BackColor = _bgo;
+        meter2.BackColor = _bgo;
 
         // Finalize the control.
         toolTip.InitialDelay = 100;

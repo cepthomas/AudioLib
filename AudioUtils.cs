@@ -9,6 +9,7 @@ using NAudio.CoreAudioApi;
 
 namespace Ephemera.AudioLib;
 
+// Common utilities. Public as they may have usefulness to clients.
 
 public class AudioUtils
 {

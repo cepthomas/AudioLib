@@ -36,13 +36,13 @@ partial class ChannelControl
         components = new System.ComponentModel.Container();
         lblInfo = new Label();
         toolTip = new ToolTip(components);
-        ctrlVol = new VolumeControl();
+        fader = new Fader();
         panChannel = new Panner();
         lblSolo = new Label();
         lblMute = new Label();
         btnFx = new Button();
-        ctrlMeter1 = new VolumeMeter();
-        ctrlMeter2 = new VolumeMeter();
+        meter1 = new Meter();
+        meter2 = new Meter();
         SuspendLayout();
         // 
         // lblInfo
@@ -56,11 +56,11 @@ partial class ChannelControl
         // 
         // ctrlVol
         // 
-        ctrlVol.BorderStyle = BorderStyle.FixedSingle;
-        ctrlVol.Location = new System.Drawing.Point(75, 27);
-        ctrlVol.Name = "ctrlVol";
-        ctrlVol.Size = new System.Drawing.Size(78, 34);
-        ctrlVol.TabIndex = 2;
+        fader.BorderStyle = BorderStyle.FixedSingle;
+        fader.Location = new System.Drawing.Point(75, 27);
+        fader.Name = "ctrlVol";
+        fader.Size = new System.Drawing.Size(78, 34);
+        fader.TabIndex = 2;
         // 
         // panChannel
         // 
@@ -98,33 +98,33 @@ partial class ChannelControl
         btnFx.Text = "FX";
         btnFx.UseVisualStyleBackColor = true;
         // 
-        // ctrlMeter1
+        // meter1
         // 
-        ctrlMeter1.BorderStyle = BorderStyle.FixedSingle;
-        ctrlMeter1.Location = new System.Drawing.Point(233, 0);
-        ctrlMeter1.Name = "ctrlMeter1";
-        ctrlMeter1.Size = new System.Drawing.Size(20, 61);
-        ctrlMeter1.TabIndex = 7;
+        meter1.BorderStyle = BorderStyle.FixedSingle;
+        meter1.Location = new System.Drawing.Point(233, 0);
+        meter1.Name = "meter1";
+        meter1.Size = new System.Drawing.Size(20, 61);
+        meter1.TabIndex = 7;
         // 
-        // ctrlMeter2
+        // meter2
         // 
-        ctrlMeter2.BorderStyle = BorderStyle.FixedSingle;
-        ctrlMeter2.Location = new System.Drawing.Point(259, 0);
-        ctrlMeter2.Name = "ctrlMeter2";
-        ctrlMeter2.Size = new System.Drawing.Size(20, 61);
-        ctrlMeter2.TabIndex = 8;
+        meter2.BorderStyle = BorderStyle.FixedSingle;
+        meter2.Location = new System.Drawing.Point(259, 0);
+        meter2.Name = "meter2";
+        meter2.Size = new System.Drawing.Size(20, 61);
+        meter2.TabIndex = 8;
         // 
         // ChannelControl
         // 
         AutoScaleDimensions = new System.Drawing.SizeF(8F, 19F);
         AutoScaleMode = AutoScaleMode.Font;
-        Controls.Add(ctrlMeter2);
-        Controls.Add(ctrlMeter1);
+        Controls.Add(meter2);
+        Controls.Add(meter1);
         Controls.Add(btnFx);
         Controls.Add(lblMute);
         Controls.Add(lblSolo);
         Controls.Add(panChannel);
-        Controls.Add(ctrlVol);
+        Controls.Add(fader);
         Controls.Add(lblInfo);
         Name = "ChannelControl";
         Size = new System.Drawing.Size(284, 65);
@@ -135,11 +135,11 @@ partial class ChannelControl
 
     private System.Windows.Forms.Label lblInfo;
     private System.Windows.Forms.ToolTip toolTip;
-    private VolumeControl ctrlVol;
+    private Fader fader;
     private Panner panChannel;
     private System.Windows.Forms.Label lblSolo;
     private System.Windows.Forms.Label lblMute;
     private Button btnFx;
-    private VolumeMeter ctrlMeter1;
-    private VolumeMeter ctrlMeter2;
+    private Meter meter1;
+    private Meter meter2;
 }

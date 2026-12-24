@@ -15,6 +15,11 @@ class Program
         Application.SetHighDpiMode(HighDpiMode.SystemAware);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (sender, e) => { HandleException(e.Exception, "UI Thread Exception"); };
+        AppDomain.CurrentDomain.UnhandledException += (sender, e) => { HandleException((Exception)e.ExceptionObject, "Background Thread Exception"); };
+
         //Application.Run(new TestHost());
         Application.Run(new TestControls());
 
@@ -24,4 +29,11 @@ class Program
         //runner.RunSuites(torun);
         ////runner.Context.OutputLines.ForEach(l => Console.WriteLine(l));
     }
+
+    static void HandleException(Exception ex, string type)
+    {
+        MessageBox.Show(ex.ToString(), type);
+        Environment.Exit(1);
+    }
+
 }

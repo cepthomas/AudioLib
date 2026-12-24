@@ -8,12 +8,12 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-/// <summary>Implements a volume meter. TODO1 averaging, damping, peak/hold. For now, simple average.</summary>
-public class VolumeMeter : UserControl
-{
-    /// <summary>Transfer curve.</summary>
-    public enum Ballistic { Linear, Log, Vu, Ppm }
+/// <summary>Transfer shape.</summary>
+public enum Response { Linear, Log, Vu, Ppm }
 
+/// <summary>Implements a volume meter. TODO1 averaging, damping, peak/hold. For now, simple average.</summary>
+public class Meter : UserControl
+{
     #region Fields
     /// <summary>Storage.</summary>
     readonly double[] _buff = [];
@@ -34,7 +34,7 @@ public class VolumeMeter : UserControl
     #region Properties
     /// <summary>How the meter responds.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Ballistic Response { get; set; } = Ballistic.Linear;
+    public Response Response { get; set; } = Response.Linear;
 
     /// <summary>Optional label.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -61,7 +61,7 @@ public class VolumeMeter : UserControl
     /// <summary>
     /// Basic volume meter.
     /// </summary>
-    public VolumeMeter()
+    public Meter()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
         InitializeComponent();
@@ -114,7 +114,7 @@ public class VolumeMeter : UserControl
         // Sometimes when minimize, samples can be set to 0.
         if (_buff.Length != 0)
         {
-            double newval = Response == Ballistic.Log ? 20 * Math.Log10(val) : val;
+            double newval = Response == Response.Log ? 20 * Math.Log10(val) : val;
 
             // Store the new value in the ring buffer.
             _buffIndex++;
@@ -168,11 +168,11 @@ public class VolumeMeter : UserControl
 
 /// <summary>Simple toolstrip container for the meter.</summary>
 [ToolStripItemDesignerAvailability(ToolStripItemDesignerAvailability.ToolStrip | ToolStripItemDesignerAvailability.StatusStrip)]
-public class ToolStripVolumeMeter : ToolStripControlHost
+public class ToolStripMeter : ToolStripControlHost
 {
     #region Fields
     /// <summary>Contained control.</summary>
-    readonly VolumeMeter _meter;
+    readonly Meter _meter;
     #endregion
 
     #region Properties mapped to contained control
@@ -186,7 +186,7 @@ public class ToolStripVolumeMeter : ToolStripControlHost
 
     /// <summary>How the meter responds.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public VolumeMeter.Ballistic Response { get { return _meter.Response; } set { _meter.Response = value; } }
+    public Response Response { get { return _meter.Response; } set { _meter.Response = value; } }
 
     /// <summary>Minimum Value of the slider.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -204,9 +204,9 @@ public class ToolStripVolumeMeter : ToolStripControlHost
     /// <summary>
     /// Make one.
     /// </summary>
-    public ToolStripVolumeMeter() : base(new VolumeMeter())
+    public ToolStripMeter() : base(new Meter())
     {
-        _meter = (VolumeMeter)Control;
+        _meter = (Meter)Control;
         AutoSize = false;
         Width = _meter.Width;
         _meter.Orientation = Orientation.Horizontal;
