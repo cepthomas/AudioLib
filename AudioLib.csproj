@@ -42,6 +42,7 @@
       <Compile Remove="Fader_0.cs" />
       <Compile Remove="Fader_1.cs" />
       <Compile Remove="Fader_2_w_linear.cs" />
+      <Compile Remove="Fader_3.cs" />
     </ItemGroup>
 
     <ItemGroup>

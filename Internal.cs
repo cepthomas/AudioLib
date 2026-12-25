@@ -14,7 +14,7 @@ internal static class Translator
     /// <summary>Make me a translator.</summary>
     /// <param name="mode">Which flavor.</param>
     /// <returns>New translator.</returns>
-    public static ITranslator Create(WaveSelectionMode mode)
+    internal static ITranslator Create(WaveSelectionMode mode)
     {
         return mode switch
         {
@@ -32,21 +32,21 @@ internal static class Translator
 /// </summary>
 internal static class VolumeOps
 {
-    public const float MIN_DB = -60.0f;
-    public const float MAX_DB = +10.0f;
+    internal const float MIN_DB = -60.0f;
+    internal const float MAX_DB = +10.0f;
 
-    public const float MIN_LIN = 0.0f;
-    public const float MAX_LIN = 3.0f;
+    internal const float MIN_LIN = 0.0f;
+    internal const float MAX_LIN = 3.0f;
 
     /// <summary>Converts a slider position in dB to the linear gain.</summary>
-    public static float DbToVolume(float db)
+    internal static float DbToVolume(float db)
     {
         db = MathUtils.Constrain(db, MIN_DB, MAX_DB);
         return (float)Math.Pow(10.0f, db / 20.0f);
     }
 
     /// <summary>Inverse of DbToVolume().</summary>
-    public static float VolumeToDb(float vol)
+    internal static float VolumeToDb(float vol)
     {
         var db = (float)Math.Log10(vol) * 20.0;
         db = MathUtils.Constrain(db, MIN_DB, MAX_DB);
@@ -54,7 +54,7 @@ internal static class VolumeOps
     }
 
     /// <summary>The volume readout ("-12.0 dB", or "Mute" at the bottom of the range).</summary>
-    public static string FormatDb(float db)
+    internal static string FormatDb(float db)
     {
         return db <= MIN_DB ? "Mute" : $"{db:F2} dB";
     }

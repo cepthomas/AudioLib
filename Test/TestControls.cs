@@ -30,6 +30,7 @@ public partial class TestControls : Form
         // -1 -> 1
         pan1.ValueChanged += (_, __) => met1.AddValue(pan1.Value * 50.0f + 50.0f);
 
+        tsfad1.VolumeChanged += (_, __) => tsmet1.AddValue(tsfad1.Volume);
 
         // sl1 0 -> 100
         //slider1.ValueChanged += (_, __) => meterLinear.AddValue(slider1.Value);

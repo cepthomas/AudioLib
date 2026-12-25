@@ -178,7 +178,7 @@ public class ToolStripMeter : ToolStripControlHost
     #region Properties mapped to contained control
     /// <summary>Optional label.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Text { get { return _meter.Text; } set { _meter.Text = value; } }
+    public override string? Text { get { return _meter.Text; } set { _meter.Text = value; } }
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]

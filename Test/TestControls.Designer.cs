@@ -81,13 +81,10 @@ partial class TestControls
         tsfad1.AccessibleName = "toolStripFader1";
         tsfad1.AutoSize = false;
         tsfad1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        tsfad1.DrawColor = System.Drawing.Color.White;
+        tsfad1.DrawColor = System.Drawing.Color.LightGoldenrodYellow;
         tsfad1.Text = "tsfad1";
-        // tsfad1.MaxValue = 10D;
-        // tsfad1.MinValue = 0D;
         tsfad1.Name = "tsfad1";
         tsfad1.Size = new System.Drawing.Size(150, 40);
-        // tsfad1.Text = "toolStripFader1";
         tsfad1.ToolTipText = "TT on tsfad1";
         // 
         // toolStripSeparator4
@@ -113,15 +110,11 @@ partial class TestControls
         // 
         tsmet1.AutoSize = false;
         tsmet1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        tsmet1.DrawColor = System.Drawing.Color.White;
+        tsmet1.DrawColor = System.Drawing.Color.LightSteelBlue;
         tsmet1.Text = "tsmet1";
-        // tsmet1.Maximum = 100D;
-        // tsmet1.Minimum = 0D;
         tsmet1.Name = "tsmet1";
         tsmet1.Response = Response.Linear;
         tsmet1.Size = new System.Drawing.Size(150, 40);
-        // tsmet1.Text = "toolStripVuMeter1";
-        tsmet1.ToolTipText = "TT on tsmet1";
         // 
         // toolStripSeparator5
         // 
@@ -134,14 +127,11 @@ partial class TestControls
         met1.DrawColor = System.Drawing.Color.LightGreen;
         met1.Text = "met1";
         met1.Location = new System.Drawing.Point(91, 81);
-        // met1.Maximum = 100D;
-        // met1.Minimum = 0D;
         met1.Name = "met1";
         met1.Orientation = System.Windows.Forms.Orientation.Vertical;
         met1.Response = Response.Log;
         met1.Size = new System.Drawing.Size(58, 278);
         met1.TabIndex = 27;
-        toolTip1.SetToolTip(met1, "TT on met1");
         // 
         // pan1
         // 
@@ -153,7 +143,6 @@ partial class TestControls
         pan1.Name = "pan1";
         pan1.Size = new System.Drawing.Size(143, 46);
         pan1.TabIndex = 30;
-        toolTip1.SetToolTip(pan1, "TT on pan1");
         // 
         // btnYo
         // 
@@ -169,14 +158,11 @@ partial class TestControls
         met2.DrawColor = System.Drawing.Color.LimeGreen;
         met2.Text = "met2";
         met2.Location = new System.Drawing.Point(188, 146);
-        // met2.Maximum = 100D;
-        // met2.Minimum = 0D;
         met2.Name = "met2";
         met2.Orientation = System.Windows.Forms.Orientation.Horizontal;
         met2.Response = Response.Linear;
         met2.Size = new System.Drawing.Size(274, 44);
         met2.TabIndex = 40;
-        toolTip1.SetToolTip(met2, "TT on met2");
         // 
         // fad2
         // 
@@ -184,8 +170,6 @@ partial class TestControls
         fad2.DrawColor = System.Drawing.Color.LightSteelBlue;
         fad2.Text = "fad2";
         fad2.Location = new System.Drawing.Point(188, 81);
-        // fad2.MaxValue = 1D;
-        // fad2.MinValue = 0D;
         fad2.Name = "fad2";
         fad2.Orientation = System.Windows.Forms.Orientation.Horizontal;
         fad2.Size = new System.Drawing.Size(274, 46);
@@ -197,8 +181,6 @@ partial class TestControls
         fad1.DrawColor = System.Drawing.Color.Thistle;
         fad1.Text = "fad1";
         fad1.Location = new System.Drawing.Point(13, 81);
-        // fad1.MaxValue = 10D;
-        // fad1.MinValue = -60D;
         fad1.Name = "fad1";
         fad1.Orientation = System.Windows.Forms.Orientation.Vertical;
         fad1.Size = new System.Drawing.Size(62, 279);
