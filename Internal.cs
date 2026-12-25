@@ -32,30 +32,30 @@ internal static class Translator
 /// </summary>
 internal static class VolumeOps
 {
-    public const double MIN_VOLUME_DB = -60;
-    public const double MAX_VOLUME_DB = +10;
+    public const float MIN_DB = -60.0f;
+    public const float MAX_DB = +10.0f;
 
-    public const double MIN_VOLUME_LIN = 0.0;
-    public const double MAX_VOLUME_LIN = 3.0;
+    public const float MIN_LIN = 0.0f;
+    public const float MAX_LIN = 3.0f;
 
     /// <summary>Converts a slider position in dB to the linear gain.</summary>
-    public static double DbToVolume(double db)
+    public static float DbToVolume(float db)
     {
-        db = MathUtils.Constrain(db, MIN_VOLUME_DB, MAX_VOLUME_DB);
-        return Math.Pow(10.0, db / 20.0);
+        db = MathUtils.Constrain(db, MIN_DB, MAX_DB);
+        return (float)Math.Pow(10.0f, db / 20.0f);
     }
 
     /// <summary>Inverse of DbToVolume().</summary>
-    public static double VolumeToDb(double vol)
+    public static float VolumeToDb(float vol)
     {
-        var db = Math.Log10(vol) * 20.0;
-        db = MathUtils.Constrain(db, MIN_VOLUME_DB, MAX_VOLUME_DB);
-        return db;
+        var db = (float)Math.Log10(vol) * 20.0;
+        db = MathUtils.Constrain(db, MIN_DB, MAX_DB);
+        return (float)db;
     }
 
     /// <summary>The volume readout ("-12.0 dB", or "Mute" at the bottom of the range).</summary>
-    public static string FormatDb(double db)
+    public static string FormatDb(float db)
     {
-        return db <= MIN_VOLUME_DB ? "Mute" : $"{db:F2} dB";
+        return db <= MIN_DB ? "Mute" : $"{db:F2} dB";
     }
 }

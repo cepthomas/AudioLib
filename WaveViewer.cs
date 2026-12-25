@@ -67,7 +67,8 @@ public class WaveViewer : UserControl
     #endregion
 
     #region Constants
-    // TODO could be client configurable.
+    /// <summary>Gain limit.</summary>
+    const float GAIN_MAX = 5.0f;
 
     /// <summary>Y gain adjustment multiplier.</summary>
     const float GAIN_INCREMENT = 0.05f;
@@ -281,7 +282,7 @@ public class WaveViewer : UserControl
             case Keys.Shift: // Y gain
                 {
                     _gain += up ? GAIN_INCREMENT : -GAIN_INCREMENT;
-                    _gain = (float)MathUtils.Constrain(_gain, 0.0, AudioLibConfig.MaxGain);
+                    _gain = MathUtils.Constrain(_gain, 0.0f, GAIN_MAX);
                     StateChange?.Invoke(this, new() { Value =  Gain = _gain });
                     Invalidate();
                 }

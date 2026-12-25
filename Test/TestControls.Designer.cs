@@ -118,7 +118,7 @@ partial class TestControls
         // tsmet1.Maximum = 100D;
         // tsmet1.Minimum = 0D;
         tsmet1.Name = "tsmet1";
-        tsmet1.Response = Meter.Ballistic.Linear;
+        tsmet1.Response = Response.Linear;
         tsmet1.Size = new System.Drawing.Size(150, 40);
         // tsmet1.Text = "toolStripVuMeter1";
         tsmet1.ToolTipText = "TT on tsmet1";
@@ -138,7 +138,7 @@ partial class TestControls
         // met1.Minimum = 0D;
         met1.Name = "met1";
         met1.Orientation = System.Windows.Forms.Orientation.Vertical;
-        met1.Response = Meter.Ballistic.Log;
+        met1.Response = Response.Log;
         met1.Size = new System.Drawing.Size(58, 278);
         met1.TabIndex = 27;
         toolTip1.SetToolTip(met1, "TT on met1");
@@ -173,7 +173,7 @@ partial class TestControls
         // met2.Minimum = 0D;
         met2.Name = "met2";
         met2.Orientation = System.Windows.Forms.Orientation.Horizontal;
-        met2.Response = Meter.Ballistic.Linear;
+        met2.Response = Response.Linear;
         met2.Size = new System.Drawing.Size(274, 44);
         met2.TabIndex = 40;
         toolTip1.SetToolTip(met2, "TT on met2");

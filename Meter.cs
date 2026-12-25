@@ -16,7 +16,7 @@ public class Meter : UserControl
 {
     #region Fields
     /// <summary>Storage.</summary>
-    readonly double[] _buff = [];
+    readonly float[] _buff = [];
 
     /// <summary>Storage.</summary>
     int _buffIndex = 0;
@@ -36,9 +36,9 @@ public class Meter : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Response Response { get; set; } = Response.Linear;
 
-    /// <summary>Optional label.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Text { get; set; } = "";
+    ///// <summary>Optional label.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    //public string Text { get; set; } = "";
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -46,11 +46,11 @@ public class Meter : UserControl
 
     // /// <summary>Minimum value. If Log type, this is in db - usually -60;</summary>
     // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public double Minimum { get; set; } = 0;
+    // public float Minimum { get; set; } = 0;
 
     // /// <summary>Maximum value. If Log type, this is in db - usually +18.</summary>
     // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public double Maximum { get; set; } = 100;
+    // public float Maximum { get; set; } = 100;
 
     /// <summary>Meter orientation.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -68,10 +68,10 @@ public class Meter : UserControl
         Name = "VuMeter";
 
         int buffSize = 16;
-        _buff = new double[buffSize];
+        _buff = new float[buffSize];
         for (int i = 0; i < buffSize; i++)
         {
-            _buff[i] = Minimum;
+            _buff[i] = VolumeOps.MIN_DB;// Minimum;
         }
         _buffIndex = 0;
 
@@ -109,17 +109,17 @@ public class Meter : UserControl
     /// Add a new data point. Note: should be in the 100 msec update range.
     /// </summary>
     /// <param name="val"></param>
-    public void AddValue(double val)
+    public void AddValue(float val)
     {
         // Sometimes when minimize, samples can be set to 0.
         if (_buff.Length != 0)
         {
-            double newval = Response == Response.Log ? 20 * Math.Log10(val) : val;
+            float newval = Response == Response.Log ? 20.0f * VolumeOps.VolumeToDb(val) : val;
 
             // Store the new value in the ring buffer.
             _buffIndex++;
             _buffIndex %= _buff.Length;
-            _buff[_buffIndex] = MathUtils.Constrain(newval, Minimum, Maximum);
+            _buff[_buffIndex] = newval; // MathUtils.Constrain(newval, Minimum, Maximum);
 
             Invalidate();
         }
@@ -135,13 +135,13 @@ public class Meter : UserControl
         pe.Graphics.Clear(BackColor);
 
         // Draw data.
-        double sum = 0;
+        float sum = 0;
 
         for (int i = 0; i < _buff.Length; i++)
         {
             sum += Math.Abs(_buff[i]);
         }
-        double percent = (sum / _buff.Length - Minimum) / (Maximum - Minimum);
+        float percent = (sum / _buff.Length - VolumeOps.MIN_DB) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
 
         if (Orientation == Orientation.Horizontal)
         {
@@ -190,11 +190,11 @@ public class ToolStripMeter : ToolStripControlHost
 
     // /// <summary>Minimum Value of the slider.</summary>
     // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public double Minimum { get { return _meter.Minimum; } set { _meter.Minimum = value; } }
+    // public float Minimum { get { return _meter.Minimum; } set { _meter.Minimum = value; } }
 
     // /// <summary>Maximum Value of the slider.</summary>
     // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public double Maximum { get { return _meter.Maximum; } set { _meter.Maximum = value; } }
+    // public float Maximum { get { return _meter.Maximum; } set { _meter.Maximum = value; } }
 
     /// <summary>Optional border.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -216,5 +216,5 @@ public class ToolStripMeter : ToolStripControlHost
     /// Add a new data point. Note: should be in the 100 msec update range.
     /// </summary>
     /// <param name="val"></param>
-    public void AddValue(double val) { _meter.AddValue(val); }
+    public void AddValue(float val) { _meter.AddValue(val); }
 }

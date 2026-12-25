@@ -28,7 +28,7 @@ public partial class TestControls : Form
         tsBtn.Image = bmp;
 
         // -1 -> 1
-        pan1.ValueChanged += (_, __) => met1.AddValue(pan1.Value * 50.0 + 50.0);
+        pan1.ValueChanged += (_, __) => met1.AddValue(pan1.Value * 50.0f + 50.0f);
 
 
         // sl1 0 -> 100
@@ -59,20 +59,20 @@ public partial class TestControls : Form
 
         fad2.VolumeChanged += (object? sender, EventArgs e) =>
         {
-            met2.AddValue((double)fad2.Volume);
+            met2.AddValue(fad2.Volume);
         };
 
         fad1.VolumeChanged += (object? sender, EventArgs e) =>
         {
-            met1.AddValue((double)fad1.Volume);
+            met1.AddValue(fad1.Volume);
         };
 
         base.OnLoad(e);
     }
 
 
-    readonly double MinDb = -60;
-    readonly double MaxDb = +12;
+    readonly float MinDb = -60f;
+    readonly float MaxDb = +12f;
 
     void Test1()
     {
@@ -95,86 +95,85 @@ public partial class TestControls : Form
 
         for (int i = -60; i <= 10; i += 5)
         {
-            var gain = DbToGain(i);
-            Tell($"db:{i} -> gain:{gain}");
+            var val = DbToVol(i);
+            Tell($"db:{i} -> val:{val}");
         }
-        //db:-60 -> gain:0.001
-        //db:-55 -> gain:0.0017782794100389228
-        //db:-50 -> gain:0.0031622776601683794
-        //db:-45 -> gain:0.005623413251903491
-        //db:-40 -> gain:0.01
-        //db:-35 -> gain:0.01778279410038923
-        //db:-30 -> gain:0.03162277660168379
-        //db:-25 -> gain:0.05623413251903491
-        //db:-20 -> gain:0.1
-        //db:-15 -> gain:0.1778279410038923
-        //db:-10 -> gain:0.31622776601683794
-        //db:-5  -> gain:0.5623413251903491
-        //db:0   -> gain:1
-        //db:5   -> gain:1.7782794100389228
-        //db:10  -> gain:3.1622776601683795
+        //db:-60 -> val:0.001
+        //db:-55 -> val:0.0017782794100389228
+        //db:-50 -> val:0.0031622776601683794
+        //db:-45 -> val:0.005623413251903491
+        //db:-40 -> val:0.01
+        //db:-35 -> val:0.01778279410038923
+        //db:-30 -> val:0.03162277660168379
+        //db:-25 -> val:0.05623413251903491
+        //db:-20 -> val:0.1
+        //db:-15 -> val:0.1778279410038923
+        //db:-10 -> val:0.31622776601683794
+        //db:-5  -> val:0.5623413251903491
+        //db:0   -> val:1
+        //db:5   -> val:1.7782794100389228
+        //db:10  -> val:3.1622776601683795
 
         // by 3:
-        //db:-60 -> gain:0.0010000000474974513
-        //db:-57 -> gain:0.0014125375309959054
-        //db:-54 -> gain:0.00199526222422719
-        //db:-51 -> gain:0.0028183830436319113
-        //db:-48 -> gain:0.003981071524322033
-        //db:-45 -> gain:0.005623413249850273
-        //db:-42 -> gain:0.007943281903862953
-        //db:-39 -> gain:0.011220184154808521
-        //db:-36 -> gain:0.015848932787775993
-        //db:-33 -> gain:0.02238721214234829
-        //db:-30 -> gain:0.03162277489900589
-        //db:-27 -> gain:0.04466835781931877
-        //db:-24 -> gain:0.06309573352336884
-        //db:-21 -> gain:0.08912509679794312
-        //db:-18 -> gain:0.1258925348520279
-        //db:-15 -> gain:0.17782793939113617
-        //db:-12 -> gain:0.25118863582611084
-        //db:-9  -> gain:0.3548133969306946
-        //db:-6  -> gain:0.5011872053146362
-        //db:-3  -> gain:0.7079457640647888
-        //db:0   -> gain:1
-        //db:3   -> gain:1.4125375747680664
-        //db:6   -> gain:1.9952622652053833
-        //db:9   -> gain:2.818382978439331
-        //db:12  -> gain:3.981071710586548
+        //db:-60 -> val:0.0010000000474974513
+        //db:-57 -> val:0.0014125375309959054
+        //db:-54 -> val:0.00199526222422719
+        //db:-51 -> val:0.0028183830436319113
+        //db:-48 -> val:0.003981071524322033
+        //db:-45 -> val:0.005623413249850273
+        //db:-42 -> val:0.007943281903862953
+        //db:-39 -> val:0.011220184154808521
+        //db:-36 -> val:0.015848932787775993
+        //db:-33 -> val:0.02238721214234829
+        //db:-30 -> val:0.03162277489900589
+        //db:-27 -> val:0.04466835781931877
+        //db:-24 -> val:0.06309573352336884
+        //db:-21 -> val:0.08912509679794312
+        //db:-18 -> val:0.1258925348520279
+        //db:-15 -> val:0.17782793939113617
+        //db:-12 -> val:0.25118863582611084
+        //db:-9  -> val:0.3548133969306946
+        //db:-6  -> val:0.5011872053146362
+        //db:-3  -> val:0.7079457640647888
+        //db:0   -> val:1
+        //db:3   -> val:1.4125375747680664
+        //db:6   -> val:1.9952622652053833
+        //db:9   -> val:2.818382978439331
+        //db:12  -> val:3.981071710586548
 
-        //double[] gains = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
-        //foreach(var gain in gains)
+        //float[] vals = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
+        //foreach(var val in vals)
         //{
-        //    var db = GainToDb(gain);
-        //    Tell($"gain:{gain} -> db:{db}");
+        //    var db = VolToDb(val);
+        //    Tell($"val:{val} -> db:{db}");
         //}
-        //gain:0.01 -> db:-40
-        //gain:0.05 -> db:-26.020599913279625
-        //gain:0.1 -> db:-20
-        //gain:0.5 -> db:-6.020599913279624
-        //gain:1 -> db:0
-        //gain:1.5 -> db:3.5218251811136247
-        //gain:2 -> db:6.020599913279624
-        //gain:2.5 -> db:7.958800173440752
-        //gain:3 -> db:9.542425094393248
-        //gain:4 -> db:12.041199826559248
+        //val:0.01 -> db:-40
+        //val:0.05 -> db:-26.020599913279625
+        //val:0.1 -> db:-20
+        //val:0.5 -> db:-6.020599913279624
+        //val:1 -> db:0
+        //val:1.5 -> db:3.5218251811136247
+        //val:2 -> db:6.020599913279624
+        //val:2.5 -> db:7.958800173440752
+        //val:3 -> db:9.542425094393248
+        //val:4 -> db:12.041199826559248
     }
 
-    double DbToGain(double db)
+    float DbToVol(float db)
     {
-        var gain = Math.Pow(10.0, db / 20.0);
+        var gain = (float)Math.Pow(10.0, db / 20.0);
         return gain;
     }
 
-    double GainToDb(double gain)
+    float VolToDb(float gain)
     {
         // 2^e = 8 -> e = log2(8) = 3
         // 10^e = 1000 -> e = log10(1000) = 3
-        var db = Math.Log10(gain) * 20.0;
+        var db = (float)Math.Log10(gain) * 20.0f;
         return db;
     }
 
-
-    double PosToDb(double pos)
+    float PosToDb(float pos)
     {
         // pos is 0 -> 100
         // 0 -> -60  100 -> +12  50 -> 0db
@@ -183,10 +182,10 @@ public partial class TestControls : Form
         // linear Volume = (float) x / Width;
 
         var range = MaxDb - MinDb;
-        double dbVolume = pos / Width * range + MinDb;
-       // double dbVolume = (1 - (100 - pos) / Width) * MinDb;
+        float dbVolume = pos / Width * range + MinDb;
+       // float dbVolume = (1 - (100 - pos) / Width) * MinDb;
 
-        var db = Math.Pow(10, dbVolume / 20);
+        var db = (float)Math.Pow(10, dbVolume / 20.0f);
 
         return db;
     }

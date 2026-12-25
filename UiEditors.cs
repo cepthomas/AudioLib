@@ -4,10 +4,10 @@ using System.ComponentModel;
 using System.Drawing.Design;
 using System.Windows.Forms.Design;
 using System.Windows.Forms;
-using NAudio.Wave;
-using Ephemera.NBagOfTricks;
-using NAudio.CoreAudioApi;
 using System.Linq;
+using NAudio.Wave;
+using NAudio.CoreAudioApi;
+using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 

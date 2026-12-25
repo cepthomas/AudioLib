@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.DirectoryServices;
 using System.Drawing;
 using System.Net;
 using System.Windows.Forms;
@@ -19,6 +20,8 @@ public class Fader : UserControl
 {
     // TODO1 AudioLibConfig.MaxVolume??
 
+    readonly ToolTip toolTip = new();// components);
+
     #region Fields
     /// <summary>The brush.</summary>
     readonly SolidBrush _brush = new(Color.White);
@@ -26,11 +29,14 @@ public class Fader : UserControl
     /// <summary>For drawing text.</summary>
     readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
 
-    double _volume = 0.0; // safe value. unity is 1.0.
+    //float _volume = 1.0f;
+
+    /// <summary>Current value/position of the fader.</summary>
+    float _value = 0.0f;
 
     /// <summary>In motion.</summary>
     bool _dragging = false;
-    Point _lastMouse = new();
+    Point _mousePos = new();
     #endregion
 
     #region Properties
@@ -39,9 +45,9 @@ public class Fader : UserControl
     // [DefaultValue(Taper.Log)]
     // public Taper Taper { get; set; } = Taper.Log;
 
-    /// <summary>Optional label.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Text { get; set; } = "";
+    ///// <summary>Optional label.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    //public string Text { get; set; } = "";
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -54,23 +60,23 @@ public class Fader : UserControl
 
     ///// <summary>Minimum Value of the slider. Units depend on Taper.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    //[DefaultValue(VolumeOps.MIN_VOLUME_DB)]
-    //public double MinValue { get; set; } = VolumeOps.MIN_VOLUME_DB;
+    //[DefaultValue(VolumeOps.MIN_DB)]
+    //public float MinValue { get; set; } = VolumeOps.MIN_DB;
 
     ///// <summary>Maximum Value of the slider.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    //[DefaultValue(VolumeOps.MAX_VOLUME_DB)]
-    //public double MaxValue = VolumeOps.MAX_VOLUME_DB;
+    //[DefaultValue(VolumeOps.MAX_DB)]
+    //public float MaxValue = VolumeOps.MAX_DB;
 
     // /// <summary>The current value.</summary>
     // [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     // [DefaultValue(0.0)]
-    // public double Value { get; private set; } = 0.0;
+    // public float Value { get; private set; } = 0.0;
 
     /// <summary>The current volume aka gain.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     [DefaultValue(0.0)]
-    public double Volume { get { return _volume; } }
+    public float Volume { get { return VolumeOps.DbToVolume(_value); } }
     // {
     //     get
     //     {
@@ -103,6 +109,8 @@ public class Fader : UserControl
     public Fader()
     {
         SetStyle(ControlStyles.DoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
+
+        toolTip.SetToolTip(this, "WooHoo!!!");
     }
 
     /// <summary>
@@ -135,7 +143,7 @@ public class Fader : UserControl
     // /// </summary>
     // /// <param name="log"></param>
     // /// <returns></returns>
-    // double LogToLinear(double log)
+    // float LogToLinear(float log)
     // {
     //     var val = Math.Pow(10.0, log / 20.0);
     //     return val;
@@ -146,7 +154,7 @@ public class Fader : UserControl
     // /// </summary>
     // /// <param name="lin"></param>
     // /// <returns></returns>
-    // double LinearToLog(double lin)
+    // float LinearToLog(float lin)
     // {
     //     var val = Math.Log10(lin) * 20.0;
     //     return val;
@@ -163,10 +171,10 @@ public class Fader : UserControl
         pe.Graphics.Clear(BackColor);
 
         // Draw the bar.  //////////// consider Taper too!
-        //var pct = Value / VolumeOps.MAX_VOLUME_DB;
+        //var pct = Value / VolumeOps.MAX_DB;
 
-        double db = VolumeOps.VolumeToDb(Volume);
-        double percent = 1 - (db / VolumeOps.MIN_VOLUME_DB); // -infinity?? "-\x221e db"
+        float db = VolumeOps.VolumeToDb(Volume);
+        float percent = 1 - (db / VolumeOps.MIN_DB); // -infinity?? "-\x221e db"
 
         // x y w h
         var cr = ClientRectangle;
@@ -194,13 +202,27 @@ public class Fader : UserControl
     #endregion
 
     #region User input events
+
+    // dblclk - vol -> 1.0f == val -> 0.0db
+    // move+down - adjust val +- mouse delta
+    // hover - current val tooltip
+
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+
+
+        base.OnMouseDoubleClick(e);
+    }
+
+
+
     /// <summary>
     /// Handle dragging.
     /// </summary>
     /// <param name="e"></param>
     protected override void OnMouseDown(MouseEventArgs e)
     {
-        _lastMouse = e.Location;
+        _mousePos = e.Location;
 
         // if (sliderRectangle.Contains(e.X, e.Y))
         // {
@@ -208,18 +230,18 @@ public class Fader : UserControl
         //     dragY = e.Y - sliderRectangle.Y;
         // }
 
-        switch (e.Button)
-        {
-            case MouseButtons.Left:
-                _dragging = true;
-                SetValueFromMouse(e);
-                break;
+        //switch (e.Button)
+        //{
+        //    case MouseButtons.Left:
+        //        _dragging = true;
+        //        SetValueFromMouse(e);
+        //        break;
 
-            case MouseButtons.Right:
-                // reset??
-                Volume = 0.5;
-                break;
-        }
+        //    case MouseButtons.Right:
+        //        // reset??
+        //        Volume = 0.5;
+        //        break;
+        //}
 
         base.OnMouseDown(e);
     }
@@ -230,7 +252,7 @@ public class Fader : UserControl
     protected override void OnMouseUp(MouseEventArgs e)
     {
         _dragging = false;
-        _lastMouse = new();
+        _mousePos = new();
 
         base.OnMouseUp(e);
     }
@@ -241,47 +263,97 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnMouseMove(MouseEventArgs e)
     {
-
-        if (_dragging && e.Button == MouseButtons.Left)
+        if (e.Button == MouseButtons.Left)
         {
-            SetValueFromMouse(e);
-            Invalidate();
+            // Determine how far the mouse moved and adjust value.
+
+            //if (Orientation == Orientation.Horizontal)
+            //{
+            //    var delta = (float)(e.Location.X - _mousePos.X) * Width / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
+            //}
+            //else
+            //{
+            //    var delta = (float)(e.Location.Y - _mousePos.Y) * Height / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
+            //}
+
+            var delta = Orientation == Orientation.Horizontal ?
+                (float)(e.Location.X - _mousePos.X) * Width :
+                (float)(e.Location.Y - _mousePos.Y) * Height;
+
+
+            UpdateValue(_value + delta / (VolumeOps.MAX_DB - VolumeOps.MIN_DB));
+
+            _mousePos = e.Location;
+
+
+
+
+            //var mval = GetValueFromMouse(e);
+            //Invalidate();
         }
+
+
+
+
+        //if (_dragging && e.Button == MouseButtons.Left)
+        //{
+        //    SetValueFromMouse(e);
+        //    Invalidate();
+        //}
 
         base.OnMouseMove(e);
     }
 
+    float GetValueFromMouse(MouseEventArgs e)
+    {
+        var val = Orientation == Orientation.Horizontal ?
+            MathUtils.Map(e.X, 0, Width, VolumeOps.MIN_DB, VolumeOps.MAX_DB) :
+            MathUtils.Map(e.Y, Height, 0, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+        return val;
+    }
 
+    /// <summary>
+    /// Common stuff independent of update source.
+    /// </summary>
+    /// <param name="newval"></param>
+    void UpdateValue(float newval)
+    {
+        if (newval != _value)
+        {
+            _value = MathUtils.Constrain(newval, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+            toolTip.SetToolTip(this, $">>> {VolumeOps.FormatDb(_value)}");
 
-
+            VolumeChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+        }
+    }
 
     /// <summary>Common updater.</summary>
     /// <param name="e"></param>
-    void SetValueFromMouse(MouseEventArgs e)
+    void SetValueFromMouse_XX(MouseEventArgs e)
     {
-        // var newval = Orientation == Orientation.Horizontal ?
-        //     MathUtils.Map(e.X, 0, Width, 0, VolumeOps.MAX_VOLUME_DB) :
-        //     MathUtils.Map(e.Y, Height, 0, 0, VolumeOps.MAX_VOLUME_DB);
-        // Value = newval;
-        // Volume = VolumeOps.DbToVolume(newval);
+        var newval = Orientation == Orientation.Horizontal ?
+            MathUtils.Map(e.X, 0, Width, VolumeOps.MIN_DB, VolumeOps.MAX_DB) :
+            MathUtils.Map(e.Y, Height, 0, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+        UpdateValue(newval);
+        //_volume = VolumeOps.DbToVolume(newval);
 
         // if (Orientation == Orientation.Horizontal)
         // {
-        //     double dbVolume = (1 - (double)e.X / Width) * VolumeOps.MIN_VOLUME_DB;
+        //     float dbVolume = (1 - (float)e.X / Width) * VolumeOps.MIN_DB;
         // }
         // else
         // {
-        //     double dbVolume = ((double)e.Y / Width) * VolumeOps.MIN_VOLUME_DB;
+        //     float dbVolume = ((float)e.Y / Width) * VolumeOps.MIN_DB;
         // }
 
-        double db = Orientation == Orientation.Horizontal ?
-            (1 - (double)e.X / Width) * VolumeOps.MIN_VOLUME_DB :
-            ((double)e.Y / Width) * VolumeOps.MIN_VOLUME_DB;
-
-        db = MathUtils.Constrain(db, 0, VolumeOps.MAX_VOLUME_DB);
-        _volume = VolumeOps.DbToVolume(db); 
-        VolumeChanged?.Invoke(this, EventArgs.Empty);
-        Invalidate();
+        //float db = Orientation == Orientation.Horizontal ?
+        //    (1 - (float)e.X / Width) * VolumeOps.MIN_DB :
+        //    ((float)e.Y / Width) * VolumeOps.MIN_DB;
+        //db = MathUtils.Constrain(db, 0.0, VolumeOps.MAX_DB);
+        //_volume = VolumeOps.DbToVolume(db); 
+        //VolumeChanged?.Invoke(this, EventArgs.Empty);
+        //Invalidate();
 
         // float dbVolume = (1 - (float)x / Width) * MinDb;
         // if (x <= 0)
@@ -300,18 +372,18 @@ public class Fader : UserControl
         switch (e.Control, e.KeyCode)
         {
             case (true, Keys.Down):
-                Value -= 1.0;// _resolution;
-                VolumeChanged?.Invoke(this, EventArgs.Empty);
+                _value -= 1.0f;// _resolution;
+                UpdateValue(_value);
                 e.Handled = true;
                 break;
 
             case (true, Keys.Up):
-                Value += 1.0;//_resolution;
-                VolumeChanged?.Invoke(this, EventArgs.Empty);
+                _value += 1.0f;// _resolution;
+                UpdateValue(_value);
                 e.Handled = true;
                 break;
 
-            _:
+            default:
                 break;
         }
 
@@ -331,9 +403,9 @@ public class ToolStripFader : ToolStripControlHost
     #endregion
 
     #region Properties mapped to contained control
-    /// <summary>Optional label.</summary>
-    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string Text { get { return _slider.Text; } set { _slider.Text = value; } }
+    ///// <summary>Optional label.</summary>
+    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    //public string Text { get { return _slider.Text; } set { _slider.Text = value; } }
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -341,23 +413,23 @@ public class ToolStripFader : ToolStripControlHost
 
     ///// <summary>Per step resolution of this slider.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    //public double Resolution { get { return _slider.Resolution; } set { _slider.Resolution = value; } }
+    //public float Resolution { get { return _slider.Resolution; } set { _slider.Resolution = value; } }
 
     ///// <summary>Minimum Value of the slider.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    //public double MinValue { get { return _slider.MinValue; } set { _slider.MinValue = value; } }
+    //public float MinValue { get { return _slider.MinValue; } set { _slider.MinValue = value; } }
 
     ///// <summary>Maximum Value of the slider.</summary>
     //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    //public double MaxValue { get { return _slider.MaxValue; } set { _slider.MaxValue = value; } }
+    //public float MaxValue { get { return _slider.MaxValue; } set { _slider.MaxValue = value; } }
 
     // /// <summary>The current value of the slider.</summary>
     // [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    // public double Value { get { return _slider.Value; } }// set { _slider.Value = value; } }
+    // public float Value { get { return _slider.Value; } }// set { _slider.Value = value; } }
 
     /// <summary>The current value of the slider.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public double Volume { get { return _slider.Volume; } }// set { _slider.Value = value; } }
+    public float Volume { get { return _slider.Volume; } }// set { _slider.Value = value; } }
 
     /// <summary>Optional border.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]

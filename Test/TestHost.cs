@@ -139,8 +139,7 @@ namespace Ephemera.AudioLib.Test
                 // Channel controls. Typically voloume/pan/state/selected?? would be persisted per output.
                 cc1.DrawColor = _settings.DrawColor;
                 cc1.SelectedColor = _settings.SelectedColor;
-                cc1.Volume = 0.8;
-                cc1.Pan = -0.6;
+                cc1.Pan = -0.6f;
                 cc1.Info1 = "Channel 111";
                 cc1.Info2 = "111 We can always carry this a step further.";
                 cc1.State = ChannelState.Solo;
@@ -152,8 +151,7 @@ namespace Ephemera.AudioLib.Test
 
                 cc2.DrawColor = _settings.DrawColor;
                 cc2.SelectedColor = _settings.SelectedColor;
-                cc2.Volume = 0.7;
-                cc2.Pan = 0.1;
+                cc2.Pan = 0.1f;
                 cc2.Info1 = "Channel 222";
                 cc2.Info2 = "222 There's really no end to this.";
                 cc2.State = ChannelState.Normal;

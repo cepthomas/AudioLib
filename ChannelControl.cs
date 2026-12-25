@@ -43,17 +43,17 @@ public partial class ChannelControl : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [Browsable(false)]
-    public double Volume
+    public float Volume
     {
         get { return fader.Volume; }
-        set { fader.Volume = value; }
+       // set { fader.Volume = value; }
     }
 
     /// <summary>Current pan.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     [EditorBrowsable(EditorBrowsableState.Never)]
     [Browsable(false)]
-    public double Pan
+    public float Pan
     {
         get { return panChannel.Value; }
         set { panChannel.Value = value; }
@@ -134,7 +134,7 @@ public partial class ChannelControl : UserControl
 //        fader.MinValue = 0.0;
 //        fader.MaxValue = AudioLibConfig.MaxVolume;
 //        ctrlVol.Resolution = AudioLibConfig.VolumeResolution;
-        fader.Label = "volume";
+        fader.Text = "volume";
         //sldVolume.ValueChanged += Volume_ValueChanged;
         fader.BackColor = _bgo;
 

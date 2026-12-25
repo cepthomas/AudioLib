@@ -11,7 +11,7 @@ public class Panner : UserControl
 {
     #region Fields
     /// <summary> </summary>
-    double _value;
+    float _value;
 
     /// <summary>The brush.</summary>
     readonly SolidBrush _brush = new(Color.White);
@@ -23,7 +23,7 @@ public class Panner : UserControl
     #region Properties
     /// <summary>The current setting.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public double Value
+    public float Value
     {
         get
         {
@@ -31,7 +31,7 @@ public class Panner : UserControl
         }
         set
         {
-            _value = MathUtils.Constrain(value, -1.0, 1.0, 0.01);
+            _value = MathUtils.Constrain(value, -1.0f, 1.0f, 0.01f);
             ValueChanged?.Invoke(this, EventArgs.Empty);
             Invalidate();
         }
@@ -151,7 +151,7 @@ public class Panner : UserControl
     /// <param name="e"></param>
     void SetValueFromMouse(MouseEventArgs e)
     {
-        Value = ((double)e.X / Width * 2.0f) - 1.0f;
+        Value = ((float)e.X / Width * 2.0f) - 1.0f;
     }
 
     /// <summary>

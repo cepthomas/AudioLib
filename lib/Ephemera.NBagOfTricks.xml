@@ -319,7 +319,7 @@
         </member>
         <member name="M:Ephemera.NBagOfTricks.MathUtils.IsClose(System.Single,System.Single,System.Single)">
             <summary>
-            Compare two doubles "close enough".
+            Compare two floats "close enough".
             </summary>
         </member>
         <member name="M:Ephemera.NBagOfTricks.MathUtils.SplitDouble(System.Double)">
@@ -339,29 +339,7 @@
             <param name="angle"></param>
             <returns></returns>
         </member>
-        <member name="M:Ephemera.NBagOfTricks.MathUtils.Map(System.Single,System.Single,System.Single,System.Single,System.Single)">
-            <summary>
-            Remap a value to new coordinates.
-            </summary>
-            <param name="val">To remap</param>
-            <param name="start1">Inclusive</param>
-            <param name="stop1">Range</param>
-            <param name="start2">Inclusive</param>
-            <param name="stop2">Range</param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.NBagOfTricks.MathUtils.Map(System.Double,System.Double,System.Double,System.Double,System.Double)">
-            <summary>
-            Remap a value to new coordinates.
-            </summary>
-            <param name="val">To remap</param>
-            <param name="start1">Inclusive</param>
-            <param name="stop1">Range</param>
-            <param name="start2">Inclusive</param>
-            <param name="stop2">Range</param>
-            <returns></returns>
-        </member>
-        <member name="M:Ephemera.NBagOfTricks.MathUtils.Map(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)">
+        <member name="M:Ephemera.NBagOfTricks.MathUtils.Map``1(``0,``0,``0,``0,``0)">
             <summary>
             Remap a value to new coordinates.
             </summary>
@@ -404,16 +382,16 @@
         </member>
         <member name="M:Ephemera.NBagOfTricks.MathUtils.Constrain(System.Double,System.Double,System.Double)">
             <summary>
-            Bounds limits a value.
+            Bounds limits a fp value.
             </summary>
             <param name="val">To constrain</param>
             <param name="min">Inclusive</param>
             <param name="max">Exclusive</param>
             <returns></returns>
         </member>
-        <member name="M:Ephemera.NBagOfTricks.MathUtils.Constrain(System.Int32,System.Int32,System.Int32)">
+        <member name="M:Ephemera.NBagOfTricks.MathUtils.Constrain(System.Single,System.Single,System.Single)">
             <summary>
-            Bounds limits a value.
+            Bounds limits a fp value.
             </summary>
             <param name="val">To constrain</param>
             <param name="min">Inclusive</param>
@@ -428,6 +406,25 @@
             <param name="min"></param>
             <param name="max"></param>
             <param name="resolution"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Ephemera.NBagOfTricks.MathUtils.Constrain(System.Single,System.Single,System.Single,System.Single)">
+            <summary>
+            Ensure integral multiple of resolution, GTE min, LTE max.
+            </summary>
+            <param name="val"></param>
+            <param name="min"></param>
+            <param name="max"></param>
+            <param name="resolution"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Ephemera.NBagOfTricks.MathUtils.Constrain(System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Bounds limits integer value.
+            </summary>
+            <param name="val">To constrain</param>
+            <param name="min">Inclusive</param>
+            <param name="max">Exclusive</param>
             <returns></returns>
         </member>
         <member name="M:Ephemera.NBagOfTricks.MathUtils.DecPlaces(System.Double)">
