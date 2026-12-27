@@ -1,12 +1,13 @@
-﻿using Ephemera.NBagOfTricks;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib.Test;
 
@@ -30,18 +31,11 @@ public partial class TestControls : Form
         // -1 -> 1
         pan1.ValueChanged += (_, __) => met1.AddValue(pan1.Value * 50.0f + 50.0f);
 
+        fad2.VolumeChanged += (object? sender, EventArgs e) => { met2.AddValue(fad2.Volume); };
+
+        fad1.VolumeChanged += (object? sender, EventArgs e) => { met1.AddValue(fad1.Volume); };
+
         tsfad1.VolumeChanged += (_, __) => tsmet1.AddValue(tsfad1.Volume);
-
-        // sl1 0 -> 100
-        //slider1.ValueChanged += (_, __) => meterLinear.AddValue(slider1.Value);
-        // sl2 2 -> 19
-
-        //slider2.ValueChanged += (_, __) => meterDots.AddValue(slider2.Value);
-
-        //toolStripSlider1.ValueChanged += (_, __) => Tell($"toolStripSlider1:{toolStripSlider1.Value}");
-
-        //pan1.ValueChanged += (_, __) => toolStripMeter1.AddValue(pan1.Value * 50.0 + 50.0);
-
 
         ///// Go-go-go. 0.1 second is a good update period for metering.
         timer1.Interval = 100;
@@ -55,25 +49,10 @@ public partial class TestControls : Form
 
     protected override void OnLoad(EventArgs e)
     {
-        Test1();
-
-
-        fad2.VolumeChanged += (object? sender, EventArgs e) =>
-        {
-            met2.AddValue(fad2.Volume);
-        };
-
-        fad1.VolumeChanged += (object? sender, EventArgs e) =>
-        {
-            met1.AddValue(fad1.Volume);
-        };
-
+        //Test1();
+        Test2();
         base.OnLoad(e);
     }
-
-
-    readonly float MinDb = -60f;
-    readonly float MaxDb = +12f;
 
     void Test1()
     {
@@ -96,100 +75,81 @@ public partial class TestControls : Form
 
         for (int i = -60; i <= 10; i += 5)
         {
-            var val = DbToVol(i);
-            Tell($"db:{i} -> val:{val}");
+            var vol = VolumeOps.DbToVolume(i);
+            Tell($"db:{i} -> vol:{vol}");
         }
-        //db:-60 -> val:0.001
-        //db:-55 -> val:0.0017782794100389228
-        //db:-50 -> val:0.0031622776601683794
-        //db:-45 -> val:0.005623413251903491
-        //db:-40 -> val:0.01
-        //db:-35 -> val:0.01778279410038923
-        //db:-30 -> val:0.03162277660168379
-        //db:-25 -> val:0.05623413251903491
-        //db:-20 -> val:0.1
-        //db:-15 -> val:0.1778279410038923
-        //db:-10 -> val:0.31622776601683794
-        //db:-5  -> val:0.5623413251903491
-        //db:0   -> val:1
-        //db:5   -> val:1.7782794100389228
-        //db:10  -> val:3.1622776601683795
+        //db:-60 -> vol:0.001
+        //db:-55 -> vol:0.0017782794100389228
+        //db:-50 -> vol:0.0031622776601683794
+        //db:-45 -> vol:0.005623413251903491
+        //db:-40 -> vol:0.01
+        //db:-35 -> vol:0.01778279410038923
+        //db:-30 -> vol:0.03162277660168379
+        //db:-25 -> vol:0.05623413251903491
+        //db:-20 -> vol:0.1
+        //db:-15 -> vol:0.1778279410038923
+        //db:-10 -> vol:0.31622776601683794
+        //db:-5  -> vol:0.5623413251903491
+        //db:0   -> vol:1
+        //db:5   -> vol:1.7782794100389228
+        //db:10  -> vol:3.1622776601683795
 
         // by 3:
-        //db:-60 -> val:0.0010000000474974513
-        //db:-57 -> val:0.0014125375309959054
-        //db:-54 -> val:0.00199526222422719
-        //db:-51 -> val:0.0028183830436319113
-        //db:-48 -> val:0.003981071524322033
-        //db:-45 -> val:0.005623413249850273
-        //db:-42 -> val:0.007943281903862953
-        //db:-39 -> val:0.011220184154808521
-        //db:-36 -> val:0.015848932787775993
-        //db:-33 -> val:0.02238721214234829
-        //db:-30 -> val:0.03162277489900589
-        //db:-27 -> val:0.04466835781931877
-        //db:-24 -> val:0.06309573352336884
-        //db:-21 -> val:0.08912509679794312
-        //db:-18 -> val:0.1258925348520279
-        //db:-15 -> val:0.17782793939113617
-        //db:-12 -> val:0.25118863582611084
-        //db:-9  -> val:0.3548133969306946
-        //db:-6  -> val:0.5011872053146362
-        //db:-3  -> val:0.7079457640647888
-        //db:0   -> val:1
-        //db:3   -> val:1.4125375747680664
-        //db:6   -> val:1.9952622652053833
-        //db:9   -> val:2.818382978439331
-        //db:12  -> val:3.981071710586548
+        //db:-60 -> vol:0.0010000000474974513
+        //db:-57 -> vol:0.0014125375309959054
+        //db:-54 -> vol:0.00199526222422719
+        //db:-51 -> vol:0.0028183830436319113
+        //db:-48 -> vol:0.003981071524322033
+        //db:-45 -> vol:0.005623413249850273
+        //db:-42 -> vol:0.007943281903862953
+        //db:-39 -> vol:0.011220184154808521
+        //db:-36 -> vol:0.015848932787775993
+        //db:-33 -> vol:0.02238721214234829
+        //db:-30 -> vol:0.03162277489900589
+        //db:-27 -> vol:0.04466835781931877
+        //db:-24 -> vol:0.06309573352336884
+        //db:-21 -> vol:0.08912509679794312
+        //db:-18 -> vol:0.1258925348520279
+        //db:-15 -> vol:0.17782793939113617
+        //db:-12 -> vol:0.25118863582611084
+        //db:-9  -> vol:0.3548133969306946
+        //db:-6  -> vol:0.5011872053146362
+        //db:-3  -> vol:0.7079457640647888
+        //db:0   -> vol:1
+        //db:3   -> vol:1.4125375747680664
+        //db:6   -> vol:1.9952622652053833
+        //db:9   -> vol:2.818382978439331
+        //db:12  -> vol:3.981071710586548
 
-        //float[] vals = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
-        //foreach(var val in vals)
+        //float[] vols = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
+        //foreach(var vol in vols)
         //{
-        //    var db = VolToDb(val);
-        //    Tell($"val:{val} -> db:{db}");
+        //    var db = VolumeOps.VolumeToDb(vol);
+        //    Tell($"vol:{vol} -> db:{db}");
         //}
-        //val:0.01 -> db:-40
-        //val:0.05 -> db:-26.020599913279625
-        //val:0.1 -> db:-20
-        //val:0.5 -> db:-6.020599913279624
-        //val:1 -> db:0
-        //val:1.5 -> db:3.5218251811136247
-        //val:2 -> db:6.020599913279624
-        //val:2.5 -> db:7.958800173440752
-        //val:3 -> db:9.542425094393248
-        //val:4 -> db:12.041199826559248
+        //vol:0.01 -> db:-40
+        //vol:0.05 -> db:-26.020599913279625
+        //vol:0.1 -> db:-20
+        //vol:0.5 -> db:-6.020599913279624
+        //vol:1 -> db:0
+        //vol:1.5 -> db:3.5218251811136247
+        //vol:2 -> db:6.020599913279624
+        //vol:2.5 -> db:7.958800173440752
+        //vol:3 -> db:9.542425094393248
+        //vol:4 -> db:12.041199826559248
     }
 
-    float DbToVol(float db)
+    void Test2()
     {
-        var gain = (float)Math.Pow(10.0, db / 20.0);
-        return gain;
+        var res1 = VolumeOps.BuildTable(Taper.Log, 200);
+        var sres1 = string.Join(",", res1.points.Select(p => p.Volume.ToString()).ToList());
+        File.WriteAllText("log.csv", sres1);
+
+        var res2 = VolumeOps.BuildTable(Taper.Linear, 200);
+        var sres2 = string.Join(",", res2.points.Select(p => p.Volume.ToString()).ToList());
+        File.WriteAllText("linear.csv", sres2);
     }
 
-    float VolToDb(float gain)
-    {
-        // 2^e = 8 -> e = log2(8) = 3
-        // 10^e = 1000 -> e = log10(1000) = 3
-        var db = (float)Math.Log10(gain) * 20.0f;
-        return db;
-    }
-
-    float PosToDb(float pos)
-    {
-        // pos is 0 -> 100
-        // 0 -> -60  100 -> +12  50 -> 0db
-        // 1/4 -> -30  3/4 -> 6.5
-
-        // linear Volume = (float) x / Width;
-
-        var range = MaxDb - MinDb;
-        float dbVolume = pos / Width * range + MinDb;
-       // float dbVolume = (1 - (100 - pos) / Width) * MinDb;
-
-        var db = (float)Math.Pow(10, dbVolume / 20.0f);
-
-        return db;
-    }
 
     /// <summary>
     /// Hey!!
@@ -199,4 +159,35 @@ public partial class TestControls : Form
     {
         tvInfo.Append(msg);
     }
+
+
+    ////////////////////////// new stuff /////////////////////
+
+    //public record struct BandX(int Value, float Volume, string Label);
+    ////{ public override string ToString() { return $"{Name}"; } }
+    //readonly BandX[] LinTableX =
+    //[
+    //    new (0,   0.0f, "---"),
+    //    new (20,  0.2f, "---"),
+    //    new (40,  0.4f, "---"),
+    //    new (60,  0.6f, "---"),
+    //    new (80,  0.8f, "---"),
+    //    new (100, 1.0f, "---"),
+    //    new (120, 1.2f, "---"),
+    //    new (140, 1.4f, "---"),
+    //    new (160, 1.6f, "---"),
+    //];
+    //readonly BandX[] DbTableX =
+    //[
+    //    new(int.MinValue, 0.0f, "-∞"),
+    //    new(-40, 0.01f,   "-40"),
+    //    new(-30, 0.0316f, "-30"),
+    //    new(-20, 0.1f,    "-20"),
+    //    new(-10, 0.316f,  "-10"),
+    //    new( -5, 0.562f,  "-5"),
+    //    new(  0, 1.0f,    "-0-"),
+    //    new( +5, 1.778f,  "+5"),
+    //    new(+10, 3.16f,   "+10"),
+    //];
+
 }

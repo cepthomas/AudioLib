@@ -71,7 +71,7 @@ public class Meter : UserControl
         _buff = new float[buffSize];
         for (int i = 0; i < buffSize; i++)
         {
-            _buff[i] = VolumeOps.MIN_DB;// Minimum;
+            _buff[i] = VolumeOps.NINF;// <<<<<< .MIN_DB;// Minimum;
         }
         _buffIndex = 0;
 
@@ -141,7 +141,7 @@ public class Meter : UserControl
         {
             sum += Math.Abs(_buff[i]);
         }
-        float percent = (sum / _buff.Length - VolumeOps.MIN_DB) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
+        float percent = 0.5f; //TODO1 (sum / _buff.Length - VolumeOps.MIN_DB) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
 
         if (Orientation == Orientation.Horizontal)
         {

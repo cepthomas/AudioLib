@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.DirectoryServices;
@@ -7,13 +8,9 @@ using System.Net;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 using Ephemera.NBagOfTricks;
+//using static Ephemera.AudioLib.VolumeOps;
 
 namespace Ephemera.AudioLib;
-
-// #region Types
-// /// <summary>Transfer shape.</summary>
-// public enum Taper { Linear, Log }
-// #endregion
 
 /// <summary>Volume control.</summary>
 public class Fader : UserControl
@@ -31,6 +28,13 @@ public class Fader : UserControl
     ///// <summary>Dragging.</summary>
     //Point? _mousePos = null;
     //float _mouseVal = 0.0f;
+
+
+    List<VolumeOps.CurvePoints> _points = [];
+
+    List<string> _labels = [];
+
+
 
     /// <summary>Say hi..</summary>
     readonly ToolTip toolTip = new()
@@ -85,7 +89,27 @@ public class Fader : UserControl
         }
         base.Dispose(disposing);
     }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="e"></param>
+    protected override void OnLoad(EventArgs e)
+    {
+        (_points, _labels) = VolumeOps.BuildTable(Taper.Log, Width);
+        base.OnLoad(e);
+    }
     #endregion
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="e"></param>
+    protected override void OnResize(EventArgs e)
+    {
+        (_points, _labels) = VolumeOps.BuildTable(Taper.Log, Width);
+        base.OnResize(e);
+    }
 
     #region Drawing
     /// <summary>
@@ -97,13 +121,17 @@ public class Fader : UserControl
         pe.Graphics.Clear(BackColor);
 
         float db = VolumeOps.VolumeToDb(Volume);
-        float percent = 1 - (db / VolumeOps.MIN_DB); // -infinity?? "-\x221e db"
+        //float percent = 1 - (db / VolumeOps.MIN_DB); // -infinity?? "-\x221e db"
 
-        var cr = ClientRectangle;
-        Rectangle rect = Orientation == Orientation.Horizontal ?
-            new(cr.Left, cr.Top, (int)(cr.Width * percent), cr.Height) :
-            new(cr.Left, cr.Top, cr.Width, (int)(cr.Height * percent));
-        pe.Graphics.FillRectangle(_brush, rect);
+        // Convert volume to pixel.
+
+        // Draw the box.
+        //var cr = ClientRectangle;
+        //Rectangle rect = Orientation == Orientation.Horizontal ?
+        //    new(cr.Left, cr.Top, (int)(cr.Width * percent), cr.Height) :
+        //    new(cr.Left, cr.Top, cr.Width, (int)(cr.Height * percent));
+        //pe.Graphics.FillRectangle(_brush, rect);
+
 
         //// debug stuff
         //int dd = Width / 10;
@@ -113,9 +141,34 @@ public class Fader : UserControl
         //}
 
         // Text.
-        var sdb = VolumeOps.FormatDb(db);
-        pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
+        //var sdb = VolumeOps.FormatDb(db);
+        //pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
     }
+    //protected override void OnPaint(PaintEventArgs pe)
+    //{
+    //    // Setup.
+    //    pe.Graphics.Clear(BackColor);
+
+    //    float db = VolumeOps.VolumeToDb(Volume);
+    //    float percent = 1 - (db / VolumeOps.MIN_DB); // -infinity?? "-\x221e db"
+
+    //    var cr = ClientRectangle;
+    //    Rectangle rect = Orientation == Orientation.Horizontal ?
+    //        new(cr.Left, cr.Top, (int)(cr.Width * percent), cr.Height) :
+    //        new(cr.Left, cr.Top, cr.Width, (int)(cr.Height * percent));
+    //    pe.Graphics.FillRectangle(_brush, rect);
+
+    //    //// debug stuff
+    //    //int dd = Width / 10;
+    //    //for (int i = 0; i < Width; i += dd)
+    //    //{
+    //    //    pe.Graphics.DrawLine(Pens.Black, i, 0, i, Height);
+    //    //}
+
+    //    // Text.
+    //    var sdb = VolumeOps.FormatDb(db);
+    //    pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
+    //}
     #endregion
 
     #region User input events
@@ -152,6 +205,11 @@ public class Fader : UserControl
     //    base.OnMouseUp(e);
     //}
 
+
+
+
+
+
     /// <summary>
     /// Handle dragging.
     /// </summary>
@@ -161,39 +219,54 @@ public class Fader : UserControl
         //Debug.WriteLine($"POS {_mousePos}");
         if (e.Button == MouseButtons.Left)
         {
-            var newval = Orientation == Orientation.Horizontal ?
-                MathUtils.Map(e.X, 0, Width, VolumeOps.MIN_DB, VolumeOps.MAX_DB) :
-                MathUtils.Map(e.Y, Height, 0, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+            // Get info and display it
 
             //var newval = Orientation == Orientation.Horizontal ?
             //    MathUtils.Map(e.X, 0, Width, 0, VolumeOps.MAX_DB) :
             //    MathUtils.Map(e.Y, Height, 0, 0, VolumeOps.MAX_DB);
-
-            UpdateValue(newval);
+            //UpdateValue(newval);
         }
-
-
-
-        //if (_mousePos.HasValue && e.Button == MouseButtons.Left)
-        //{
-        //    // Determine how far the mouse moved and adjust  value.
-        //    // (now - last) * units-per-pixel
-        //    var delta = Orientation == Orientation.Horizontal ?
-        //        (float)(e.Location.X) * Width :
-        //        (float)(e.Location.Y) * Height;
-
-        //    Debug.WriteLine($"DEL {delta}");
-
-        //    var newval = (_value + delta) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
-
-        //    Debug.WriteLine($"NUV {newval}");
-
-        //    UpdateValue(newval);
-        //    _mousePos = e.Location;
-        //}
 
         base.OnMouseMove(e);
     }
+    //protected override void OnMouseMove(MouseEventArgs e)
+    //{
+    //    //Debug.WriteLine($"POS {_mousePos}");
+    //    if (e.Button == MouseButtons.Left)
+    //    {
+    //        var newval = Orientation == Orientation.Horizontal ?
+    //            MathUtils.Map(e.X, 0, Width, VolumeOps.MIN_DB, VolumeOps.MAX_DB) :
+    //            MathUtils.Map(e.Y, Height, 0, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+
+    //        //var newval = Orientation == Orientation.Horizontal ?
+    //        //    MathUtils.Map(e.X, 0, Width, 0, VolumeOps.MAX_DB) :
+    //        //    MathUtils.Map(e.Y, Height, 0, 0, VolumeOps.MAX_DB);
+
+    //        UpdateValue(newval);
+    //    }
+
+
+
+    //    //if (_mousePos.HasValue && e.Button == MouseButtons.Left)
+    //    //{
+    //    //    // Determine how far the mouse moved and adjust  value.
+    //    //    // (now - last) * units-per-pixel
+    //    //    var delta = Orientation == Orientation.Horizontal ?
+    //    //        (float)(e.Location.X) * Width :
+    //    //        (float)(e.Location.Y) * Height;
+
+    //    //    Debug.WriteLine($"DEL {delta}");
+
+    //    //    var newval = (_value + delta) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
+
+    //    //    Debug.WriteLine($"NUV {newval}");
+
+    //    //    UpdateValue(newval);
+    //    //    _mousePos = e.Location;
+    //    //}
+
+    //    base.OnMouseMove(e);
+    //}
 
     /// <summary>
     /// Common stuff independent of update source.
@@ -203,13 +276,24 @@ public class Fader : UserControl
     {
         if (newval != _value)
         {
-            _value = MathUtils.Constrain(newval, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
-            toolTip.SetToolTip(this, $">>> {VolumeOps.FormatDb(_value)}");
+            //_value = MathUtils.Constrain(newval, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+            //toolTip.SetToolTip(this, $">>> {VolumeOps.FormatDb(_value)}");
 
             VolumeChanged?.Invoke(this, EventArgs.Empty);
             Invalidate();
         }
     }
+    //void UpdateValue(float newval)
+    //{
+    //    if (newval != _value)
+    //    {
+    //        _value = MathUtils.Constrain(newval, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
+    //        toolTip.SetToolTip(this, $">>> {VolumeOps.FormatDb(_value)}");
+
+    //        VolumeChanged?.Invoke(this, EventArgs.Empty);
+    //        Invalidate();
+    //    }
+    //}
 
     /// <summary>
     /// Handle the nudge key.
