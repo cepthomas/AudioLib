@@ -9,7 +9,7 @@ namespace Ephemera.AudioLib;
 /// Translator for audio time.
 /// Format is minutes:seconds.milliseconds. Colon may also be a period.
 /// </summary>
-internal class TimeTranslator : ITranslator
+class TimeTranslator : ITranslator
 {
     #region Constants for readability
     /// <summary>Msec per second.</summary>

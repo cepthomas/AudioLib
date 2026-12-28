@@ -11,7 +11,7 @@ public sealed class AudioLibConfig
     /// <summary>Supported types. Standard windows file type format.</summary>
     public static string AudioFileTypes { get; set; } = "*.wav;*.mp3;*.m4a;*.flac;*.txt";
 
-    /// <summary>Everything internal.</summary>
+    /// <summary>Used consistently internally.</summary>
     public static int SampleRate { get; set; } = 44100;
 
     // /// <summary>NAudio doesn't publish this for their API.</summary>

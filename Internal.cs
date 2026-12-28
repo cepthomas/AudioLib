@@ -4,8 +4,6 @@ using System.Drawing;
 using System.Runtime.CompilerServices;
 using Ephemera.NBagOfTricks;
 
-[assembly: InternalsVisibleTo("Ephemera.AudioLib.Test")]
-
 namespace Ephemera.AudioLib;
 
 /// <summary>Helper.</summary>
@@ -66,109 +64,4 @@ internal static class VolumeOps
     {
         return db == NINF ? "Mute" : $"{db:F2} dB";
     }
-
-
-
-
-    #region Types
-
-    /// <summary>Define one band in the table. Each band contains the same number of pixels.</summary>
-    /// <param name="StartValue">Starting value in client units.</param>
-    /// <param name="Label"></param>
-    internal record struct CurveBand(int StartValue, string Label);
-
-    /// <summary>Mapped point per pixel.</summary>
-    /// <param name="Value">Client value.</param>
-    /// <param name="Volume">Corresponding real volume.</param>
-    /// <param name="Label">Point label.</param>
-    internal record struct CurvePoints(int Value, float Volume, string Label);
-    #endregion
-
-    #region Builtin curves
-    static readonly CurveBand[] LinearTable =
-    [
-        new (0,   "---"),
-        new (20,  ""),
-        new (40,  ""),
-        new (60,  ""),
-        new (80,  ""),
-        new (100, ""),
-        new (200, ""),
-        new (300, ""),
-        new (400, "***"),
-    ];
-
-    static readonly CurveBand[] DbTable =
-    [
-        new(NINF, "-∞"),
-        new(-40,  "-40"),
-        new(-30,  "-30"),
-        new(-20,  "-20"),
-        new(-10,  "-10"),
-        new( -5,  "-5"),
-        new(  0,  "-0-"),
-        new( +5,  "+5"),
-        new(+10,  "+10"),
-    ];
-    #endregion
-
-
-
-    /// <summary>Create an approximation of the response curve.</summary>
-    /// <param name="taper">Log or linear</param>
-    /// <param name="size">Arbitrary number of points - usually size of containing control</param>
-    /// <returns>Tuple of the points, and labels for the bands</returns>
-    internal static (List<CurvePoints> points, List<string> labels) BuildTable(Taper taper, int size)
-    {
-        var bands = taper == Taper.Log ? DbTable : LinearTable;
-
-        // Calced table.
-        var points = new List<CurvePoints>();
-        // Labels.
-        var labels = new List<string>();
-
-        // Insert a quiet zone at the bottom.
-        int zeroSize = 10;
-        for (int i = 0; i < zeroSize; i++)
-        {
-            points.Add(new(NINF, 0.0f, "-∞"));
-        }
-
-        // Do the bands.
-        int numBands = bands.Length - 1;
-        int pixPerBand = (size - zeroSize) / numBands;
-        int bandNum = 0;
-        while (bandNum < numBands && points.Count < size)
-        {
-            var thisBand = bands[bandNum];
-            var nextBand = bands[bandNum + 1];
-            labels.Add(thisBand.Label);
-            for (int i = 0; i < pixPerBand; i++)
-            {
-                if (i == NINF)
-                {
-                    points.Add(new(NINF, 0.0f, "-∞"));
-                }
-                else
-                {
-                    float val = MathUtils.Map((float)i, 0, pixPerBand, thisBand.StartValue, nextBand.StartValue);
-                    var ival = (int)Math.Round(val);
-                    if (taper == Taper.Log)
-                    {
-                        points.Add(new(ival, DbToVolume(val), FormatDb(val)));
-                    }
-                    else
-                    {
-                        points.Add(new(ival, val, $"{ival}"));
-                    }
-                }
-            }
-
-            bandNum++;
-        }
-
-        return (points, labels);
-    }
-
-
 }

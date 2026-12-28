@@ -5,7 +5,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>Translator for samples.</summary>
-internal class SampleTranslator : ITranslator
+class SampleTranslator : ITranslator
 {
     #region Properties
     /// <inheritdoc />

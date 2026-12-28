@@ -1,7 +1,6 @@
 # AudioLib
 
 - WinForms library of various audio components and controls.
-- This uses NAudio3 extensively but limits internal formats to IEEE 32bit fp 44100Hz.
 - For usage, see [Wavicler](https://github.com/cepthomas/Wavicler) which is a fairly comprehensive example
   that documents most of the features. Also see the Test project.
 - Requires VS2026 and .NET10.
@@ -18,8 +17,8 @@ UI:
 - ChannelControl: For controlling the channel. TBD.
 - TimeBar: Elapsed time control. Optional full wave display.
 - WaveViewer: Display and navigate a wave. Adjust gain, extract selection.
-- VolumeControl: Log/linear control. Also version for ToolStrip.
-- VolumeMeter: Describe. Also version for ToolStrip.
+- Fader: Log/linear control. Also version for ToolStrip.
+- Meter: Log/linear/peak meter. Also version for ToolStrip.
 - UiEditors: For audio settings.
 
 Utility:

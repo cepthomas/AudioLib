@@ -11,7 +11,7 @@ namespace Ephemera.AudioLib;
 /// <summary>Transfer shape.</summary>
 public enum Response { Linear, Log, Vu, Ppm }
 
-/// <summary>Implements a volume meter. TODO1 averaging, damping, peak/hold. For now, simple average.</summary>
+/// <summary>Implements a volume meter.</summary>
 public class Meter : UserControl
 {
     #region Fields
@@ -64,17 +64,17 @@ public class Meter : UserControl
     public Meter()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
-        InitializeComponent();
-        Name = "VuMeter";
+
+        Name = "Meter";
 
         int buffSize = 16;
         _buff = new float[buffSize];
-        for (int i = 0; i < buffSize; i++)
-        {
-            _buff[i] = VolumeOps.NINF;// <<<<<< .MIN_DB;// Minimum;
-        }
         _buffIndex = 0;
 
+        for (int i = 0; i < buffSize; i++)
+        {
+            _buff[i] = VolumeOps.NINF;
+        }
     }
 
     /// <summary>
@@ -90,17 +90,6 @@ public class Meter : UserControl
             _format.Dispose();
         }
         base.Dispose(disposing);
-    }
-
-    /// <summary>
-    /// Designer.
-    /// </summary>
-    private void InitializeComponent()
-    {
-        SuspendLayout();
-        Name = "VuMeter";
-        Size = new(150, 30);
-        ResumeLayout(false);
     }
     #endregion
 
@@ -141,7 +130,7 @@ public class Meter : UserControl
         {
             sum += Math.Abs(_buff[i]);
         }
-        float percent = 0.5f; //TODO1 (sum / _buff.Length - VolumeOps.MIN_DB) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
+        float percent = 0.5f; // >>>>> (sum / _buff.Length - VolumeOps.MIN_DB) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
 
         if (Orientation == Orientation.Horizontal)
         {

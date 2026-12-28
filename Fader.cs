@@ -4,39 +4,54 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.DirectoryServices;
 using System.Drawing;
+using System.Linq;
 using System.Net;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 using Ephemera.NBagOfTricks;
-//using static Ephemera.AudioLib.VolumeOps;
+using static Ephemera.AudioLib.VolumeOps;
 
 namespace Ephemera.AudioLib;
+
+/// <summary>Curve shape.</summary>
+public enum Taper { Linear, Log }
 
 /// <summary>Volume control.</summary>
 public class Fader : UserControl
 {
+    #region Types
+    /// <summary>Define one band in the table. Each band contains the same number of pixels.</summary>
+    /// <param name="StartValue">Starting value in client units.</param>
+    /// <param name="Label">Mainly for tooltip.</param>
+    record struct CurveBand(int StartValue, string Label);
+
+    /// <summary>Mapped point per pixel.</summary>
+    /// <param name="Value">Value in client units.</param>
+    /// <param name="Volume">Corresponding real volume.</param>
+    /// <param name="Label">Point label.</param>
+    record struct CurvePoint(int Value, float Volume, string Label);
+    #endregion
+
     #region Fields
+    /// <summary>Current position of the fader in pixels.</summary>
+    int _currentPos = 0;
+
+    /// <summary>Position for unity.</summary>
+    int _refPos = 0;
+
+    /// <summary>Describes the mapping curve.</summary>
+    List<CurvePoint> _points = [];
+
+    /// <summary>Major index labels.</summary>
+    List<string> _labels = [];
+    
     /// <summary>The brush.</summary>
-    readonly SolidBrush _brush = new(Color.White);
+    readonly SolidBrush _brush = new(Color.Yellow);
 
     /// <summary>For drawing text.</summary>
     readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
 
-    /// <summary>Current value/position of the fader.</summary>
-    float _value = 0.0f;
-
-    ///// <summary>Dragging.</summary>
-    //Point? _mousePos = null;
-    //float _mouseVal = 0.0f;
-
-
-    List<VolumeOps.CurvePoints> _points = [];
-
-    List<string> _labels = [];
-
-
-
-    /// <summary>Say hi..</summary>
+    /// <summary>Say hi...</summary>
     readonly ToolTip toolTip = new()
     {
         AutomaticDelay = 0,
@@ -46,7 +61,44 @@ public class Fader : UserControl
     };
     #endregion
 
+    #region Built in curves
+    static readonly CurveBand[] _linearTable =
+    [
+        new (0,   "---"),
+        new (20,  ""),
+        new (40,  ""),
+        new (60,  ""),
+        new (80,  ""),
+        new (100, ""), // default/unity
+        new (200, ""),
+        new (300, ""),
+        new (400, "***"),
+    ];
+
+    static readonly CurveBand[] _logTable =
+    [
+        new(NINF, "-∞"),
+        new(-40,  "-40"),
+        new(-30,  "-30"),
+        new(-20,  "-20"),
+        new(-10,  "-10"),
+        new( -5,  "-5"),
+        new(  0,  "-0-"), // default/unity
+        new( +5,  "+5"),
+        new(+10,  "+10"),
+    ];
+    #endregion
+
     #region Properties
+    /// <summary>Current curve shape.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    [DefaultValue(Taper.Log)]
+    public Taper Taper
+    {
+        get { return _taper; }
+        set { _taper = value; BuildTable(); }
+    }
+    Taper _taper = Taper.Log;
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -60,7 +112,7 @@ public class Fader : UserControl
     /// <summary>The current volume aka gain.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     [DefaultValue(0.0)]
-    public float Volume { get { return VolumeOps.DbToVolume(_value); } }
+    public float Volume { get { return _points[_currentPos].Volume; } }
     #endregion
 
     #region Events
@@ -96,10 +148,9 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnLoad(EventArgs e)
     {
-        (_points, _labels) = VolumeOps.BuildTable(Taper.Log, Width);
+        BuildTable();
         base.OnLoad(e);
     }
-    #endregion
 
     /// <summary>
     /// 
@@ -107,9 +158,10 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnResize(EventArgs e)
     {
-        (_points, _labels) = VolumeOps.BuildTable(Taper.Log, Width);
+        BuildTable();
         base.OnResize(e);
     }
+    #endregion
 
     #region Drawing
     /// <summary>
@@ -117,21 +169,16 @@ public class Fader : UserControl
     /// </summary>
     protected override void OnPaint(PaintEventArgs pe)
     {
-        // Setup.
         pe.Graphics.Clear(BackColor);
 
-        float db = VolumeOps.VolumeToDb(Volume);
-        //float percent = 1 - (db / VolumeOps.MIN_DB); // -infinity?? "-\x221e db"
-
-        // Convert volume to pixel.
+        var point = _points[_currentPos];
 
         // Draw the box.
-        //var cr = ClientRectangle;
-        //Rectangle rect = Orientation == Orientation.Horizontal ?
-        //    new(cr.Left, cr.Top, (int)(cr.Width * percent), cr.Height) :
-        //    new(cr.Left, cr.Top, cr.Width, (int)(cr.Height * percent));
-        //pe.Graphics.FillRectangle(_brush, rect);
-
+        var cr = ClientRectangle;
+        Rectangle rect = Orientation == Orientation.Horizontal ?
+           new(cr.Left, cr.Top, _currentPos, cr.Height) :
+           new(cr.Left, cr.Top, cr.Width, _currentPos);
+        pe.Graphics.FillRectangle(_brush, rect);
 
         //// debug stuff
         //int dd = Width / 10;
@@ -140,35 +187,20 @@ public class Fader : UserControl
         //    pe.Graphics.DrawLine(Pens.Black, i, 0, i, Height);
         //}
 
+        // Ref mark.
+        if ( Orientation == Orientation.Horizontal)
+        {
+            pe.Graphics.DrawLine(Pens.Black, _refPos, 0, _refPos, Height);
+        }
+        else
+        {
+            pe.Graphics.DrawLine(Pens.Black, 0, _refPos, Width, _refPos);
+        }
+
         // Text.
-        //var sdb = VolumeOps.FormatDb(db);
-        //pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
+        var sdb = $"[{point.Label}]";
+        pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
     }
-    //protected override void OnPaint(PaintEventArgs pe)
-    //{
-    //    // Setup.
-    //    pe.Graphics.Clear(BackColor);
-
-    //    float db = VolumeOps.VolumeToDb(Volume);
-    //    float percent = 1 - (db / VolumeOps.MIN_DB); // -infinity?? "-\x221e db"
-
-    //    var cr = ClientRectangle;
-    //    Rectangle rect = Orientation == Orientation.Horizontal ?
-    //        new(cr.Left, cr.Top, (int)(cr.Width * percent), cr.Height) :
-    //        new(cr.Left, cr.Top, cr.Width, (int)(cr.Height * percent));
-    //    pe.Graphics.FillRectangle(_brush, rect);
-
-    //    //// debug stuff
-    //    //int dd = Width / 10;
-    //    //for (int i = 0; i < Width; i += dd)
-    //    //{
-    //    //    pe.Graphics.DrawLine(Pens.Black, i, 0, i, Height);
-    //    //}
-
-    //    // Text.
-    //    var sdb = VolumeOps.FormatDb(db);
-    //    pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
-    //}
     #endregion
 
     #region User input events
@@ -178,37 +210,9 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
-        UpdateValue(1.0f);
-
+        UpdateValue(_refPos);
         base.OnMouseDoubleClick(e);
     }
-
-    ///// <summary>
-    ///// Handle dragging.
-    ///// </summary>
-    ///// <param name="e"></param>
-    //protected override void OnMouseDown(MouseEventArgs e)
-    //{
-    //    // Capture start of drag.
-    //    _mousePos = e.Location;
-    //    base.OnMouseDown(e);
-    //}
-
-    ///// <summary>
-    ///// Handle dragging.
-    ///// </summary>
-    ///// <param name="e"></param>
-    //protected override void OnMouseUp(MouseEventArgs e)
-    //{
-    //    // End drag.
-    //    _mousePos = null;
-    //    base.OnMouseUp(e);
-    //}
-
-
-
-
-
 
     /// <summary>
     /// Handle dragging.
@@ -217,83 +221,15 @@ public class Fader : UserControl
     protected override void OnMouseMove(MouseEventArgs e)
     {
         //Debug.WriteLine($"POS {_mousePos}");
-        if (e.Button == MouseButtons.Left)
+        if (e.Button == MouseButtons.Left) // dragging
         {
-            // Get info and display it
-
-            //var newval = Orientation == Orientation.Horizontal ?
-            //    MathUtils.Map(e.X, 0, Width, 0, VolumeOps.MAX_DB) :
-            //    MathUtils.Map(e.Y, Height, 0, 0, VolumeOps.MAX_DB);
-            //UpdateValue(newval);
+            // Get info for pixel and display it.
+            int newpos = Orientation == Orientation.Horizontal ? e.X : e.Y;
+            UpdateValue(newpos);
         }
 
         base.OnMouseMove(e);
     }
-    //protected override void OnMouseMove(MouseEventArgs e)
-    //{
-    //    //Debug.WriteLine($"POS {_mousePos}");
-    //    if (e.Button == MouseButtons.Left)
-    //    {
-    //        var newval = Orientation == Orientation.Horizontal ?
-    //            MathUtils.Map(e.X, 0, Width, VolumeOps.MIN_DB, VolumeOps.MAX_DB) :
-    //            MathUtils.Map(e.Y, Height, 0, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
-
-    //        //var newval = Orientation == Orientation.Horizontal ?
-    //        //    MathUtils.Map(e.X, 0, Width, 0, VolumeOps.MAX_DB) :
-    //        //    MathUtils.Map(e.Y, Height, 0, 0, VolumeOps.MAX_DB);
-
-    //        UpdateValue(newval);
-    //    }
-
-
-
-    //    //if (_mousePos.HasValue && e.Button == MouseButtons.Left)
-    //    //{
-    //    //    // Determine how far the mouse moved and adjust  value.
-    //    //    // (now - last) * units-per-pixel
-    //    //    var delta = Orientation == Orientation.Horizontal ?
-    //    //        (float)(e.Location.X) * Width :
-    //    //        (float)(e.Location.Y) * Height;
-
-    //    //    Debug.WriteLine($"DEL {delta}");
-
-    //    //    var newval = (_value + delta) / (VolumeOps.MAX_DB - VolumeOps.MIN_DB);
-
-    //    //    Debug.WriteLine($"NUV {newval}");
-
-    //    //    UpdateValue(newval);
-    //    //    _mousePos = e.Location;
-    //    //}
-
-    //    base.OnMouseMove(e);
-    //}
-
-    /// <summary>
-    /// Common stuff independent of update source.
-    /// </summary>
-    /// <param name="newval"></param>
-    void UpdateValue(float newval)
-    {
-        if (newval != _value)
-        {
-            //_value = MathUtils.Constrain(newval, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
-            //toolTip.SetToolTip(this, $">>> {VolumeOps.FormatDb(_value)}");
-
-            VolumeChanged?.Invoke(this, EventArgs.Empty);
-            Invalidate();
-        }
-    }
-    //void UpdateValue(float newval)
-    //{
-    //    if (newval != _value)
-    //    {
-    //        _value = MathUtils.Constrain(newval, VolumeOps.MIN_DB, VolumeOps.MAX_DB);
-    //        toolTip.SetToolTip(this, $">>> {VolumeOps.FormatDb(_value)}");
-
-    //        VolumeChanged?.Invoke(this, EventArgs.Empty);
-    //        Invalidate();
-    //    }
-    //}
 
     /// <summary>
     /// Handle the nudge key.
@@ -301,17 +237,19 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        int INCR = 5; // TODO1
+
         switch (e.Control, e.KeyCode)
         {
             case (true, Keys.Down):
-                _value -= 1.0f;// _resolution;
-                UpdateValue(_value);
+                _currentPos -= INCR;
+                UpdateValue(_currentPos);
                 e.Handled = true;
                 break;
 
             case (true, Keys.Up):
-                _value += 1.0f;// _resolution;
-                UpdateValue(_value);
+                _currentPos += INCR;
+                UpdateValue(_currentPos);
                 e.Handled = true;
                 break;
 
@@ -322,6 +260,92 @@ public class Fader : UserControl
         base.OnKeyDown(e);
     }
     #endregion
+
+    #region Private functions
+    /// <summary>Common stuff independent of update source.</summary>
+    /// <param name="newpos">New position/pixel</param>
+    void UpdateValue(int newpos)
+    {
+        if (newpos != _currentPos)
+        {
+            _currentPos = MathUtils.Constrain(newpos, 0, _points.Count);
+            var point = _points[_currentPos];
+            toolTip.SetToolTip(this, point.Label);
+
+            VolumeChanged?.Invoke(this, EventArgs.Empty);
+            Invalidate();
+        }
+    }
+
+    /// <summary>Create an approximation of the response curve.</summary>
+    void BuildTable()
+    {
+        // Resets.
+        _points = [];
+        _labels = [];
+        _refPos = 0;
+
+        int size = Orientation == Orientation.Horizontal ? Width : Height;
+        var bands = _taper == Taper.Log ? _logTable : _linearTable;
+
+        // Insert a quiet zone at the bottom.
+        int zeroSize = 10;
+        for (int i = 0; i < zeroSize; i++)
+        {
+            _points.Add(new(NINF, 0.0f, "-∞"));
+        }
+
+        // Do the bands.
+        int numBands = bands.Length - 1;
+        int pixPerBand = (size - zeroSize) / numBands;
+        int bandNum = 0;
+        while (bandNum < numBands && _points.Count < size)
+        {
+            var thisBand = bands[bandNum];
+            var nextBand = bands[bandNum + 1];
+            _labels.Add(thisBand.Label);
+            for (int i = 0; i < pixPerBand; i++)
+            {
+                if (i == NINF)
+                {
+                    _points.Add(new(NINF, 0.0f, "-∞"));
+                }
+                else
+                {
+                    float val = MathUtils.Map((float)i, 0, pixPerBand, thisBand.StartValue, nextBand.StartValue);
+                    var ival = (int)Math.Round(val);
+
+                    // Capture ref/default.
+                    if (MathUtils.IsClose(val, 1.0))
+                    {
+                        _refPos = _points.Count;
+                    }
+
+                    if (_taper == Taper.Log)
+                    {
+                        _points.Add(new(ival, DbToVolume(val), FormatDb(val)));
+                    }
+                    else
+                    {
+                        _points.Add(new(ival, val, $"{ival}"));
+                    }
+                }
+            }
+
+            bandNum++;
+        }
+    }
+    #endregion
+
+#if DEBUG
+    internal List<object> Dump() // TODO2
+    {
+        var sst = $"{Orientation} {Taper} {_currentPos} {Volume} {_refPos}";
+        //var spoints = string.Join(",", _points.Select(p => p.Volume.ToString()).ToList());
+        //var slabels = string.Join(",", _labels);
+        return new() { sst, _points, _labels };
+    }
+#endif
 }
 
 

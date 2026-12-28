@@ -9,7 +9,7 @@ namespace Ephemera.AudioLib;
 /// Translator for music time. 0-based - not traditional 1-based (TODOharm support?).
 /// Format is bar.beat.subbeat - e.g., 1.1.1 or 4.3.2.
 /// </summary>
-internal class BarTranslator : ITranslator
+class BarTranslator : ITranslator
 {
     #region Fields
     /// <summary>Determined by Tempo.</summary>

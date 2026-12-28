@@ -17,9 +17,6 @@ public enum WaveSelectionMode { Bar, Time, Sample };
 /// <summary>How to snap.</summary>
 public enum SnapType { None, Fine, Coarse };
 
-/// <summary>Transfer shape.</summary>
-public enum Taper { Linear, Log }
-
 /// <summary>Library error.</summary>
 public class AudioLibException(string message) : Exception(message) { }
 #endregion
