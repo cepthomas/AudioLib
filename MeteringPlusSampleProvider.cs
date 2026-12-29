@@ -5,7 +5,6 @@ using NAudio.Wave.SampleProviders;
 namespace Ephemera.AudioLib;
 
 /// <summary>
-/// TODO1 averaging, damping, peak/hold. For now, simple average.
 /// Simple SampleProvider that passes through audio unchanged and raises
 /// an event every n samples with the maximum sample value from the period
 /// for metering purposes
@@ -16,11 +15,17 @@ public class MeteringPlusSampleProvider : ISampleProvider
     /// <summary>The input.</summary>
     readonly ISampleProvider _source;
 
-    readonly float[] _maxSamples;
-    int _sampleCount;
-    readonly int _channels;
-    readonly StreamVolumeEventArgs _args;
+    /// <summary>Max in recent buffer.</summary>
+    readonly float[] _peaks;
 
+    /// <summary>RMS in recent buffer.</summary>
+    readonly float[] _rms;
+
+    /// <summary>xx.</summary>
+    int _sampleCount;
+
+    /// <summary>Create statically to avoid using GC in Read().</summary>
+    readonly StreamVolumeEventArgs _args;
     #endregion
 
     #region Properties
@@ -47,12 +52,11 @@ public class MeteringPlusSampleProvider : ISampleProvider
         if (source is null) throw new ArgumentNullException(nameof(source));
 
         _source = source;
-        _channels = _source.WaveFormat.Channels;
-        _maxSamples = new float[_channels];
+        _peaks = new float[_source.WaveFormat.Channels];
+        _rms = new float[_source.WaveFormat.Channels];
         SamplesPerNotification = _source.WaveFormat.SampleRate / 10;
         
-        // create objects up front giving GC little to do in Read().
-        _args = new StreamVolumeEventArgs() { MaxSampleValues = _maxSamples };
+        _args = new StreamVolumeEventArgs() { Peaks = _peaks, RMS = _rms };
 
         // _waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(AudioLibConfig.SampleRate, _channels);            
     }
@@ -61,40 +65,33 @@ public class MeteringPlusSampleProvider : ISampleProvider
     /// <remarks>Reads samples from this sample provider.</remarks>
     public int Read(Span<float> buffer)
     {
-        // if (_currentSource is null) { return 0; }
-
-        // ISampleProvider prov;
-        // lock (_lock) { prov = _currentSource; }
-
-        // var readBuffer = new float[buffer.Length]; //TODO1 create once then just clear - avoid GC
-        // var req = buffer.Length;
-        // var index = 0;
-        // int numRead = prov.Read(readBuffer.AsSpan(0, req));
-        // for (int i = 0; i < numRead; i++)
-        // {
-        //     buffer[index++] = readBuffer[i];
-        // }
-
-        // return numRead;
+        // TODO1 float MathUtils.RMS(float[] inputArray)
 
         // Drain the source.
         int numRead = _source.Read(buffer);
 
+        // Is anyone listening?
         if (StreamVolume != null)
         {
-            for (int index = 0; index < numRead; index += _channels)
+            int channels = _source.WaveFormat.Channels;
+
+            // Iterate each sample.
+            for (int index = 0; index < numRead; index += channels)
             {
-                for (int channel = 0; channel < _channels; channel++)
+                // Iterate each channel in sample.
+                for (int channel = 0; channel < channels; channel++)
                 {
                     float sampleValue = Math.Abs(buffer[index + channel]);
-                    _maxSamples[channel] = Math.Max(_maxSamples[channel], sampleValue);
+                    _peaks[channel] = Math.Max(_peaks[channel], sampleValue);
                 }
                 _sampleCount++;
+
                 if (_sampleCount >= SamplesPerNotification)
                 {
                     StreamVolume(this, _args);
                     _sampleCount = 0;
-                    Array.Clear(_maxSamples, 0, _channels);
+                    Array.Clear(_peaks, 0, channels);
+                    Array.Clear(_rms, 0, channels);
                 }
             }
         }
@@ -107,6 +104,6 @@ public class MeteringPlusSampleProvider : ISampleProvider
 /// <summary>Event args for aggregated stream volume.</summary>
 public class StreamVolumeEventArgs : EventArgs
 {
-    /// <summary>Max sample values array (one for each channel)</summary>
-    public float[]? MaxSampleValues { get; set; }
+    /// <summary>Peak values, one for each channel.</summary>
+    public float[]? Peaks { get; set; }
 }

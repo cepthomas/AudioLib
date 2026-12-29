@@ -8,6 +8,8 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
+// TODO1 averaging, damping, peak/hold.
+
 /// <summary>Transfer shape.</summary>
 public enum Response { Linear, Log, Vu, Ppm }
 

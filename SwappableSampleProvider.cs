@@ -59,7 +59,7 @@ public class SwappableSampleProvider : ISampleProvider
         ISampleProvider prov;
         lock (_lock) { prov = _currentSource; }
 
-        var readBuffer = new float[buffer.Length]; //TODO1 create once then just clear - avoid GC
+        var readBuffer = new float[buffer.Length]; // TODO1 create once then just clear - avoid GC
         var req = buffer.Length;
         var index = 0;
         int numRead = prov.Read(readBuffer.AsSpan(0, req));
