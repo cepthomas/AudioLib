@@ -66,7 +66,7 @@ public class WaveViewer : UserControl
     readonly Container components;
     #endregion
 
-    #region Constants
+    #region Constants TODO configurable?
     /// <summary>Gain limit.</summary>
     const float GAIN_MAX = 5.0f;
 

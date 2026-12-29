@@ -22,7 +22,7 @@ public class Fader : UserControl
     #region Types
     /// <summary>Define one band in the table. Each band contains the same number of pixels.</summary>
     /// <param name="StartValue">Starting value in client units.</param>
-    /// <param name="Label">Mainly for tooltip.</param>
+    /// <param name="Label">Optional for tick labels.</param>
     record struct CurveBand(int StartValue, string Label);
 
     /// <summary>Mapped point per pixel.</summary>
@@ -59,6 +59,11 @@ public class Fader : UserControl
         InitialDelay = 300,
         ReshowDelay = 0
     };
+    #endregion
+
+    #region Constants TODO configurable?
+    /// <summary>For keyboard level adjust.</summary>
+    const int NUDGE = 5;
     #endregion
 
     #region Built in curves
@@ -237,18 +242,16 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        int INCR = 5; // TODO1
-
         switch (e.Control, e.KeyCode)
         {
             case (true, Keys.Down):
-                _currentPos -= INCR;
+                _currentPos -= NUDGE;
                 UpdateValue(_currentPos);
                 e.Handled = true;
                 break;
 
             case (true, Keys.Up):
-                _currentPos += INCR;
+                _currentPos += NUDGE;
                 UpdateValue(_currentPos);
                 e.Handled = true;
                 break;

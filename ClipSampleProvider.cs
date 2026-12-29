@@ -114,7 +114,6 @@ public class ClipSampleProvider : ISampleProvider
     public int Read(Span<float> buffer)
     {
         int numRead = 0;
-        //var sel = _sel.Valid ? _sel : new(_vals.Length);
         int end = _sel.Valid ? _sel.End : _vals.Length;
 
         // Read area of interest.

@@ -30,21 +30,10 @@ internal static class Translator
 /// </summary>
 internal static class VolumeOps
 {
-    //internal const float MIN_DB = -60.0f;
-    //internal const float MAX_DB = +10.0f;
-
-    //internal const float MIN_LIN = 0.0f;
-    //internal const float MAX_LIN = 3.0f;
-
-
-
-
     /// <summary>Used for negative infinity.</summary>
     internal const int NINF = int.MinValue;
 
-
-
-    /// <summary>Converts a slider position in dB to the linear gain.</summary>
+    /// <summary>Converts a value in dB to the linear gain.</summary>
     internal static float DbToVolume(float db)
     {
         //db = MathUtils.Constrain(db, MIN_DB, MAX_DB);

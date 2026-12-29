@@ -13,7 +13,7 @@ public class SwappableSampleProvider : ISampleProvider
 {
     #region Fields
     /// <summary>The current input. Null means none.</summary>
-    ISampleProvider? _currentInput = null;
+    ISampleProvider? _currentSource = null;
 
     /// <summary>Synchronizing.</summary>
     readonly System.Threading.Lock _lock = new();
@@ -40,26 +40,26 @@ public class SwappableSampleProvider : ISampleProvider
     /// <summary>
     /// Sets the input source.
     /// </summary>
-    /// <param name="input">New input or null to disable.</param>
-    public void SetInput(ISampleProvider? input)
+    /// <param name="source">New source or null to disable.</param>
+    public void SetInput(ISampleProvider? source)
     {
-        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(source);
         // TODO beacuse Equals() doesn't seem to work:
-        if (input.WaveFormat.GetHashCode() != WaveFormat.GetHashCode()) { throw new ArgumentException($"Invalid format {input.WaveFormat}"); }
+        if (source.WaveFormat.GetHashCode() != WaveFormat.GetHashCode()) { throw new ArgumentException($"Invalid format {source.WaveFormat}"); }
 
-        lock (_lock) { _currentInput = input; }
+        lock (_lock) { _currentSource = source; }
     }
 
     /// <inheritdoc />
     /// <remarks>Reads samples from this sample provider.</remarks>
     public int Read(Span<float> buffer)
     {
-        if (_currentInput is null) { return 0; }
+        if (_currentSource is null) { return 0; }
 
         ISampleProvider prov;
-        lock (_lock) { prov = _currentInput; }
+        lock (_lock) { prov = _currentSource; }
 
-        var readBuffer = new float[buffer.Length];
+        var readBuffer = new float[buffer.Length]; //TODO1 create once then just clear - avoid GC
         var req = buffer.Length;
         var index = 0;
         int numRead = prov.Read(readBuffer.AsSpan(0, req));
