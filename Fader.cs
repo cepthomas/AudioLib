@@ -16,7 +16,7 @@ namespace Ephemera.AudioLib;
 /// <summary>Curve shape.</summary>
 public enum Taper { Linear, Log }
 
-/// <summary>Volume control.</summary>
+/// <summary>Volume control. Single channel only.</summary>
 public class Fader : UserControl
 {
     #region Types
@@ -343,7 +343,7 @@ public class Fader : UserControl
 #if DEBUG
     internal List<object> Dump() // TODO2
     {
-        var sst = $"{Orientation} {Taper} {_currentPos} {Volume} {_refPos}";
+        var sst = $"{Orientation} {Taper} {Volume} {_currentPos} {_refPos}";
         //var spoints = string.Join(",", _points.Select(p => p.Volume.ToString()).ToList());
         //var slabels = string.Join(",", _labels);
         return new() { sst, _points, _labels };
@@ -360,8 +360,17 @@ public class ToolStripFader : ToolStripControlHost
     /// <summary>Contained control.</summary>
     readonly Fader _fader;
     #endregion
+    // public Taper Taper
+    // public Color DrawColor { get { return _brush.Color; } set { _brush.Color = value; } }
+    // public Orientation Orientation { get; set; } = Orientation.Horizontal;
+    // public float Volume { get { return _points[_currentPos].Volume; } }
 
     #region Properties mapped to contained control
+    /// <summary>Current curve shape.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+    [DefaultValue(Taper.Log)]
+    public Taper Taper { get { return _fader.Taper; } set { _fader.Taper = value; } }
+
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color DrawColor { get { return _fader.DrawColor; } set { _fader.DrawColor = value; } }

@@ -8,10 +8,19 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-// TODO1 averaging, damping, peak/hold.
-
 /// <summary>Transfer shape.</summary>
-public enum Response { Linear, Log, Vu, Ppm }
+public enum Response
+{
+    // 0.0 -> 1.0 -> 2/3.0
+    Linear,
+    // -60/40 -> +10/12/?
+    Log,
+    // see C:\Dev\Sound\volume\_metering.ntr and
+    //   C:\Dev\Sound\volume\_VU Meter (ZenoMOD)\ZenoMOD\zenomod_VU Meter (ZenoMOD).jsfx
+    Vu,
+    // see C:\Dev\Sound\volume\_metering.ntr
+    Ppm
+}
 
 /// <summary>Implements a volume meter.</summary>
 public class Meter : UserControl
@@ -38,21 +47,9 @@ public class Meter : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Response Response { get; set; } = Response.Linear;
 
-    ///// <summary>Optional label.</summary>
-    //[DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    //public string Text { get; set; } = "";
-
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Color DrawColor { get { return _brush.Color; } set { _brush.Color = value; } }
-
-    // /// <summary>Minimum value. If Log type, this is in db - usually -60;</summary>
-    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public float Minimum { get; set; } = 0;
-
-    // /// <summary>Maximum value. If Log type, this is in db - usually +18.</summary>
-    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public float Maximum { get; set; } = 100;
 
     /// <summary>Meter orientation.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -99,8 +96,9 @@ public class Meter : UserControl
     /// <summary>
     /// Add a new data point. Note: should be in the 100 msec update range.
     /// </summary>
-    /// <param name="val"></param>
-    public void AddValue(float val)
+    /// <param name="val">Usually peak.</param>
+    /// <param name="avg">Optional average of some sort.</param>
+    public void AddValue(float val, float? avg = null)
     {
         // Sometimes when minimize, samples can be set to 0.
         if (_buff.Length != 0)
@@ -125,7 +123,7 @@ public class Meter : UserControl
     {
         pe.Graphics.Clear(BackColor);
 
-        // Draw data.
+        // Draw data. TODO1 over 1.0f is in red. Store/display peak. Something with avg.
         float sum = 0;
 
         for (int i = 0; i < _buff.Length; i++)
@@ -179,14 +177,6 @@ public class ToolStripMeter : ToolStripControlHost
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public Response Response { get { return _meter.Response; } set { _meter.Response = value; } }
 
-    // /// <summary>Minimum Value of the slider.</summary>
-    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public float Minimum { get { return _meter.Minimum; } set { _meter.Minimum = value; } }
-
-    // /// <summary>Maximum Value of the slider.</summary>
-    // [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    // public float Maximum { get { return _meter.Maximum; } set { _meter.Maximum = value; } }
-
     /// <summary>Optional border.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public BorderStyle BorderStyle { get { return _meter.BorderStyle; } set { _meter.BorderStyle = value; } }
@@ -206,6 +196,7 @@ public class ToolStripMeter : ToolStripControlHost
     /// <summary>
     /// Add a new data point. Note: should be in the 100 msec update range.
     /// </summary>
-    /// <param name="val"></param>
-    public void AddValue(float val) { _meter.AddValue(val); }
+    /// <param name="val">Usually peak.</param>
+    /// <param name="avg">Optional average of some sort.</param>
+    public void AddValue(float val, float? avg = null) { _meter.AddValue(val, avg); }
 }

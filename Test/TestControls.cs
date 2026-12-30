@@ -28,14 +28,40 @@ public partial class TestControls : Form
         btnYo.Image = bmp;
         tsBtn.Image = bmp;
 
-        // -1 -> 1
-        pan1.ValueChanged += (_, __) => met1.AddValue(pan1.Value * 50.0f + 50.0f);
-
-        fad2.VolumeChanged += (object? sender, EventArgs e) => { met2.AddValue(fad2.Volume); };
-
-        fad1.VolumeChanged += (object? sender, EventArgs e) => { met1.AddValue(fad1.Volume); };
-
+        tsfad1.BorderStyle = BorderStyle.FixedSingle;
+        tsfad1.DrawColor = Color.LightGoldenrodYellow;
+        tsfad1.Taper = Taper.Log;
         tsfad1.VolumeChanged += (_, __) => tsmet1.AddValue(tsfad1.Volume);
+
+        tsmet1.BorderStyle = BorderStyle.FixedSingle;
+        tsmet1.DrawColor = Color.LightSteelBlue;
+        tsmet1.Response = Response.Linear;
+
+        met1.BorderStyle = BorderStyle.FixedSingle;
+        met1.DrawColor = Color.LightGreen;
+        met1.Orientation = Orientation.Vertical;
+        met1.Response = Response.Log;
+
+        met2.BorderStyle = BorderStyle.FixedSingle;
+        met2.DrawColor = Color.LimeGreen;
+        met2.Orientation = Orientation.Horizontal;
+        met2.Response = Response.Linear;
+
+        fad1.BorderStyle = BorderStyle.FixedSingle;
+        fad1.DrawColor = Color.Thistle;
+        fad1.Orientation = Orientation.Vertical;
+        fad1.VolumeChanged += (sender, e) => { met1.AddValue(fad1.Volume); };
+
+        fad2.BorderStyle = BorderStyle.FixedSingle;
+        fad2.DrawColor = Color.LightSteelBlue;
+        fad2.Orientation = Orientation.Horizontal;
+        fad2.VolumeChanged += (sender, e) => { met2.AddValue(fad2.Volume); };
+
+        // -1 -> 1
+        pan1.BackColor = Color.MintCream;
+        pan1.BorderStyle = BorderStyle.FixedSingle;
+        pan1.DrawColor = Color.Plum;
+        pan1.ValueChanged += (_, __) => met1.AddValue(pan1.Value * 50.0f + 50.0f);
 
         ///// Go-go-go. 0.1 second is a good update period for metering.
         timer1.Interval = 100;
@@ -79,7 +105,7 @@ public partial class TestControls : Form
             Tell($"db:{i} -> vol:{vol}");
         }
 
-        float[] vols = [0.01, 0.05, 0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0];
+        float[] vols = [0.01f, 0.05f, 0.1f, 0.5f, 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 4.0f];
         foreach(var vol in vols)
         {
            var db = VolumeOps.VolumeToDb(vol);

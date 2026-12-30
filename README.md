@@ -8,9 +8,8 @@
 
 # Contents
 
-? ClipSampleProvider: Sample provider that encapsulates a client supplied piece of audio.
+- ClipSampleProvider: Indexable and selectable sample provider that encapsulates a client supplied piece of audio.
 - SwappableSampleProvider: Sample provider that supports hot swapping of input.
-- SavingWaveProvider.cs: Render to file.
 - NullSampleProvider.cs: Dummy.
 
 UI:
@@ -19,7 +18,7 @@ UI:
 - WaveViewer: Display and navigate a wave. Adjust gain, extract selection.
 - Fader: Log/linear control. Also version for ToolStrip.
 - Meter: Log/linear/peak meter. Also version for ToolStrip.
-- UiEditors: For audio settings.
+- UiEditors: For editing audio settings.
 
 Utility:
 - AudioFileInfo: Dumps contents of supported audio files.

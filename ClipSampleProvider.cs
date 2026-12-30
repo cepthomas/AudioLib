@@ -12,7 +12,7 @@ namespace Ephemera.AudioLib;
 /// <summary>
 /// Provider that encapsulates a client supplied audio data subset. When constructed, it reads in the
 /// entire file. Does sample rate conversion if needed.
-/// Mono only - coerces stereo input per client call.
+/// Single channel only - coerces stereo input per client specification.
 /// </summary>
 public class ClipSampleProvider : ISampleProvider
 {

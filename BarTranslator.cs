@@ -6,7 +6,7 @@ using Ephemera.NBagOfTricks;
 namespace Ephemera.AudioLib;
 
 /// <summary>
-/// Translator for music time. 0-based - not traditional 1-based (TODOharm support?).
+/// Translator for music time. 0-based - not traditional 1-based (TODO2-harm support?).
 /// Format is bar.beat.subbeat - e.g., 1.1.1 or 4.3.2.
 /// </summary>
 class BarTranslator : ITranslator

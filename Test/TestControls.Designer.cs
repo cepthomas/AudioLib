@@ -80,8 +80,6 @@ partial class TestControls
         // 
         tsfad1.AccessibleName = "toolStripFader1";
         tsfad1.AutoSize = false;
-        tsfad1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        tsfad1.DrawColor = System.Drawing.Color.LightGoldenrodYellow;
         tsfad1.Text = "tsfad1";
         tsfad1.Name = "tsfad1";
         tsfad1.Size = new System.Drawing.Size(150, 40);
@@ -109,11 +107,8 @@ partial class TestControls
         // tsmet1
         // 
         tsmet1.AutoSize = false;
-        tsmet1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        tsmet1.DrawColor = System.Drawing.Color.LightSteelBlue;
         tsmet1.Text = "tsmet1";
         tsmet1.Name = "tsmet1";
-        tsmet1.Response = Response.Linear;
         tsmet1.Size = new System.Drawing.Size(150, 40);
         // 
         // toolStripSeparator5
@@ -123,21 +118,14 @@ partial class TestControls
         // 
         // met1
         // 
-        met1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        met1.DrawColor = System.Drawing.Color.LightGreen;
         met1.Text = "met1";
         met1.Location = new System.Drawing.Point(91, 81);
         met1.Name = "met1";
-        met1.Orientation = System.Windows.Forms.Orientation.Vertical;
-        met1.Response = Response.Log;
         met1.Size = new System.Drawing.Size(58, 278);
         met1.TabIndex = 27;
         // 
         // pan1
         // 
-        pan1.BackColor = System.Drawing.Color.MintCream;
-        pan1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        pan1.DrawColor = System.Drawing.Color.Plum;
         pan1.Location = new System.Drawing.Point(188, 313);
         pan1.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
         pan1.Name = "pan1";
@@ -154,35 +142,25 @@ partial class TestControls
         // 
         // met2
         // 
-        met2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        met2.DrawColor = System.Drawing.Color.LimeGreen;
         met2.Text = "met2";
         met2.Location = new System.Drawing.Point(188, 146);
         met2.Name = "met2";
-        met2.Orientation = System.Windows.Forms.Orientation.Horizontal;
-        met2.Response = Response.Linear;
         met2.Size = new System.Drawing.Size(274, 44);
         met2.TabIndex = 40;
         // 
         // fad2
         // 
-        fad2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        fad2.DrawColor = System.Drawing.Color.LightSteelBlue;
         fad2.Text = "fad2";
         fad2.Location = new System.Drawing.Point(188, 81);
         fad2.Name = "fad2";
-        fad2.Orientation = System.Windows.Forms.Orientation.Horizontal;
         fad2.Size = new System.Drawing.Size(274, 46);
         fad2.TabIndex = 41;
         // 
         // fad1
         // 
-        fad1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        fad1.DrawColor = System.Drawing.Color.Thistle;
         fad1.Text = "fad1";
         fad1.Location = new System.Drawing.Point(13, 81);
         fad1.Name = "fad1";
-        fad1.Orientation = System.Windows.Forms.Orientation.Vertical;
         fad1.Size = new System.Drawing.Size(62, 279);
         fad1.TabIndex = 42;
         // 
