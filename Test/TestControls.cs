@@ -71,6 +71,8 @@ public partial class TestControls : Form
             //toolStripProgressBar1.Value = toolStripProgressBar1.Value % toolStripProgressBar1.Maximum + 1;
         };
         timer1.Enabled = true;
+
+        Location = new(600, 200);
     }
 
     protected override void OnLoad(EventArgs e)

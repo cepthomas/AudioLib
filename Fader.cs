@@ -49,7 +49,7 @@ public class Fader : UserControl
     readonly SolidBrush _brush = new(Color.Yellow);
 
     /// <summary>For drawing text.</summary>
-    readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
+    readonly StringFormat _format = new() { LineAlignment = StringAlignment.Near, Alignment = StringAlignment.Near };
 
     /// <summary>Say hi...</summary>
     readonly ToolTip toolTip = new()
@@ -177,13 +177,26 @@ public class Fader : UserControl
         pe.Graphics.Clear(BackColor);
 
         var point = _points[_currentPos];
-
-        // Draw the box.
         var cr = ClientRectangle;
-        Rectangle rect = Orientation == Orientation.Horizontal ?
-           new(cr.Left, cr.Top, _currentPos, cr.Height) :
-           new(cr.Left, cr.Top, cr.Width, _currentPos);
-        pe.Graphics.FillRectangle(_brush, rect);
+
+        if ( Orientation == Orientation.Horizontal)
+        {
+            // Draw the box.
+            Rectangle rect = new(cr.Left, cr.Top, _currentPos, cr.Bottom);
+            pe.Graphics.FillRectangle(_brush, rect);
+
+            // Ref mark.
+            pe.Graphics.DrawLine(Pens.Black, cr.Left, cr.Top, cr.Left + _refPos, cr.Bottom);
+        }
+        else
+        {
+            // Draw the box.
+            Rectangle rect = new(cr.Left, cr.Bottom, cr.Right, _currentPos);
+            pe.Graphics.FillRectangle(_brush, rect);
+
+            // Ref mark.
+            pe.Graphics.DrawLine(Pens.Black, cr.Left, cr.Bottom - _refPos, cr.Right, cr.Bottom - _refPos);
+        }
 
         //// debug stuff
         //int dd = Width / 10;
@@ -192,18 +205,8 @@ public class Fader : UserControl
         //    pe.Graphics.DrawLine(Pens.Black, i, 0, i, Height);
         //}
 
-        // Ref mark.
-        if ( Orientation == Orientation.Horizontal)
-        {
-            pe.Graphics.DrawLine(Pens.Black, _refPos, 0, _refPos, Height);
-        }
-        else
-        {
-            pe.Graphics.DrawLine(Pens.Black, 0, _refPos, Width, _refPos);
-        }
-
         // Text.
-        var sdb = $"[{point.Label}]";
+        var sdb = point.Label;
         pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
     }
     #endregion
@@ -319,6 +322,11 @@ public class Fader : UserControl
                     var ival = (int)Math.Round(val);
 
                     // Capture ref/default.
+                    if (val > 0.95)
+                    {
+
+                    }
+
                     if (MathUtils.IsClose(val, 1.0))
                     {
                         _refPos = _points.Count;
@@ -360,10 +368,6 @@ public class ToolStripFader : ToolStripControlHost
     /// <summary>Contained control.</summary>
     readonly Fader _fader;
     #endregion
-    // public Taper Taper
-    // public Color DrawColor { get { return _brush.Color; } set { _brush.Color = value; } }
-    // public Orientation Orientation { get; set; } = Orientation.Horizontal;
-    // public float Volume { get { return _points[_currentPos].Volume; } }
 
     #region Properties mapped to contained control
     /// <summary>Current curve shape.</summary>

@@ -26,11 +26,16 @@ public enum Response
 public class Meter : UserControl
 {
     #region Fields
+    float _currentVal = 0.0f;
+    float _currentAvg = 0.0f;
+
+#if _BUFF
     /// <summary>Storage.</summary>
     readonly float[] _buff = [];
 
     /// <summary>Storage.</summary>
     int _buffIndex = 0;
+#endif
 
     /// <summary>The pen.</summary>
     readonly Pen _pen = new(Color.Black, 1);
@@ -39,7 +44,7 @@ public class Meter : UserControl
     readonly SolidBrush _brush = new(Color.White);
 
     /// <summary>For drawing text.</summary>
-    readonly StringFormat _format = new() { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center };
+    readonly StringFormat _format = new() { LineAlignment = StringAlignment.Near, Alignment = StringAlignment.Near };
     #endregion
 
     #region Properties
@@ -66,6 +71,7 @@ public class Meter : UserControl
 
         Name = "Meter";
 
+#if _BUFF
         int buffSize = 16;
         _buff = new float[buffSize];
         _buffIndex = 0;
@@ -74,6 +80,7 @@ public class Meter : UserControl
         {
             _buff[i] = VolumeOps.NINF;
         }
+#endif
     }
 
     /// <summary>
@@ -90,7 +97,7 @@ public class Meter : UserControl
         }
         base.Dispose(disposing);
     }
-    #endregion
+#endregion
 
     #region Public functions
     /// <summary>
@@ -100,6 +107,9 @@ public class Meter : UserControl
     /// <param name="avg">Optional average of some sort.</param>
     public void AddValue(float val, float? avg = null)
     {
+        _currentVal = val;
+        _currentAvg = avg ?? 0;
+#if _BUFF
         // Sometimes when minimize, samples can be set to 0.
         if (_buff.Length != 0)
         {
@@ -112,7 +122,9 @@ public class Meter : UserControl
 
             Invalidate();
         }
+#endif
     }
+
     #endregion
 
     #region Private functions
@@ -123,7 +135,57 @@ public class Meter : UserControl
     {
         pe.Graphics.Clear(BackColor);
 
+        // Non orientation specific.
+        var cr = ClientRectangle;
+        var val = Response == Response.Log ? VolumeOps.VolumeToDb(_currentVal) : _currentVal;
+
+
+
+
+
         // Draw data. TODO1 over 1.0f is in red. Store/display peak. Something with avg.
+
+        if (Orientation == Orientation.Horizontal)
+        {
+            // Arbitrary: 1.0f at 80% of size. 0.0f at 0%.
+            int refloc = cr.Width * 80 / 100;
+
+            // Draw normal part.
+
+
+
+
+            if (_currentVal > 1.0f)
+            {
+                // Draw 0-1.0 normal, 1.0-N red
+            }
+            else
+            {
+                // Draw normal
+            }
+
+
+
+
+            //int w = (int)(cr.Width * percent);
+            //int h = cr.Height;
+            //pe.Graphics.FillRectangle(_brush, 0, 0, w, h);
+        }
+        else
+        {
+            //int w = cr.Width;
+            //int h = (int)(cr.Height * percent);
+            //pe.Graphics.FillRectangle(_brush, 0, Height - h, w, h);
+        }
+
+        if (Text.Length > 0)
+        {
+            Rectangle r = new(cr.X, cr.Y, cr.Width, cr.Height / 2);
+            pe.Graphics.DrawString(Text, Font, Brushes.Black, r, _format);
+        }
+
+
+#if _BUFF
         float sum = 0;
 
         for (int i = 0; i < _buff.Length; i++)
@@ -134,22 +196,18 @@ public class Meter : UserControl
 
         if (Orientation == Orientation.Horizontal)
         {
-            int w = (int)(ClientRectangle.Width * percent);
-            int h = ClientRectangle.Height;
+            int w = (int)(cr.Width * percent);
+            int h = cr.Height;
             pe.Graphics.FillRectangle(_brush, 0, 0, w, h);
         }
         else
         {
-            int w = ClientRectangle.Width;
-            int h = (int)(ClientRectangle.Height * percent);
+            int w = cr.Width;
+            int h = (int)(cr.Height * percent);
             pe.Graphics.FillRectangle(_brush, 0, Height - h, w, h);
         }
+#endif
 
-        if (Text.Length > 0)
-        {
-            Rectangle r = new(ClientRectangle.X, ClientRectangle.Y, ClientRectangle.Width, ClientRectangle.Height / 2);
-            pe.Graphics.DrawString(Text, Font, Brushes.Black, r, _format);
-        }
     }
     #endregion
 }

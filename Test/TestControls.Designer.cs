@@ -83,7 +83,6 @@ partial class TestControls
         tsfad1.Text = "tsfad1";
         tsfad1.Name = "tsfad1";
         tsfad1.Size = new System.Drawing.Size(150, 40);
-        tsfad1.ToolTipText = "TT on tsfad1";
         // 
         // toolStripSeparator4
         // 
