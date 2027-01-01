@@ -8,23 +8,25 @@ using Ephemera.NBagOfTricks;
 
 namespace Ephemera.AudioLib;
 
-/// <summary>Transfer shape.</summary>
-public enum Response
-{
-    // 0.0 -> 1.0 -> 2/3.0
-    Linear,
-    // -60/40 -> +10/12/?
-    Log,
-    // see C:\Dev\Sound\volume\_metering.ntr and
-    //   C:\Dev\Sound\volume\_VU Meter (ZenoMOD)\ZenoMOD\zenomod_VU Meter (ZenoMOD).jsfx
-    Vu,
-    // see C:\Dev\Sound\volume\_metering.ntr
-    Ppm
-}
-
 /// <summary>Implements a volume meter.</summary>
 public class Meter : UserControl
 {
+    #region Types
+    /// <summary>Transfer shape.</summary>
+    public enum MeterShape
+    {
+        // 0.0 -> 1.0 -> 2/3.0
+        Linear,
+        // -60/40 -> +10/12/?
+        Log,
+        // see C:\Dev\Sound\volume\_metering.ntr and
+        //   C:\Dev\Sound\volume\_VU Meter (ZenoMOD)\ZenoMOD\zenomod_VU Meter (ZenoMOD).jsfx
+        Vu,
+        // see C:\Dev\Sound\volume\_metering.ntr
+        Ppm
+    }
+    #endregion
+
     #region Fields
     float _currentVal = 0.0f;
     float _currentAvg = 0.0f;
@@ -50,7 +52,7 @@ public class Meter : UserControl
     #region Properties
     /// <summary>How the meter responds.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Response Response { get; set; } = Response.Linear;
+    public MeterShape Shape { get; set; } = MeterShape.Linear;
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -68,7 +70,6 @@ public class Meter : UserControl
     public Meter()
     {
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
-
         Name = "Meter";
 
 #if _BUFF
@@ -137,7 +138,7 @@ public class Meter : UserControl
 
         // Non orientation specific.
         var cr = ClientRectangle;
-        var val = Response == Response.Log ? VolumeOps.VolumeToDb(_currentVal) : _currentVal;
+        var val = Shape == MeterShape.Log ? VolumeOps.VolumeToDb(_currentVal) : _currentVal;
 
 
 
@@ -233,7 +234,7 @@ public class ToolStripMeter : ToolStripControlHost
 
     /// <summary>How the meter responds.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public Response Response { get { return _meter.Response; } set { _meter.Response = value; } }
+    public Meter.MeterShape Shape { get { return _meter.Shape; } set { _meter.Shape = value; } }
 
     /// <summary>Optional border.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]

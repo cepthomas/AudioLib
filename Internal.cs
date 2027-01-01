@@ -48,9 +48,9 @@ internal static class VolumeOps
         return (float)db;
     }
 
-    /// <summary>The volume readout ("-12.0 dB", or "Mute" at the bottom of the range).</summary>
+    /// <summary>The volume readout ("-12.0 dB", or "-∞" at the bottom of the range).</summary>
     internal static string FormatDb(float db)
     {
-        return db == NINF ? "Mute" : $"{db:F2} dB";
+        return db == NINF ? "-∞" : $"{db:F2} dB";
     }
 }

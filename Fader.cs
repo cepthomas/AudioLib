@@ -9,37 +9,36 @@ using System.Net;
 using System.Windows.Forms;
 using System.Windows.Forms.Design;
 using Ephemera.NBagOfTricks;
-using static Ephemera.AudioLib.VolumeOps;
 
 namespace Ephemera.AudioLib;
-
-/// <summary>Curve shape.</summary>
-public enum Taper { Linear, Log }
 
 /// <summary>Volume control. Single channel only.</summary>
 public class Fader : UserControl
 {
     #region Types
+    /// <summary>Curve shape.</summary>
+    public enum FaderShape { Linear, Log }
+
     /// <summary>Define one band in the table. Each band contains the same number of pixels.</summary>
     /// <param name="StartValue">Starting value in client units.</param>
     /// <param name="Label">Optional for tick labels.</param>
     record struct CurveBand(int StartValue, string Label);
 
     /// <summary>Mapped point per pixel.</summary>
-    /// <param name="Value">Value in client units.</param>
+    /// <param name="Value">Value in client units. TODO not used?</param>
     /// <param name="Volume">Corresponding real volume.</param>
     /// <param name="Label">Point label.</param>
     record struct CurvePoint(int Value, float Volume, string Label);
     #endregion
 
     #region Fields
-    /// <summary>Current position of the fader in pixels.</summary>
+    /// <summary>Current index of the fader in _points.</summary>
     int _currentPos = 0;
 
-    /// <summary>Position for unity.</summary>
-    int _refPos = 0;
+    /// <summary>Position for unity in _points.</summary>
+    int _unityPos = -2;
 
-    /// <summary>Describes the mapping curve.</summary>
+    /// <summary>Piecewise mapping curve.</summary>
     List<CurvePoint> _points = [];
 
     /// <summary>Major index labels.</summary>
@@ -82,7 +81,7 @@ public class Fader : UserControl
 
     static readonly CurveBand[] _logTable =
     [
-        new(NINF, "-∞"),
+        //new(NINF, "-∞"),
         new(-40,  "-40"),
         new(-30,  "-30"),
         new(-20,  "-20"),
@@ -97,13 +96,13 @@ public class Fader : UserControl
     #region Properties
     /// <summary>Current curve shape.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    [DefaultValue(Taper.Log)]
-    public Taper Taper
+    [DefaultValue(FaderShape.Log)]
+    public FaderShape Shape
     {
-        get { return _taper; }
-        set { _taper = value; BuildTable(); }
+        get { return _shape; }
+        set { _shape = value; BuildTable(); }
     }
-    Taper _taper = Taper.Log;
+    FaderShape _shape = FaderShape.Log;
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
@@ -177,37 +176,30 @@ public class Fader : UserControl
         pe.Graphics.Clear(BackColor);
 
         var point = _points[_currentPos];
-        var cr = ClientRectangle;
+        var sz = ClientRectangle.Size;
 
         if ( Orientation == Orientation.Horizontal)
         {
             // Draw the box.
-            Rectangle rect = new(cr.Left, cr.Top, _currentPos, cr.Bottom);
+            Rectangle rect = new(0, 0, _currentPos, sz.Height);
             pe.Graphics.FillRectangle(_brush, rect);
 
             // Ref mark.
-            pe.Graphics.DrawLine(Pens.Black, cr.Left, cr.Top, cr.Left + _refPos, cr.Bottom);
+            if (_unityPos > 0) { pe.Graphics.DrawLine(Pens.Black, _unityPos, 0, _unityPos, sz.Height); }
         }
-        else
+        else // vertical
         {
             // Draw the box.
-            Rectangle rect = new(cr.Left, cr.Bottom, cr.Right, _currentPos);
+            Rectangle rect = new(0, sz.Height - _currentPos, sz.Width, sz.Height);
             pe.Graphics.FillRectangle(_brush, rect);
 
             // Ref mark.
-            pe.Graphics.DrawLine(Pens.Black, cr.Left, cr.Bottom - _refPos, cr.Right, cr.Bottom - _refPos);
+            if (_unityPos > 0) { pe.Graphics.DrawLine(Pens.Black, 0, sz.Height - _unityPos, sz.Width, sz.Height - _unityPos); }
         }
-
-        //// debug stuff
-        //int dd = Width / 10;
-        //for (int i = 0; i < Width; i += dd)
-        //{
-        //    pe.Graphics.DrawLine(Pens.Black, i, 0, i, Height);
-        //}
 
         // Text.
         var sdb = point.Label;
-        pe.Graphics.DrawString(sdb, Font, Brushes.Black, cr.Left, cr.Top, _format);
+        pe.Graphics.DrawString(sdb, Font, Brushes.Black, 0, 0, _format);
     }
     #endregion
 
@@ -218,7 +210,7 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
-        UpdateValue(_refPos);
+        UpdateValue(_unityPos);
         base.OnMouseDoubleClick(e);
     }
 
@@ -228,11 +220,10 @@ public class Fader : UserControl
     /// <param name="e"></param>
     protected override void OnMouseMove(MouseEventArgs e)
     {
-        //Debug.WriteLine($"POS {_mousePos}");
         if (e.Button == MouseButtons.Left) // dragging
         {
             // Get info for pixel and display it.
-            int newpos = Orientation == Orientation.Horizontal ? e.X : e.Y;
+            int newpos = Orientation == Orientation.Horizontal ? e.X : ClientRectangle.Bottom - e.Y;
             UpdateValue(newpos);
         }
 
@@ -269,14 +260,15 @@ public class Fader : UserControl
 
     #region Private functions
     /// <summary>Common stuff independent of update source.</summary>
-    /// <param name="newpos">New position/pixel</param>
+    /// <param name="newpos">New position in _points</param>
     void UpdateValue(int newpos)
     {
+        //if (newpos < Width && newpos != _currentPos)
         if (newpos != _currentPos)
         {
             _currentPos = MathUtils.Constrain(newpos, 0, _points.Count);
             var point = _points[_currentPos];
-            toolTip.SetToolTip(this, point.Label);
+            //toolTip.SetToolTip(this, $"{Name} {point.Label}");
 
             VolumeChanged?.Invoke(this, EventArgs.Empty);
             Invalidate();
@@ -289,16 +281,20 @@ public class Fader : UserControl
         // Resets.
         _points = [];
         _labels = [];
-        _refPos = 0;
+        _unityPos = -1;
+
+        //Debug.WriteLine($"BuildTable() {Name} {Orientation} {Shape}");
 
         int size = Orientation == Orientation.Horizontal ? Width : Height;
-        var bands = _taper == Taper.Log ? _logTable : _linearTable;
+        var bands = _shape == FaderShape.Log ? _logTable : _linearTable;
 
         // Insert a quiet zone at the bottom.
         int zeroSize = 10;
         for (int i = 0; i < zeroSize; i++)
         {
-            _points.Add(new(NINF, 0.0f, "-∞"));
+            _points.Add(Shape == FaderShape.Linear ?
+                new(0, 0.0f, "0") :
+                new(VolumeOps.NINF, 0.0f, "-∞"));
         }
 
         // Do the bands.
@@ -310,51 +306,55 @@ public class Fader : UserControl
             var thisBand = bands[bandNum];
             var nextBand = bands[bandNum + 1];
             _labels.Add(thisBand.Label);
+
             for (int i = 0; i < pixPerBand; i++)
             {
-                if (i == NINF)
-                {
-                    _points.Add(new(NINF, 0.0f, "-∞"));
-                }
-                else
-                {
-                    float val = MathUtils.Map((float)i, 0, pixPerBand, thisBand.StartValue, nextBand.StartValue);
-                    var ival = (int)Math.Round(val);
-
-                    // Capture ref/default.
-                    if (val > 0.95)
-                    {
-
-                    }
-
-                    if (MathUtils.IsClose(val, 1.0))
-                    {
-                        _refPos = _points.Count;
-                    }
-
-                    if (_taper == Taper.Log)
-                    {
-                        _points.Add(new(ival, DbToVolume(val), FormatDb(val)));
-                    }
-                    else
-                    {
-                        _points.Add(new(ival, val, $"{ival}"));
-                    }
-                }
+                float val = MathUtils.Map((float)i, 0, pixPerBand, thisBand.StartValue, nextBand.StartValue);
+                var ival = (int)Math.Round(val);
+                var pt = AddPoint(val, ival);
+                // Capture marker.
+                if (_unityPos < 0 && MathUtils.IsClose(pt.Volume, 1.0)) { _unityPos = _points.Count - 1; }
             }
 
             bandNum++;
+
+            // If at end, pad to make inclusive.
+            if (bandNum >= numBands)
+            {
+                while (_points.Count < size)
+                {
+                    AddPoint(nextBand.StartValue, nextBand.StartValue);
+                }
+            }
+
+            // Closure.
+            CurvePoint AddPoint(float val, int ival)
+            {
+                CurvePoint pt;
+                if (_shape == FaderShape.Log)
+                {
+                    pt = ival < thisBand.StartValue ?
+                        new(VolumeOps.NINF, 0.0f, "-∞") :
+                        new(ival, VolumeOps.DbToVolume(val), VolumeOps.FormatDb(val));
+                }
+                else
+                {
+                    pt = new(ival, val / 100, $"{ival}");
+                }
+                _points.Add(pt);
+                return pt;
+            }
         }
     }
     #endregion
 
-#if DEBUG
-    internal List<object> Dump() // TODO2
+#if DEBUG  //TODO2
+    internal List<string> Dump()
     {
-        var sst = $"{Orientation} {Taper} {Volume} {_currentPos} {_refPos}";
-        //var spoints = string.Join(",", _points.Select(p => p.Volume.ToString()).ToList());
-        //var slabels = string.Join(",", _labels);
-        return new() { sst, _points, _labels };
+        var sst = $"{Orientation} {Shape} {Volume} {_currentPos} {_unityPos}";
+        var spoints = string.Join(",", _points.Select(p => p.Volume.ToString()).ToList());
+        var slabels = string.Join(",", _labels);
+        return [sst, spoints, slabels];
     }
 #endif
 }
@@ -372,8 +372,8 @@ public class ToolStripFader : ToolStripControlHost
     #region Properties mapped to contained control
     /// <summary>Current curve shape.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    [DefaultValue(Taper.Log)]
-    public Taper Taper { get { return _fader.Taper; } set { _fader.Taper = value; } }
+    [DefaultValue(Fader.FaderShape.Log)]
+    public Fader.FaderShape Shape { get { return _fader.Shape; } set { _fader.Shape = value; } }
 
     /// <summary>For styling.</summary>
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]

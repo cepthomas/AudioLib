@@ -29,32 +29,34 @@ public partial class TestControls : Form
         tsBtn.Image = bmp;
 
         tsfad1.BorderStyle = BorderStyle.FixedSingle;
-        tsfad1.DrawColor = Color.LightGoldenrodYellow;
-        tsfad1.Taper = Taper.Log;
+        tsfad1.DrawColor = Color.Yellow;
+        tsfad1.Shape = Fader.FaderShape.Log;
         tsfad1.VolumeChanged += (_, __) => tsmet1.AddValue(tsfad1.Volume);
 
         tsmet1.BorderStyle = BorderStyle.FixedSingle;
         tsmet1.DrawColor = Color.LightSteelBlue;
-        tsmet1.Response = Response.Linear;
+        tsmet1.Shape = Meter.MeterShape.Linear;
 
         met1.BorderStyle = BorderStyle.FixedSingle;
         met1.DrawColor = Color.LightGreen;
         met1.Orientation = Orientation.Vertical;
-        met1.Response = Response.Log;
+        met1.Shape = Meter.MeterShape.Log;
 
         met2.BorderStyle = BorderStyle.FixedSingle;
         met2.DrawColor = Color.LimeGreen;
         met2.Orientation = Orientation.Horizontal;
-        met2.Response = Response.Linear;
+        met2.Shape = Meter.MeterShape.Linear;
 
+        fad1.Shape = Fader.FaderShape.Log;
+        fad1.Orientation = Orientation.Vertical;
         fad1.BorderStyle = BorderStyle.FixedSingle;
         fad1.DrawColor = Color.Thistle;
-        fad1.Orientation = Orientation.Vertical;
         fad1.VolumeChanged += (sender, e) => { met1.AddValue(fad1.Volume); };
 
+        fad2.Shape = Fader.FaderShape.Linear;
+        fad2.Orientation = Orientation.Horizontal;
         fad2.BorderStyle = BorderStyle.FixedSingle;
         fad2.DrawColor = Color.LightSteelBlue;
-        fad2.Orientation = Orientation.Horizontal;
         fad2.VolumeChanged += (sender, e) => { met2.AddValue(fad2.Volume); };
 
         // -1 -> 1
@@ -79,28 +81,12 @@ public partial class TestControls : Form
     {
         //Test1();
         Test2();
+
         base.OnLoad(e);
     }
 
     void Test1()
     {
-        //               Linear        Log
-        // vis range     0.0 -> 2.0    -60 -> +12  0.0 is mid
-
-        // In Preferences->Editing Behaviour at the top there is a field called "shape", that lets
-        // you change the way your volume faders behave around 0dB.
-        // Set it to 1.0 and your fader will be strictly logarithmic.
-        // The default setting (2.3) increases the resolution (dB/px) around 0 dB.
-        // The response of an analogue desk is like this so that's why it's set at 2.3,
-        // Most DAW's use log so set it to 1.0 for that
-
-        // • +3 dB (amplification): ~2× power, ~1.41× voltage or current sqrt of 2
-        // • −3 dB (attenuation / cutoff): ~0.5× power, ~0.71× voltage or current
-
-        //               Linear        Log
-        // vis range     0.0 -> 2.0     -60 -> +12  0.0 is mid
-
-
         for (int i = -60; i <= 10; i += 5)
         {
             var vol = VolumeOps.DbToVolume(i);
@@ -117,12 +103,14 @@ public partial class TestControls : Form
 
     void Test2()
     {
+        var nn = tsfad1.Name;
+
         // fad1.Taper = Taper.Log;
         var res1 = fad1.Dump();
-        //File.WriteAllLines("res1.txt", res1);
+        File.WriteAllLines("res1.txt", res1);
 
-        var res2 = fad1.Dump();
-        //File.WriteAllLines("res2.txt", res2);
+        var res2 = fad2.Dump();
+        File.WriteAllLines("res2.txt", res2);
     }
 
     /// <summary>Hey!!</summary>
